@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="astrakalp-next-telemetry">
+  (function() {
+    try {
+      var gid = "chp5-g2";
+      var skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+      if (!skipped.includes(gid)) {
+        var done = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+        if (!done.includes(gid)) { done.push(gid); localStorage.setItem('astrakalp_games_completed', JSON.stringify(done)); }
+      }
+      var played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+      if (!played.includes(gid)) { played.push(gid); localStorage.setItem('astrakalp_games_played', JSON.stringify(played)); }
+      if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+        localStorage.removeItem('astrakalp_current_game');
+        localStorage.removeItem('astrakalp_current_game_id');
+      }
+      localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+    } catch (e) {}
+  })();
+</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ASTROKALP: Next Chapter — Celestial Sanctum</title>
+  
+  <!-- Google Fonts: Cinzel, Cormorant Garamond, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="ancient-bg" aria-hidden="true">
+      <div class="celestial-nebula-pulse"></div>
+      <div class="ancient-mandala">
+        <svg viewBox="0 0 400 400" class="mandala-svg">
+          <circle cx="200" cy="200" r="192" stroke="rgba(121, 223, 255, 0.25)" stroke-width="1.2" fill="none" stroke-dasharray="6,5"/>
+          <circle cx="200" cy="200" r="172" stroke="rgba(200, 217, 234, 0.35)" stroke-width="1.8" fill="none"/>
+          <circle cx="200" cy="200" r="142" stroke="rgba(66, 207, 255, 0.4)" stroke-width="1.2" fill="none" stroke-dasharray="14,6"/>
+          <circle cx="200" cy="200" r="102" stroke="rgba(121, 223, 255, 0.35)" stroke-width="1.8" fill="none"/>
+          <circle cx="200" cy="200" r="62" stroke="rgba(66, 207, 255, 0.45)" stroke-width="1.4" fill="none"/>
+          <circle cx="200" cy="200" r="26" fill="rgba(16, 36, 61, 0.6)" stroke="rgba(121, 223, 255, 0.8)" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+
+    <section class="next-chapter-screen" aria-label="Next Chapter">
+      <div class="next-card">
+        <div class="next-crest">
+          <span class="crest-rune">✧</span>
+        </div>
+        <h1 class="next-title">ASTROKALP</h1>
+        <p class="next-subtitle">Chapter V • Celestial Sanctum Restored</p>
+        <div class="next-divider">
+          <span class="dot dharti" title="Dharti Astra"></span>
+          <span class="dot jal" title="Jal Astra"></span>
+          <span class="dot vayu" title="Vayu Astra"></span>
+          <span class="dot agni" title="Agni Astra"></span>
+          <span class="dot aakash" title="Aakash Astra"></span>
+        </div>
+        <div class="next-message-box">
+          <p class="next-message">
+            All 72 celestial relic pairs have been reunited. The ancient resonance of the Pancha Mahabhuta has restored balance to the sacred sanctum.
+          </p>
+          <p class="next-submessage">
+            Aariv prepares to embark on the next phase of the celestial journey.
+          </p>
+        </div>
+        <div class="next-actions">
+          <a href="../../chapter 5 game 3/index.html" class="btn btn-primary start-btn">
+            <span class="btn-glow"></span>
+            <span class="btn-text">⚔️ Proceed to Final Trial</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Lost Astras — Chapter 2: The Forgotten Ruins</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Outfit:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list)); if (gameId && localStorage.getItem('astrakalp_current_game_id') === gameId) { localStorage.removeItem('astrakalp_current_game'); localStorage.removeItem('astrakalp_current_game_id'); }
+      } catch(e) {}
+      setTimeout(applyHide, 0);
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#btn-hud-skip', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-confirm-modal', '#skip-game-modal', '#skip-modal', '#skipModal',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn', '.skip-level-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    function enforceGlobalSkipLock() {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    }
+
+    if (hasAlreadySkipped()) {
+      enforceGlobalSkipLock();
+    } else {
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+      window.addEventListener('storage', function(e) {
+        if ((e.key === STORAGE_KEY_FLAG || e.key === STORAGE_KEY_LIST) && hasAlreadySkipped()) {
+          enforceGlobalSkipLock();
+        }
+      });
+    }
+  })();
+  </script>
+</head>
+
+<body>
+  <div id="game-shell">
+    <!-- Game Canvas Layer -->
+    <canvas id="game"></canvas>
+
+    <!-- Floating In-World Interaction Prompt -->
+    <div id="interaction-prompt" class="interaction-prompt">Press [E] to Interact</div>
+
+    <!-- HUD Overlay -->
+    <div class="hud-layer">
+      <!-- Top Left: Hero Card & Vitals -->
+      <div class="hero-card">
+        <div class="portrait-frame">
+          <div class="portrait-glyph">✦</div>
+        </div>
+        <div class="vitals">
+          <div class="hud-status-row">
+            <div class="lives-tray">
+              <span class="tray-label">LIVES:</span>
+              <div id="lives-display" class="lives-display">
+                <span class="life-crystal lit" title="Active Life">✦</span>
+                <span class="life-crystal lit" title="Active Life">✦</span>
+                <span class="life-crystal lit" title="Active Life">✦</span>
+              </div>
+            </div>
+            <div class="astras-socket-tray">
+              <span class="tray-label">ASTRAS:</span>
+              <div class="gem-slot" id="gem-0" title="Astra of the Zephyr">◇</div>
+              <div class="gem-slot" id="gem-1" title="Astra of the Torrent">◇</div>
+              <div class="gem-slot" id="gem-2" title="Astra of the Sylvan Cascades">◇</div>
+              <div class="gem-slot" id="gem-3" title="Astra of the Celestial Peak">◇</div>
+              <div class="gem-slot" id="gem-4" title="Astra of the Ancients">◇</div>
+              <div class="gem-slot" id="gem-5" title="Astra of the Storm Chasms">◇</div>
+              <div class="gem-slot" id="gem-6" title="Astra of the Sunken Hollow">◇</div>
+              <div class="gem-slot" id="gem-7" title="Astra of the Mystic Abyss">◇</div>
+              <div class="gem-slot" id="gem-8" title="Astra of the Whispering Winds">◇</div>
+              <div class="gem-slot" id="gem-9" title="Astra of the Eternal Zenith">◇</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Right: Quest Tracker -->
+      <div class="quest-tracker">
+        <div class="quest-header">
+          <span class="quest-icon">◇</span>
+          <span class="quest-title">The Lost Symbols</span>
+        </div>
+        <div class="quest-desc" id="objective">Find the ancient symbols (0/10)</div>
+      </div>
+
+      <!-- Timed Skip Button (unlocks after 10m / 600s) -->
+      <button id="btn-skip" class="skip-btn hidden" aria-label="Skip">Skip</button>
+
+      <!-- Center Toast Notifications -->
+      <div id="toast" class="toast">Welcome to The Forgotten Ruins</div>
+
+      <!-- Bottom: Controls Guide -->
+      <div class="controls-guide">
+        <div class="control-key"><span><kbd>A</kbd> / <kbd>←</kbd></span> Move Left</div>
+        <div class="control-key"><span><kbd>D</kbd> / <kbd>→</kbd></span> Move Right</div>
+        <div class="control-key"><span><kbd>SPACE</kbd></span> Jump / Double Jump</div>
+        <div class="control-key"><span><kbd>E</kbd></span> Interact</div>
+        <div class="control-key"><span><kbd>ESC</kbd></span> Pause</div>
+        <div class="control-key"><span><kbd>R</kbd></span> Restart</div>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div class="mobile-controls">
+        <button id="left" class="touch-btn" aria-label="Left">◀</button>
+        <button id="jump" class="touch-btn action-jump" aria-label="Jump">JUMP</button>
+        <button id="right" class="touch-btn" aria-label="Right">▶</button>
+        <button id="interact" class="touch-btn action-interact" aria-label="Interact">E</button>
+      </div>
+
+      <!-- Interactive Dialogue Box -->
+      <div id="dialogue-box" class="dialogue-box hidden">
+        <div class="dialogue-frame">
+          <div class="dialogue-header">
+            <span class="dialogue-glyph">📜</span>
+            <span id="dialogue-speaker" class="dialogue-speaker">Ancient Inscription</span>
+          </div>
+          <div id="dialogue-text" class="dialogue-text">...</div>
+          <div class="dialogue-footer">
+            <span class="pulse-cue">Press <kbd>E</kbd> or <kbd>SPACE</kbd> to continue</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Overlays -->
+      <!-- 1. Start Screen -->
+      <div id="start-overlay" class="modal-overlay">
+        <div class="modal-panel">
+          <p class="panel-eyebrow">THE LOST ASTRAS · CHAPTER 2</p>
+          <h1 class="panel-title">The Forgotten Ruins</h1>
+          <p class="panel-desc">
+            Deep within the vast mist-veiled sanctuary, ten celestial Astras are scattered across cascading waterfalls,
+            moving energy barriers, and crumbling ruins. Gather all ten to awaken the sealed Astral Gate.
+          </p>
+          <button id="start" class="btn-primary">Begin Journey</button>
+          <div class="panel-footer-hint">Controls: <kbd>A</kbd>/<kbd>D</kbd> Move · <kbd>Space</kbd> Jump & Double Jump
+            · <kbd>E</kbd> Interact · <kbd>Esc</kbd> Pause</div>
+        </div>
+      </div>
+
+      <!-- 2. Pause Menu -->
+      <div id="pause-overlay" class="modal-overlay hidden">
+        <div class="modal-panel pause-panel">
+          <h2 class="panel-title">Game Paused</h2>
+          <div class="menu-button-group">
+            <button id="btn-resume" class="btn-primary">Resume Journey</button>
+            <button id="btn-sound-toggle" class="btn-secondary">Sound: ON</button>
+            <button id="btn-restart" class="btn-secondary">Restart Level</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Victory Screen -->
+      <div id="victory-overlay" class="modal-overlay hidden">
+        <div class="modal-panel victory-panel">
+          <p class="panel-eyebrow">CHAPTER 2 COMPLETE</p>
+          <h1 class="panel-title glow-cyan">The Astral Gate Awakened</h1>
+          <p class="panel-desc">
+            The resonance of all ten Astras has unsealed the ancient portal! The path onward to the Celestial Sanctum is
+            now open.
+          </p>
+          <div id="victory-stats" class="victory-stats"></div>
+          <button id="btn-next-chapter" class="btn-primary">Next Chapter</button>
+        </div>
+      </div>
+
+      <!-- 4. Game Over Screen -->
+      <div id="gameover-overlay" class="modal-overlay hidden">
+        <div class="modal-panel gameover-panel">
+          <p class="panel-eyebrow" style="color: #ff4d62;">SANCTUARY PERIL</p>
+          <h1 class="panel-title" style="color: #ff6b7d;">Out of Lives</h1>
+          <p class="panel-desc">
+            The hazards of the Forgotten Ruins have exhausted your celestial resonance.
+          </p>
+          <button id="btn-gameover-restart" class="btn-primary"
+            style="background: linear-gradient(135deg, #ff6b7d, #c51636); border-color: #ffa3b0; color: #fff;">Retry
+            from Beginning</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Scripts (loaded sequentially for 100% offline file:// compatibility) -->
+  <script src="js/input.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/collectibles.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/dialogue.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp2-g2";
+        const gameName = "Five Astral Spheres Challenge";
+        const chapNum = 2;
+        const pagePath = "002-B-chp2-5ball/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+
+</html>

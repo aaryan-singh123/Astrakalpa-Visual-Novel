@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>The Ancient Labyrinth of Aariv - Massive Elemental Maze</title>
+    <link rel="stylesheet" href="css/style.css">
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list)); if (gameId && localStorage.getItem('astrakalp_current_game_id') === gameId) { localStorage.removeItem('astrakalp_current_game'); localStorage.removeItem('astrakalp_current_game_id'); }
+      } catch(e) {}
+      setTimeout(applyHide, 0);
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#btn-hud-skip', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-confirm-modal', '#skip-game-modal', '#skip-modal', '#skipModal',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn', '.skip-level-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    function enforceGlobalSkipLock() {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    }
+
+    if (hasAlreadySkipped()) {
+      enforceGlobalSkipLock();
+    } else {
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+      window.addEventListener('storage', function(e) {
+        if ((e.key === STORAGE_KEY_FLAG || e.key === STORAGE_KEY_LIST) && hasAlreadySkipped()) {
+          enforceGlobalSkipLock();
+        }
+      });
+    }
+  })();
+  </script>
+</head>
+<body>
+    <!-- Main Interactive 2D World Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Ancient Map Parchment Vignette Overlay -->
+    <div class="screen-vignette"></div>
+
+    <!-- Top Ancient HUD: Sequence, Transformation Dial, & Skip Button -->
+    <header class="top-hud ui-interactive">
+        <div class="hud-title-zone">
+            <span class="hud-game-title">SOLVE THE MAP</span>
+            <span class="hud-quest-sub">Find 5 Elements on Map</span>
+        </div>
+
+        <!-- 5 Elemental Badges in Required Sequence -->
+        <div class="element-sequence">
+            <div class="element-badge active" id="badge-0" title="1. Agni (Fire)">
+                <span class="badge-icon">🔥</span>
+                <span class="badge-name">AGNI</span>
+            </div>
+            <div class="element-badge locked" id="badge-1" title="2. Varuna (Water)">
+                <span class="badge-icon">💧</span>
+                <span class="badge-name">VARUNA</span>
+            </div>
+            <div class="element-badge locked" id="badge-2" title="3. Prithvi (Earth)">
+                <span class="badge-icon">🌿</span>
+                <span class="badge-name">PRITHVI</span>
+            </div>
+            <div class="element-badge locked" id="badge-3" title="4. Vayu (Wind)">
+                <span class="badge-icon">💨</span>
+                <span class="badge-name">VAYU</span>
+            </div>
+            <div class="element-badge locked" id="badge-4" title="5. Akasha (Sky)">
+                <span class="badge-icon">🌌</span>
+                <span class="badge-name">AKASHA</span>
+            </div>
+        </div>
+
+        <!-- Dynamic 40-Second Labyrinth Transformation Countdown -->
+        <div class="transformation-timer-box">
+            <div class="timer-circle-wrap">
+                <svg viewBox="0 0 36 36">
+                    <circle class="timer-bg" cx="18" cy="18" r="15.9155"></circle>
+                    <circle class="timer-progress" id="hudTimerProgress" cx="18" cy="18" r="15.9155"></circle>
+                </svg>
+                <span class="timer-text-inner" id="hudTimerText">40s</span>
+            </div>
+            <div class="timer-desc">
+                <span class="timer-label">Labyrinth Shift</span>
+                <span class="timer-status">Every 40s</span>
+            </div>
+        </div>
+
+        <!-- Skip Quest Button (15-Minute Countdown) -->
+        <button id="skipQuestBtn" class="skip-btn ui-interactive" disabled title="Skip Quest (Unlocks after 15 minutes)">
+            Skip (15:00)
+        </button>
+    </header>
+
+    <!-- Top-Right Astrolabe Minimap Radar -->
+    <div id="minimapContainer" class="ui-interactive">
+        <div class="minimap-header">
+            <span>🗺️ Astrolabe Radar</span>
+            <button class="minimap-btn" id="mapToggleBtn" title="Toggle Size (M)">⛶ Expand</button>
+        </div>
+        <canvas id="minimapCanvas"></canvas>
+    </div>
+
+    <!-- Bottom-Left Astrolabe Compass Dial -->
+    <div class="astrolabe-compass ui-interactive" title="Astrolabe Compass: Points to Active Element">
+        <div class="compass-dial">
+            <div class="compass-needle" id="compassNeedle">
+                <div class="needle-north"></div>
+                <div class="needle-south"></div>
+            </div>
+            <div class="compass-center-pin"></div>
+        </div>
+        <div class="compass-info">
+            <div class="compass-target-name" id="compassElementName">Fire (Agni)</div>
+            <div class="compass-distance" id="compassDistance">-- paces</div>
+        </div>
+    </div>
+
+    <!-- Bottom-Right Action Controls -->
+    <div class="controls-panel ui-interactive">
+        <button class="ancient-btn" id="sprintBtn">⚡ Sprint (Shift)</button>
+    </div>
+
+    <!-- On-screen Virtual Joystick for Mobile/Touch -->
+    <div id="mobileTouchControls">
+        <div id="joystickBase">
+            <div id="joystickThumb"></div>
+        </div>
+    </div>
+
+    <!-- Dynamic Transformation Alert Banner (English) -->
+    <div class="shift-alert-banner" id="shiftAlert">
+        <div class="shift-sanskrit">❖ THE LABYRINTH RESHAPES ❖</div>
+        <div class="shift-sub">Corridors shift across the ancient world!</div>
+    </div>
+
+    <!-- Start / Introduction Modal: How to Play & Map Quest Details -->
+    <div class="modal-overlay" id="startScreen">
+        <div class="modal-card">
+            <h1 class="modal-title">SOLVE THE MAP</h1>
+            <p class="modal-subtitle">Find & Awaken the 5 Sacred Elements</p>
+
+            <div class="character-preview-wrap">
+                <img src="assets/aariv.png" alt="Aariv Hero" class="char-img-preview">
+                <div class="char-desc-text">
+                    <strong>Guide Aariv through an immense 80×60 ancient labyrinth map!</strong><br>
+                    Explore hundreds of winding corridors, discover sacred shrines, and connect all 5 elements in the required order.
+                </div>
+            </div>
+
+            <div class="instructions-section">
+                <div class="instructions-heading">❖ HOW TO PLAY & OBJECTIVES</div>
+                <div class="feature-bullets">
+                    <div class="feature-bullet">
+                        <span class="bullet-icon">1.</span>
+                        <span><strong>Sequential Quest:</strong> Locate and awaken elements in strict sequence: <strong>🔥 Fire (Agni) ➔ 💧 Water (Varuna) ➔ 🌿 Earth (Prithvi) ➔ 💨 Wind (Vayu) ➔ 🌌 Sky (Akasha)</strong>. Follow the top HUD badge!</span>
+                    </div>
+                    <div class="feature-bullet">
+                        <span class="bullet-icon">2.</span>
+                        <span><strong>Keyboard Movement:</strong> Navigate exclusively using <strong>W, A, S, D</strong> or <strong>Arrow Keys</strong>. (Mouse movement is disabled).</span>
+                    </div>
+                    <div class="feature-bullet">
+                        <span class="bullet-icon">3.</span>
+                        <span><strong>Sprint (Shift):</strong> Hold <strong>Shift</strong> to sprint faster across long corridors. Wall collisions remain 100% impenetrable.</span>
+                    </div>
+                    <div class="feature-bullet">
+                        <span class="bullet-icon">4.</span>
+                        <span><strong>Compass & Minimap:</strong> The golden compass needle at bottom-left points toward your target and gives distance in paces. Press <strong>M</strong> to expand the full Astrolabe Map.</span>
+                    </div>
+                    <div class="feature-bullet">
+                        <span class="bullet-icon">5.</span>
+                        <span><strong>40-Second Dynamic Shift:</strong> Every <strong>40 seconds</strong>, the labyrinth reshapes and unconnected element positions shift! Aariv's position stays protected!</span>
+                    </div>
+                    <div class="feature-bullet">
+                        <span class="bullet-icon">6.</span>
+                        <span><strong>Skip Quest:</strong> A 15-minute countdown unlocks the <strong>Skip Quest</strong> button in the top HUD if you wish to proceed directly to Chapter II.</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="modal-btn-large" id="beginJourneyBtn">✦ ENTER LABYRINTH & SOLVE MAP ✦</button>
+        </div>
+    </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div class="modal-overlay" id="victoryModal">
+        <div class="modal-card">
+            <h1 class="modal-title">LABYRINTH CONQUERED!</h1>
+            <p class="modal-subtitle">All 5 Sacred Elements United</p>
+
+            <div class="character-preview-wrap">
+                <img src="assets/aariv.png" alt="Aariv Triumphant" class="char-img-preview">
+                <div class="char-desc-text">
+                    Through shifting stones and endless corridors, Aariv has rekindled the eternal harmony of the ancient realm!
+                </div>
+            </div>
+
+            <div class="feature-bullets">
+                <div class="feature-bullet">
+                    <span class="bullet-icon">🔥</span>
+                    <span>Fire (Agni) — Consecrated</span>
+                </div>
+                <div class="feature-bullet">
+                    <span class="bullet-icon">💧</span>
+                    <span>Water (Varuna) — Harmonized</span>
+                </div>
+                <div class="feature-bullet">
+                    <span class="bullet-icon">🌿</span>
+                    <span>Earth (Prithvi) — Rooted</span>
+                </div>
+                <div class="feature-bullet">
+                    <span class="bullet-icon">💨</span>
+                    <span>Wind (Vayu) — Unbound</span>
+                </div>
+                <div class="feature-bullet">
+                    <span class="bullet-icon">🌌</span>
+                    <span>Sky (Akasha) — Transcended</span>
+                </div>
+            </div>
+
+            <button class="modal-btn-large" id="restartBtn">NEXT QUEST</button>
+        </div>
+    </div>
+
+    <!-- Game Scripts (Audio removed completely) -->
+    <script src="js/particles.js"></script>
+    <script src="js/maze.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/elements.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/game.js"></script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp1-g2";
+        const gameName = "Earth Map Quest";
+        const chapNum = 1;
+        const pagePath = "002-B-chp2-map/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+</html>

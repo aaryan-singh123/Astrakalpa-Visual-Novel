@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AWAKENING OF THE STONE SOLDIERS — 3D Action Adventure</title>
+  <meta name="description"
+    content="A 3D ancient Indian mythology-inspired action adventure browser game. Play as Aariv, defeat 50 stone soldiers, collect 4 ancient stones, and awaken the stone table.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Three.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list)); if (gameId && localStorage.getItem('astrakalp_current_game_id') === gameId) { localStorage.removeItem('astrakalp_current_game'); localStorage.removeItem('astrakalp_current_game_id'); }
+      } catch(e) {}
+      setTimeout(applyHide, 0);
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#btn-hud-skip', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-confirm-modal', '#skip-game-modal', '#skip-modal', '#skipModal',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn', '.skip-level-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    function enforceGlobalSkipLock() {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    }
+
+    if (hasAlreadySkipped()) {
+      enforceGlobalSkipLock();
+    } else {
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+      window.addEventListener('storage', function(e) {
+        if ((e.key === STORAGE_KEY_FLAG || e.key === STORAGE_KEY_LIST) && hasAlreadySkipped()) {
+          enforceGlobalSkipLock();
+        }
+      });
+    }
+  })();
+  </script>
+</head>
+
+<body>
+  <!-- 3D Canvas Container -->
+  <div id="game-container">
+    <canvas id="canvas-3d"></canvas>
+  </div>
+
+  <!-- Screen Damage & Shield Overlays -->
+  <div id="damage-vignette"></div>
+  <div id="water-shield-overlay"></div>
+
+  <!-- UI & Menus Layer -->
+  <div id="ui-layer">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="interactive-ui">
+      <div class="start-content">
+        <!-- Ancient Indian Mandala SVG Motif -->
+        <div class="ancient-motif" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
+            <circle cx="50" cy="50" r="46" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 2" />
+            <circle cx="50" cy="50" r="38" stroke="#00d4ff" stroke-width="1" />
+            <polygon points="50,6 63,37 94,50 63,63 50,94 37,63 6,50 37,37" stroke="#f7d560" stroke-width="1.8"
+              fill="rgba(212,175,55,0.08)" />
+            <polygon points="50,18 59,41 82,50 59,59 50,82 41,59 18,50 41,41" stroke="#00d4ff" stroke-width="1"
+              fill="rgba(0,212,255,0.06)" />
+            <circle cx="50" cy="50" r="8" fill="#d4af37" />
+          </svg>
+        </div>
+
+        <h1 class="game-title">AWAKENING OF THE STONE SOLDIERS</h1>
+        <h2 class="game-subtitle">The Ancient Ruins — Chapter I</h2>
+
+        <div class="story-intro-card">
+          <p>
+            You are <span class="story-highlight">Aariv</span>, a valiant warrior who has discovered the sacred mountain
+            ruins following an ancient parchment map. As you step upon the consecrated grounds, a rumbling tremors the
+            earth: <span class="story-highlight">100 ancient stone soldiers</span> have awakened to guard the sanctuary!
+          </p>
+          <p>
+            Wield your <span class="story-highlight">Ancient Guardian Sword</span> and invoke the mythical <span
+              class="water-highlight">Power of Water</span>. Exactly <span class="story-highlight">four special ancient
+              stones</span> are carried by the soldiers. Defeat them, collect the stones, and place them on the <span
+              class="story-highlight">Ancient Stone Table</span> to awaken the ancient gate.
+          </p>
+        </div>
+
+        <div class="menu-buttons">
+          <button id="btn-start-game" class="btn-epic btn-primary">
+            <span>⚔</span> START GAME
+          </button>
+          <button id="btn-how-to-play" class="btn-epic btn-secondary">
+            <span>📜</span> HOW TO PLAY
+          </button>
+          <button id="btn-controls" class="btn-epic btn-secondary">
+            <span>🎮</span> CONTROLS
+          </button>
+        </div>
+
+        <div class="system-hints">
+          <div class="hint-pill"><span>🛡</span> 3 Lives System</div>
+          <div class="hint-pill"><span>💧</span> Water Powers: Q, E</div>
+          <div class="hint-pill"><span>💎</span> 4 Hidden Relic Stones</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="modal-how-to-play" class="modal-overlay interactive-ui" role="dialog" aria-modal="true"
+      aria-labelledby="htp-title">
+      <div class="ancient-modal">
+        <div class="modal-corner corner-tl"></div>
+        <div class="modal-corner corner-tr"></div>
+        <div class="modal-corner corner-bl"></div>
+        <div class="modal-corner corner-br"></div>
+
+        <div class="modal-header">
+          <h3 id="htp-title" class="modal-title">How To Play</h3>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-section">
+            <h4 class="modal-section-title">THE STORY</h4>
+            <p>
+              Aariv has entered the sacred mountain ruins following an ancient ancestral map. Fifty stone soldiers have
+              awakened from their centuries-old petrified slumber, surrounding him from every direction. Four mystical
+              ancient stones are concealed among their ranks.
+            </p>
+          </div>
+
+          <div class="modal-section">
+            <h4 class="modal-section-title">YOUR MISSION</h4>
+            <ol class="modal-list">
+              <li><strong>Defeat all 100 stone soldiers</strong> wielding your sword and water abilities.</li>
+              <li><strong>Survive relentless attacks</strong> coming from North, South, East, West, and diagonals.</li>
+              <li><strong>Search the battlefield</strong> for four special stones dropped upon the defeat of secret
+                stone-bearing soldiers.</li>
+              <li><strong>Collect each stone manually</strong> by approaching it and pressing <strong>[F]</strong>.</li>
+              <li><strong>Watch the stone travel magically</strong> in a radiant arc through the air into its socket on
+                the central Ancient Stone Table.</li>
+              <li><strong>Activate the table</strong> once all 4 stones are placed and all 100 soldiers are vanquished.
+              </li>
+            </ol>
+          </div>
+
+          <div class="modal-section">
+            <h4 class="modal-section-title">HOW TO WIN</h4>
+            <p>
+              The player wins only when <strong>all 100 soldiers have been defeated</strong> AND <strong>all four special
+                stones have been collected and seated into the Ancient Stone Table</strong>. Only then will the table
+              awaken and unlock the path forward to Chapter I, Scene 6.
+            </p>
+          </div>
+
+          <div class="modal-section">
+            <h4 class="modal-section-title">HEALTH AND LIVES (3-LIFE SYSTEM)</h4>
+            <p>
+              Aariv begins with <strong>100 Health</strong> and <strong>3 Lives</strong>:
+            </p>
+            <ul class="modal-list" style="margin-top: 6px;">
+              <li><strong>First Defeat:</strong> Respawn at the central ruins dais with full health. <em>2 lives
+                  remaining.</em></li>
+              <li><strong>Second Defeat:</strong> Respawn with full health and temporary water shield. <em>1 life
+                  remaining.</em></li>
+              <li><strong>Third Defeat:</strong> GAME OVER. The entire expedition is lost and must be restarted from the
+                beginning.</li>
+            </ul>
+            <p style="margin-top: 8px; font-size: 0.95rem; color: var(--water-cyan);">
+              ✦ Collected and placed stones are preserved across respawns!
+            </p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-close-htp" class="btn-close">CLOSE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS MODAL -->
+    <div id="modal-controls" class="modal-overlay interactive-ui" role="dialog" aria-modal="true"
+      aria-labelledby="controls-title">
+      <div class="ancient-modal">
+        <div class="modal-corner corner-tl"></div>
+        <div class="modal-corner corner-tr"></div>
+        <div class="modal-corner corner-bl"></div>
+        <div class="modal-corner corner-br"></div>
+
+        <div class="modal-header">
+          <h3 id="controls-title" class="modal-title">Hero Controls</h3>
+        </div>
+
+        <div class="modal-body">
+          <table class="controls-table">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Key / Input</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Move Aariv</strong></td>
+                <td><span class="key-badge">W</span> <span class="key-badge">A</span> <span class="key-badge">S</span>
+                  <span class="key-badge">D</span>
+                </td>
+                <td>Smooth movement relative to camera direction</td>
+              </tr>
+              <tr>
+                <td><strong>Sprint</strong></td>
+                <td><span class="key-badge">SHIFT</span></td>
+                <td>Run faster across the ruins battlefield</td>
+              </tr>
+              <tr>
+                <td><strong>Camera / Aim</strong></td>
+                <td><span class="key-badge">Mouse</span></td>
+                <td>Click to lock mouse; rotate camera & aim attacks</td>
+              </tr>
+              <tr>
+                <td><strong>Sword Slash</strong></td>
+                <td><span class="key-badge">Left Click</span></td>
+                <td>Ancient Guardian Sword swift combo (25 DMG)</td>
+              </tr>
+              <tr>
+                <td><strong>Heavy Strike</strong></td>
+                <td><span class="key-badge">Right Click</span></td>
+                <td>Empowered 360° spin cleave with knockback (50 DMG)</td>
+              </tr>
+              <tr>
+                <td><strong>Water Projectile</strong></td>
+                <td><span class="key-badge">Q</span></td>
+                <td>Hurls a surging orb toward camera aim (40 DMG)</td>
+              </tr>
+              <tr>
+                <td><strong>Water Wave</strong></td>
+                <td><span class="key-badge">E</span></td>
+                <td>Unleashes a tidal ground wave piercing enemies (35 DMG)</td>
+              </tr>
+              <tr>
+                <td><strong>Dodge / Dash</strong></td>
+                <td><span class="key-badge">SPACE</span></td>
+                <td>Tactical dash with water wake & invulnerability frames</td>
+              </tr>
+              <tr>
+                <td><strong>Collect Stone</strong></td>
+                <td><span class="key-badge">F</span></td>
+                <td>Collect special stone when standing near dropped relic</td>
+              </tr>
+              <tr>
+                <td><strong>Pause / Mouse Release</strong></td>
+                <td><span class="key-badge">ESC</span> or <span class="key-badge">P</span></td>
+                <td>Pause game or release mouse cursor</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-close-controls" class="btn-close">CLOSE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAMEPLAY HUD OVERLAY -->
+    <div id="hud-overlay">
+      <!-- Top Row -->
+      <div class="hud-top">
+        <!-- Top Left: Player Status -->
+        <div class="hud-player-card">
+          <div class="player-avatar">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
+            </svg>
+          </div>
+          <div class="player-details">
+            <div class="player-name-row">
+              <span class="player-name">AARIV</span>
+              <div class="player-lives" id="player-lives-container">
+                <span class="life-icon" id="life-1" title="Life 1">
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                </span>
+                <span class="life-icon" id="life-2" title="Life 2">
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                </span>
+                <span class="life-icon" id="life-3" title="Life 3">
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+            <div class="health-bar-container">
+              <div class="health-bar-fill" id="health-bar-fill"></div>
+              <span class="health-text" id="health-text">100 / 100</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Right: Energy & Options & Power Deck & Skip Game -->
+        <div class="hud-actions">
+          <div class="hud-actions-top">
+            <div class="energy-card">
+              <span class="energy-label">WATER ENERGY</span>
+              <div class="energy-bar-container">
+                <div class="energy-bar-fill" id="energy-bar-fill"></div>
+              </div>
+            </div>
+            <button id="btn-audio-toggle" class="btn-icon" title="Toggle Sound">
+              <svg id="icon-sound-on" viewBox="0 0 24 24">
+                <path
+                  d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+              </svg>
+              <svg id="icon-sound-off" viewBox="0 0 24 24" style="display: none;">
+                <path
+                  d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+              </svg>
+            </button>
+            <button id="btn-pause-game" class="btn-icon" title="Pause Game (ESC)">
+              <svg viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Power Icons (Water Powers: Q, E, Space - R power removed) -->
+          <div class="ability-deck">
+            <div class="ability-card ready" id="card-ability-q" title="Q: Water Projectile (15 Energy)">
+              <svg class="ability-icon" viewBox="0 0 24 24">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+              <span class="ability-key">Q</span>
+              <div class="cooldown-overlay" id="cd-q">0.0</div>
+            </div>
+            <div class="ability-card ready" id="card-ability-e" title="E: Water Wave (30 Energy)">
+              <svg class="ability-icon" viewBox="0 0 24 24">
+                <path d="M2 12c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2M2 16c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2" />
+              </svg>
+              <span class="ability-key">E</span>
+              <div class="cooldown-overlay" id="cd-e">0.0</div>
+            </div>
+            <div class="ability-card ready" id="card-ability-space" title="SPACE: Dodge Dash">
+              <svg class="ability-icon" viewBox="0 0 24 24">
+                <path d="M13 3L4 14h7v7l9-11h-7z" />
+              </svg>
+              <span class="ability-key">SPC</span>
+              <div class="cooldown-overlay" id="cd-space">0.0</div>
+            </div>
+          </div>
+
+          <!-- Skip Game Button (Unlocks after 15 minutes of gameplay) -->
+          <div id="skip-btn-container" class="skip-btn-container">
+            <button id="skip-game-btn" class="skip-game-btn" disabled title="Skip Game (Available in 15:00)">
+              <span class="skip-btn-left">
+                <span class="skip-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z" />
+                  </svg>
+                </span>
+                <span class="skip-title">SKIP GAME</span>
+              </span>
+              <span class="skip-timer-badge">
+                <span class="skip-timer-label">Available in:</span>
+                <span id="skip-timer-clock" class="skip-timer-clock">15:00</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Notifications, Prompts & Controls -->
+      <div class="hud-bottom">
+        <!-- Floating Interaction Prompt -->
+        <div id="collect-prompt">
+          <span>💎</span>
+          <span>PRESS <strong>[F]</strong> TO COLLECT SPECIAL STONE</span>
+        </div>
+
+        <!-- Context Toast -->
+        <div id="context-toast">The stone soldiers are awakening!</div>
+
+        <!-- Compact Controls Quick Guide Bar -->
+        <div id="compact-control-bar">
+          <div class="control-bar-content">
+            <span><strong>WASD</strong> Move</span>
+            <span class="bar-sep">|</span>
+            <span><strong>Shift</strong> Sprint</span>
+            <span class="bar-sep">|</span>
+            <span><strong>Mouse</strong> Camera</span>
+            <span class="bar-sep">|</span>
+            <span><strong>LMB</strong> Sword</span>
+            <span class="bar-sep">|</span>
+            <span><strong>RMB</strong> Heavy</span>
+            <span class="bar-sep">|</span>
+            <span><strong>Q/E</strong> Water Powers</span>
+            <span class="bar-sep">|</span>
+            <span><strong>SPACE</strong> Dodge</span>
+            <span class="bar-sep">|</span>
+            <span><strong>F</strong> Collect</span>
+            <span class="bar-sep">|</span>
+            <span><strong>ESC</strong> Pause</span>
+          </div>
+          <button id="btn-toggle-guide" class="btn-guide-toggle" title="Toggle Controls Guide">✕</button>
+        </div>
+      </div>
+
+      <!-- Pointer Lock Camera Control Hint -->
+      <div id="pointer-lock-hint">
+        <span>🖱</span> Click to control camera
+      </div>
+    </div>
+
+    <!-- RESPAWN OVERLAY -->
+    <div id="modal-respawn" class="modal-overlay interactive-ui" role="dialog" aria-modal="true">
+      <div class="ancient-modal" style="max-width: 580px; text-align: center;">
+        <div class="modal-corner corner-tl"></div>
+        <div class="modal-corner corner-tr"></div>
+        <div class="modal-corner corner-bl"></div>
+        <div class="modal-corner corner-br"></div>
+
+        <div class="modal-header">
+          <h3 class="modal-title" style="color: #ff4d6d;">AARIV HAS FALLEN</h3>
+        </div>
+
+        <div class="modal-body">
+          <p style="font-size: 1.2rem; color: #fff; font-family: var(--font-serif); margin-bottom: 16px;">
+            “Your journey is not over yet. Ancient waters surge within your soul.”
+          </p>
+          <div style="margin: 20px 0;">
+            <span style="font-size: 1rem; color: var(--text-gold); letter-spacing: 2px;">LIVES REMAINING: </span>
+            <span id="respawn-lives-count"
+              style="font-size: 1.8rem; font-weight: 700; color: var(--gold-light); margin-left: 8px;">2</span>
+          </div>
+          <p style="font-size: 0.95rem; color: var(--text-secondary);">
+            Respawning restores your health to full and grants a brief invulnerability barrier. Defeated soldiers and
+            placed stones remain intact.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-respawn" class="btn-epic btn-water">
+            <span>💧</span> RESPAWN
+          </button>
+          <button id="btn-respawn-restart" class="btn-epic btn-secondary"
+            style="font-size: 0.95rem; padding: 12px 20px;">
+            RESTART FROM BEGINNING
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="modal-game-over" class="modal-overlay interactive-ui" role="dialog" aria-modal="true">
+      <div class="ancient-modal" style="max-width: 600px; text-align: center; border-color: var(--crimson-accent);">
+        <div class="modal-corner corner-tl"></div>
+        <div class="modal-corner corner-tr"></div>
+        <div class="modal-corner corner-bl"></div>
+        <div class="modal-corner corner-br"></div>
+
+        <div class="modal-header" style="border-color: rgba(196,40,60,0.4);">
+          <h3 class="modal-title" style="color: #ff334b; text-shadow: 0 0 15px rgba(255,51,75,0.7);">GAME OVER</h3>
+        </div>
+
+        <div class="modal-body">
+          <p style="font-size: 1.25rem; color: #fff; font-family: var(--font-serif); margin-bottom: 14px;">
+            “You have fallen in the ancient ruins.”
+          </p>
+          <p style="color: var(--text-secondary); margin-bottom: 18px;">
+            All three lives have been consumed by the awakened stone sentinels. The mysteries of the ancient table
+            remain sealed beneath the mountain.
+          </p>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-title">SOLDIERS DEFEATED</span>
+              <span class="stat-value" id="gameover-soldiers">0 / 100</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-title">STONES PLACED</span>
+              <span class="stat-value" id="gameover-stones">0 / 4</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-game-over-restart" class="btn-epic btn-primary">
+            <span>⚔</span> RESTART GAME
+          </button>
+          <button id="btn-game-over-menu" class="btn-epic btn-secondary">
+            MAIN MENU
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY MODAL -->
+    <div id="modal-victory" class="modal-overlay interactive-ui" role="dialog" aria-modal="true">
+      <div class="ancient-modal victory-card" style="max-width: 680px;">
+        <div class="modal-corner corner-tl"></div>
+        <div class="modal-corner corner-tr"></div>
+        <div class="modal-corner corner-bl"></div>
+        <div class="modal-corner corner-br"></div>
+
+        <div class="modal-header">
+          <div class="ancient-motif" style="width: 60px; height: 60px; margin: 0 auto 10px;">
+            <svg viewBox="0 0 100 100" fill="none" stroke="currentColor">
+              <polygon points="50,6 63,37 94,50 63,63 50,94 37,63 6,50 37,37" stroke="#f7d560" stroke-width="2"
+                fill="rgba(247,213,96,0.2)" />
+              <circle cx="50" cy="50" r="14" fill="#00d4ff" />
+            </svg>
+          </div>
+          <h3 class="modal-title" style="font-size: 2.2rem; color: var(--gold-light);">VICTORY!</h3>
+          <p style="font-family: var(--font-serif); color: var(--water-cyan); letter-spacing: 2px; margin-top: 6px;">
+            CONGRATULATIONS, AARIV!
+          </p>
+        </div>
+
+        <div class="modal-body">
+          <p style="font-size: 1.1rem; color: #fff; line-height: 1.6; margin-bottom: 20px;">
+            “You defeated all 50 stone soldiers, collected the four ancient stones, and awakened the sacred ancient
+            stone table!”
+          </p>
+          <p style="color: var(--text-secondary); font-size: 0.95rem;">
+            The central altar shines with radiant sapphire light. Deep below the mountain foundation, the ancient
+            gateway groans open...
+          </p>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-title">SOLDIERS DEFEATED</span>
+              <span class="stat-value" id="victory-soldiers" style="color: var(--gold-light);">100 / 100</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-title">STONES PLACED</span>
+              <span class="stat-value" id="victory-stones" style="color: var(--water-cyan);">4 / 4</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-title">LIVES REMAINING</span>
+              <span class="stat-value" id="victory-lives">3 / 3</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-title">COMPLETION TIME</span>
+              <span class="stat-value" id="victory-time">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-victory-continue" class="btn-epic btn-water" style="font-size: 1.15rem; padding: 16px 36px;">
+            NEXT ❯
+          </button>
+          <button id="btn-victory-restart" class="btn-epic btn-secondary">
+            PLAY AGAIN
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE MODAL -->
+    <div id="modal-pause" class="modal-overlay interactive-ui" role="dialog" aria-modal="true">
+      <div class="ancient-modal" style="max-width: 500px; text-align: center;">
+        <div class="modal-corner corner-tl"></div>
+        <div class="modal-corner corner-tr"></div>
+        <div class="modal-corner corner-bl"></div>
+        <div class="modal-corner corner-br"></div>
+
+        <div class="modal-header">
+          <h3 class="modal-title">GAME PAUSED</h3>
+        </div>
+
+        <div class="modal-body">
+          <p style="color: var(--text-secondary); margin-bottom: 20px;">
+            The battle rests while time stands suspended in the mountain ruins.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 14px; width: 100%;">
+            <button id="btn-pause-resume" class="btn-epic btn-primary">
+              ▶ RESUME
+            </button>
+            <button id="btn-pause-restart" class="btn-epic btn-secondary">
+              ↺ RESTART GAME
+            </button>
+            <button id="btn-pause-menu" class="btn-epic btn-secondary">
+              ⌂ MAIN MENU
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Main Game JavaScript Entry Point (ES Module) -->
+  <script type="module" src="main.js"></script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp2-g3";
+        const gameName = "Earth Monster Fight Arena";
+        const chapNum = 2;
+        const pagePath = "003-C-chp2-earthmonstarfight/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+
+</html>

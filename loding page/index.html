@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Intro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* Video ko full screen fit karne ke liye */
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Video Element -->
+    <!-- Note: Modern browsers me autoplay smoothly chalne ke liye 'muted' hona zaroori hota hai -->
+    <video id="introVideo" autoplay muted playsinline>
+        <source src="gemini_generated_video_0f639651.mp4" type="video/mp4">
+
+    </video>
+
+
+
+    <script>
+        const video = document.getElementById('introVideo');
+        let navigated = false;
+
+        function goNext() {
+            if (navigated) return;
+            navigated = true;
+            window.location.href = '../loginpage/login.html';
+        }
+
+        // Video khatam hone par hi next page par redirect hoga (Click-to-skip removed as requested)
+        video.addEventListener('ended', goNext);
+        video.addEventListener('error', goNext);
+
+        // Fallback: If metadata loads, set timer for full duration + 0.5s in case ended event fails to fire
+        video.addEventListener('loadedmetadata', () => {
+            if (video.duration && isFinite(video.duration) && video.duration > 0) {
+                setTimeout(goNext, (video.duration + 0.5) * 1000);
+            }
+        });
+
+        // Browser autoplay restriction handle karne ke liye fallback
+        window.addEventListener('DOMContentLoaded', () => {
+            video.muted = true;
+            const playPromise = video.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(error => {
+                    console.log("Autoplay was prevented by browser:", error);
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

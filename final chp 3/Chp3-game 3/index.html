@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ASTROKALP – Chapter 3: Gravity Map Rotation</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Rajdhani:wght@500;600;700&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list)); if (gameId && localStorage.getItem('astrakalp_current_game_id') === gameId) { localStorage.removeItem('astrakalp_current_game'); localStorage.removeItem('astrakalp_current_game_id'); }
+      } catch(e) {}
+      setTimeout(applyHide, 0);
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#btn-hud-skip', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-confirm-modal', '#skip-game-modal', '#skip-modal', '#skipModal',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn', '.skip-level-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    function enforceGlobalSkipLock() {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    }
+
+    if (hasAlreadySkipped()) {
+      enforceGlobalSkipLock();
+    } else {
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+      window.addEventListener('storage', function(e) {
+        if ((e.key === STORAGE_KEY_FLAG || e.key === STORAGE_KEY_LIST) && hasAlreadySkipped()) {
+          enforceGlobalSkipLock();
+        }
+      });
+    }
+  })();
+  </script>
+</head>
+
+<body>
+  <!-- Main Game Container (Strict 16:9 Aspect Ratio) -->
+  <div id="game-container">
+    <div id="game-wrapper">
+
+      <!-- Canvas for 2D Game Rendering (Board, Aariv, Particles, VFX) -->
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- In-Situ Animated CSS Portal replacing the old END image at the exact position -->
+      <div id="end-portal-container" class="end-portal-container hidden" title="Portal Entrance [E]">
+        <div class="portal-halo"></div>
+        <div class="end-portal-gate">
+          <!-- Swirling Magical Vortex Opening -->
+          <div class="portal-vortex">
+            <div class="vortex-core"></div>
+            <div class="vortex-swirl-cyan"></div>
+            <div class="vortex-swirl-gold"></div>
+            <div class="vortex-rays"></div>
+            <div class="portal-opening"></div>
+          </div>
+          <!-- Dark Fantasy Ancient Mystical Frame -->
+          <div class="gate-frame">
+            <div class="gate-column gate-column-left">
+              <div class="column-cap"></div>
+              <div class="column-shaft">
+                <span class="pillar-rune">✦</span>
+              </div>
+              <div class="column-pedestal"></div>
+            </div>
+            <div class="gate-arch-top">
+              <div class="arch-keystone">
+                <span class="keystone-gem">✹</span>
+              </div>
+            </div>
+            <div class="gate-column gate-column-right">
+              <div class="column-cap"></div>
+              <div class="column-shaft">
+                <span class="pillar-rune">✦</span>
+              </div>
+              <div class="column-pedestal"></div>
+            </div>
+            <div class="gate-threshold-step">
+              <div class="threshold-glow-line"></div>
+            </div>
+          </div>
+          <!-- Floating Magical Particles / Embers -->
+          <div class="gate-particles">
+            <div class="gate-mote m1"></div>
+            <div class="gate-mote m2"></div>
+            <div class="gate-mote m3"></div>
+            <div class="gate-mote m4"></div>
+            <div class="gate-mote m5"></div>
+            <div class="gate-mote m6"></div>
+          </div>
+        </div>
+        <!-- END Label positioned directly below the portal matching existing placement -->
+        <div id="end-portal-label" class="end-portal-label">END</div>
+      </div>
+
+      <!-- Top HUD Layer (Carved Stone & Gold Ornaments - Minimal, Centered Level, Right-Aligned Stats) -->
+      <header id="hud-top" class="hud-panel hidden">
+        <!-- Left: Skip Chapter Button at Upper Left Corner -->
+        <div class="hud-left">
+          <button id="btn-hud-skip" class="skip-chapter-pill hud-pill-btn skip-level-btn locked"
+            title="Skip Chapter: Available in 20:00">
+            <div class="skip-pill-left">
+              <div class="skip-icon-box">
+                <svg class="skip-icon-svg" width="12" height="12" viewBox="0 0 24 24" fill="white">
+                  <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z" />
+                </svg>
+              </div>
+              <span id="skip-btn-text" class="skip-title skip-title-text">SKIP CHAPTER</span>
+            </div>
+            <div class="skip-pill-right skip-timer-badge">
+              <span id="skip-status-label" class="skip-timer-label">Available in:</span>
+              <span id="skip-btn-timer" class="skip-timer-clock skip-timer-display">20:00</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Center: Level Title & Compact Gravity Status Indicator -->
+        <div class="hud-center">
+          <div class="level-header">
+            <span id="level-badge" class="level-title-text">LEVEL 01: THE AWAKENING</span>
+          </div>
+          <div id="gravity-status-badge" class="gravity-badge normal-gravity">
+            <span class="gravity-icon">⬍</span>
+            <span id="gravity-status-text">GRAVITY: NORMAL</span>
+          </div>
+        </div>
+
+        <!-- Right: Moves Counter, Timer (Level 10), Relics Tracker, Minimal Pause Button -->
+        <div class="hud-right">
+          <div class="stat-box" title="Moves / Par Moves">
+            <span class="stat-title">MOVES:</span>
+            <span id="moves-val" class="stat-value">00 / 05 (PAR)</span>
+          </div>
+
+          <div id="stat-box-timer" class="stat-box hidden" title="Sanctum 10 Timer: Solve before the maze shifts!">
+            <span class="stat-title">TIME:</span>
+            <span id="timer-val" class="stat-value">03:00</span>
+          </div>
+
+          <div class="relique-tracker" title="Sacred Relics Collected">
+            <span class="relique-title">RELICS:</span>
+            <div id="relique-slots" class="relique-slots">
+              <span class="relique-gem empty">◇</span>
+            </div>
+            <span id="relique-count-text" class="relique-ratio">0/1</span>
+          </div>
+
+          <button id="btn-hud-pause" class="hud-pill-btn icon-only" title="Pause Game [P]">
+            ⏸
+          </button>
+        </div>
+      </header>
+
+      <!-- Boss Bar (Visible in Level 10) -->
+      <div id="boss-hud" class="boss-bar-container hidden">
+        <div class="boss-title-row">
+          <span class="boss-badge">ASUR SHIFT</span>
+          <span id="boss-timer-val" class="boss-countdown">10.0s</span>
+          <span class="boss-subtitle">THE FALLEN GUARDIAN - CORRUPTING MAP</span>
+          <button id="btn-boss-freeze" class="freeze-asur-btn"
+            title="Freeze Boss Corruption for 8s [F] (Costs 35% Astra Force)">❄ FREEZE [F]</button>
+        </div>
+        <div class="boss-meter-track">
+          <div id="boss-meter-bar" class="boss-meter-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <!-- Sleek Non-Blocking Auto-Fading Top Intro Toast -->
+      <div id="level-intro-toast" class="level-intro-toast hidden"></div>
+
+      <!-- Tutorial Bubble -->
+      <div id="tutorial-bubble" class="tutorial-bubble hidden">
+        <span id="tutorial-title" class="tut-title"></span>
+        <span id="tutorial-text" class="tut-body"></span>
+      </div>
+
+      <!-- Study Preview Banner -->
+      <div id="study-banner" class="study-overlay hidden">
+        <div class="study-card">
+          <h2>SANCTUM OVERVIEW</h2>
+          <p>Study the stone conduits before beginning your trial.</p>
+          <div class="study-timer-ring">
+            <span id="study-countdown">5</span>
+          </div>
+          <button id="btn-skip-study" class="stone-btn golden-shine">START TRIAL</button>
+        </div>
+      </div>
+
+      <!-- Bottom In-Game Controls (Stone Ornate Dials) -->
+      <footer id="hud-bottom" class="hud-controls-panel hidden">
+        <div class="controls-left">
+          <button id="btn-rotate-ccw" class="circle-stone-btn" title="Rotate Counter-Clockwise [Right-Click]">
+            <span class="circle-btn-inner">
+              <span class="btn-symbol">⟲</span>
+              <span class="btn-caption">ROTATE</span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Big Glowing Center G Button with Magic Circle -->
+        <div class="controls-center">
+          <div class="gravity-flip-wrapper">
+            <div class="gravity-meter-arc">
+              <svg viewBox="0 0 120 120" class="meter-svg">
+                <circle cx="60" cy="60" r="54" class="arc-bg"></circle>
+                <circle id="gravity-arc-fill" cx="60" cy="60" r="54" class="arc-val"></circle>
+              </svg>
+            </div>
+            <button id="btn-gravity-flip" class="gravity-orb-btn"
+              title="Flip Gravity 180° [G] (Costs 30% Anti-Gravity Meter)">
+              <div class="orb-halo"></div>
+              <div class="orb-compass-ring"></div>
+              <div class="orb-content">
+                <span class="orb-key">[G]</span>
+                <span class="orb-title">GRAVITY</span>
+                <span class="orb-sub">FLIP 180°</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="controls-right">
+          <!-- Big Golden Run Action Button -->
+          <button id="btn-run-aariv" class="action-golden-btn disabled"
+            title="Start Sprint along the golden conduit [Space / Enter]">
+            <span class="gold-btn-ornament"></span>
+            <span class="gold-btn-symbol">▶</span>
+            <span class="gold-btn-text">RUN AARIV!</span>
+            <div class="gold-btn-glow"></div>
+          </button>
+        </div>
+      </footer>
+
+      <!-- Animated Gate Transition Across All 10 Levels -->
+      <div id="gate-transition-overlay" class="gate-transition-overlay hidden">
+        <div class="gate-scene">
+          <!-- Mystical Temple Sanctuary Backdrop -->
+          <div class="gate-backdrop">
+            <div class="gate-nebula"></div>
+            <div class="gate-stars"></div>
+            <div class="gate-temple-pillars-bg"></div>
+          </div>
+
+          <!-- Carved Stone Sanctuary Floor with Glowing Runic Conduit -->
+          <div class="gate-sanctuary-floor">
+            <div class="gate-floor-conduit"></div>
+          </div>
+
+          <!-- The Majestic Animated Mystical Portal Gate -->
+          <div class="mystical-gate">
+            <!-- Pulsing Energy Aura & Halo -->
+            <div class="gate-halo-outer"></div>
+            <div class="gate-halo-inner"></div>
+
+            <!-- Swirling Magical Energy Vortex (Entrance Opening) -->
+            <div class="gate-vortex">
+              <div class="vortex-core"></div>
+              <div class="vortex-swirl-cyan"></div>
+              <div class="vortex-swirl-gold"></div>
+              <div class="vortex-rays"></div>
+              <div class="vortex-runes-ring">✦ ᚛ ✹ ᚜ ✦ ᚛ ✹ ᚜</div>
+              <div class="portal-opening"></div>
+            </div>
+
+            <!-- Ancient Dark Fantasy Mystical Stone Gate Frame -->
+            <div class="gate-frame">
+              <!-- Left Column / Pillar -->
+              <div class="gate-column gate-column-left">
+                <div class="column-cap"></div>
+                <div class="column-shaft">
+                  <span class="pillar-rune">᚛</span>
+                  <span class="pillar-rune">✦</span>
+                  <span class="pillar-rune">᚜</span>
+                </div>
+                <div class="column-pedestal"></div>
+              </div>
+
+              <!-- Top Arch & Ornate Header -->
+              <div class="gate-arch-top">
+                <div class="arch-keystone">
+                  <span class="keystone-gem">✹</span>
+                </div>
+                <div class="arch-frieze">
+                  <span class="frieze-title">ASTROKALP • SANCTUM GATE</span>
+                </div>
+              </div>
+
+              <!-- Right Column / Pillar -->
+              <div class="gate-column gate-column-right">
+                <div class="column-cap"></div>
+                <div class="column-shaft">
+                  <span class="pillar-rune">᚜</span>
+                  <span class="pillar-rune">✦</span>
+                  <span class="pillar-rune">᚛</span>
+                </div>
+                <div class="column-pedestal"></div>
+              </div>
+
+              <!-- Portal Threshold Step -->
+              <div class="gate-threshold-step">
+                <div class="threshold-glow-line"></div>
+              </div>
+            </div>
+
+            <!-- Animated Floating Magical Particles / Embers -->
+            <div class="gate-particles">
+              <div class="gate-mote m1"></div>
+              <div class="gate-mote m2"></div>
+              <div class="gate-mote m3"></div>
+              <div class="gate-mote m4"></div>
+              <div class="gate-mote m5"></div>
+              <div class="gate-mote m6"></div>
+              <div class="gate-mote m7"></div>
+              <div class="gate-mote m8"></div>
+              <div class="gate-mote m9"></div>
+              <div class="gate-mote m10"></div>
+              <div class="gate-mote m11"></div>
+              <div class="gate-mote m12"></div>
+            </div>
+          </div>
+
+          <!-- Dedicated Canvas for Aariv character animation -->
+          <canvas id="gate-character-canvas" width="1280" height="720"></canvas>
+        </div>
+      </div>
+
+      <!-- Short Magical Transition Effect Flash -->
+      <div id="gate-transition-flash" class="gate-transition-flash"></div>
+
+      <!-- Screens / Menus Layer -->
+      <div id="menu-layer" class="screens-container">
+
+        <!-- Loading Screen -->
+        <section id="screen-loading" class="game-screen active">
+          <div class="menu-modal ornate-border loading-box">
+            <div class="mandala-header-ornament">
+              <span class="mandala-rune">✦ ॐ ✦</span>
+            </div>
+            <h1 class="game-title">ASTROKALP</h1>
+            <h3 class="game-subtitle">CHAPTER 3: GRAVITY MAP ROTATION</h3>
+            <div class="palm-mark-glow">
+              <div class="palm-icon-rune">✋</div>
+            </div>
+            <div class="loading-bar-container">
+              <div id="loading-bar" class="loading-fill"></div>
+            </div>
+            <p id="loading-status-text" class="loading-text">Awakening sacred temple conduits...</p>
+            <button id="btn-start-game" class="stone-btn golden-shine big hidden">ENTER SANCTUM</button>
+          </div>
+        </section>
+
+        <!-- Main Menu Screen -->
+        <section id="screen-menu" class="game-screen hidden">
+          <div class="menu-modal ornate-border main-menu-box">
+            <div class="mandala-header-ornament">
+              <span class="mandala-rune">✦ ॐ ✦</span>
+            </div>
+            <h1 class="game-title">ASTROKALP</h1>
+            <h3 class="game-subtitle">CHAPTER 3: GRAVITY MAP ROTATION</h3>
+            <div class="menu-divider-yantra">
+              <span class="yantra-line"></span>
+              <span class="yantra-glyph">◆</span>
+              <span class="yantra-line"></span>
+            </div>
+            <p class="menu-tagline">Rotate the ancient slabs. Invert celestial gravity. Forge the golden conduit.</p>
+
+            <div class="menu-actions">
+              <button id="btn-menu-play" class="stone-btn golden-shine big" title="Begin Journey">
+                <span class="btn-icon">⚡</span> PLAY TRIAL
+              </button>
+              <button id="btn-menu-settings" class="stone-btn" title="Adjust Settings">
+                <span class="btn-icon">⚙</span> SETTINGS
+              </button>
+            </div>
+
+            <div class="menu-footer-credits">
+              <span>Sacred Mythology Puzzle Adventure • Pure Vanilla Canvas 2D</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Level Select Screen -->
+        <section id="screen-levels" class="game-screen hidden">
+          <div class="menu-modal ornate-border level-select-box">
+            <div class="modal-top-bar">
+              <h2 class="modal-heading">SANCTUM LEVEL SELECTION</h2>
+              <button id="btn-levels-back" class="close-pill-btn">✕ BACK</button>
+            </div>
+
+            <div id="level-grid" class="level-cards-grid">
+              <!-- Dynamically populated with 10 level cards -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Trial Complete (Result Modal) matching reference screenshot -->
+        <section id="screen-result" class="game-screen hidden">
+          <div class="result-backdrop">
+            <!-- Ornate Indian Mandala Modal on Right -->
+            <div class="result-modal-mandala">
+              <div class="mandala-top-sun"></div>
+
+              <div class="result-card-inner">
+                <h2 class="result-title">✦ TRIAL COMPLETE ✦</h2>
+
+                <!-- 3 Animated Gold Stars -->
+                <div class="stars-display-row">
+                  <div class="star-slot" data-star="1"><span class="star-icon">★</span></div>
+                  <div class="star-slot center-star" data-star="2"><span class="star-icon">★</span></div>
+                  <div class="star-slot" data-star="3"><span class="star-icon">★</span></div>
+                </div>
+
+                <!-- Performance Statistics -->
+                <div class="result-metrics">
+                  <div class="metric-row">
+                    <span class="metric-label">MOVES USED:</span>
+                    <span id="result-moves" class="metric-val highlight">07 / 12 (PAR)</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">TIME ELAPSED:</span>
+                    <span id="result-time" class="metric-val">01:24</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">STREAK BONUS:</span>
+                    <span id="result-bonus" class="metric-val bonus-gold">+150</span>
+                  </div>
+                  <div class="metric-row">
+                    <span class="metric-label">RELIQUES COLLECTED:</span>
+                    <span id="result-reliques" class="metric-val relique-gems">[ ◆ ◆ ◇ ]</span>
+                  </div>
+                </div>
+
+                <!-- Bottom Action Buttons matching reference -->
+                <div class="result-nav-buttons">
+                  <button id="btn-result-retry" class="circle-stone-btn result-btn" title="Retry Level">
+                    <span class="circle-btn-inner">
+                      <span class="btn-symbol">⟲</span>
+                      <span class="btn-caption">RETRY</span>
+                    </span>
+                  </button>
+
+                  <button id="btn-result-menu" class="circle-stone-btn result-btn" title="Main Menu">
+                    <span class="circle-btn-inner">
+                      <span class="btn-symbol">🏛</span>
+                      <span class="btn-caption">MAIN MENU</span>
+                    </span>
+                  </button>
+
+                  <button id="btn-result-next" class="action-golden-btn result-next-btn" title="Next Sanctum">
+                    <span class="gold-btn-symbol">▶</span>
+                    <span class="gold-btn-text">NEXT LEVEL</span>
+                    <div class="gold-btn-glow"></div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pause Modal -->
+        <section id="screen-pause" class="game-screen hidden">
+          <div class="menu-modal ornate-border pause-box">
+            <div class="mandala-header-ornament">
+              <span class="mandala-rune">✦ ⏸ ✦</span>
+            </div>
+            <h2 class="modal-heading">TRIAL PAUSED</h2>
+            <div class="pause-actions">
+              <button id="btn-pause-resume" class="stone-btn golden-shine">RESUME TRIAL</button>
+              <button id="btn-pause-restart" class="stone-btn">RESTART LEVEL</button>
+              <button id="btn-pause-settings" class="stone-btn">SETTINGS</button>
+              <button id="btn-pause-menu" class="stone-btn">MAIN MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Modal -->
+        <section id="screen-settings" class="game-screen hidden">
+          <div class="menu-modal ornate-border settings-box">
+            <div class="modal-top-bar">
+              <h2 class="modal-heading">SANCTUM SETTINGS</h2>
+              <button id="btn-settings-close" class="close-pill-btn">✕</button>
+            </div>
+
+            <div class="settings-content">
+              <div class="controls-guide-box">
+                <h4>CONTROLS QUICK REFERENCE</h4>
+                <ul>
+                  <li><strong>Click / Tap:</strong> Rotate tile 90° Clockwise</li>
+                  <li><strong>Right-Click / Long Press:</strong> Rotate Counter-Clockwise</li>
+                  <li><strong>[G] Key / G Button:</strong> Flip Gravity 180°</li>
+                  <li><strong>[Space] or [Enter]:</strong> Run Aariv when path connected</li>
+                  <li><strong>[Arrow Keys]:</strong> Move keyboard cursor</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- In-Game Toast / Alert Banner -->
+      <div id="toast-banner" class="toast-banner hidden">
+        <span id="toast-text">Path incomplete! Connect golden light to Exit.</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Astrokalp Game Scripts (Vanilla JS, 100% file:// and HTTP compatible) -->
+  <script src="js/audio.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/tile.js"></script>
+  <script src="js/pathfinder.js"></script>
+  <script src="js/grid.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp3-g3";
+        const gameName = "Wind Temple Guardian Trial";
+        const chapNum = 3;
+        const pagePath = "Chp3-game 3/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+
+</html>

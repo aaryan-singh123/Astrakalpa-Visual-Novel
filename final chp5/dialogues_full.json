@@ -1,0 +1,732 @@
+[
+  {
+    "id": 1,
+    "scene": 1,
+    "tag": "Chp5-1",
+    "bg": "assect/chp5-1.jpeg",
+    "char_en": "",
+    "char_hi": "",
+    "en": "Background: An ancient temple built high above the clouds. Floating stones, blue-violet light, and the Sky Astra at its centre. Kaaldhar stands before the temple.",
+    "hi": "पृष्ठभूमि: बादलों के ऊपर बना एक प्राचीन मंदिर। चारों ओर तैरते हुए पत्थर, नीली-बैंगनी रोशनी और मंदिर के बीचोंबीच आकाश अस्त्र स्थित है। कालधर मंदिर के सामने खड़ा है।"
+  },
+  {
+    "id": 2,
+    "scene": 1,
+    "tag": "Chp5-2",
+    "bg": "assect/chp5-2.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(Kaaldhar slowly walks into the temple. The energies of the Earth and Fire Astras swirl around him. The Sky Guardian steps forward and stands before the Astra.)",
+    "hi": "(कालधर धीरे-धीरे कदम बढ़ाते हुए मंदिर के अंदर आता है। उसके चारों ओर धरती और अग्नि अस्त्र की ऊर्जाएँ घूम रही हैं। आकाश रक्षक अस्त्र के सामने आकर खड़ा हो जाता है।)"
+  },
+  {
+    "id": 3,
+    "scene": 1,
+    "tag": "Chp5-3",
+    "bg": "assect/chp5-3.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "Kaaldhar, you have come to my sacred sanctuary with two Astras in your possession. But you will never have the Sky Astra.",
+    "hi": "कालधर, तुम दो अस्त्र लेकर मेरे पवित्र स्थान तक आ पहुँचे हो। लेकिन आकाश अस्त्र तुम्हें नहीं मिलेगा।"
+  },
+  {
+    "id": 4,
+    "scene": 1,
+    "tag": "Chp5-4",
+    "bg": "assect/Chp5-4.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "I haven't come here to fight you. Hand over the Astra, and you will be spared.",
+    "hi": "मैं तुमसे युद्ध करने नहीं आया हूँ। मुझे अस्त्र सौंप दो और तुम्हारा अंत नहीं होगा।"
+  },
+  {
+    "id": 5,
+    "scene": 1,
+    "tag": "Chp5-5",
+    "bg": "assect/Chp5-5.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "The peace you wish to bring is not peace. It is fear.",
+    "hi": "जिस शांति को तुम लाना चाहते हो, वह शांति नहीं, बल्कि भय है।"
+  },
+  {
+    "id": 6,
+    "scene": 1,
+    "tag": "Chp5-6",
+    "bg": "assect/Chp5-6.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "Even if it is through fear, at least people will stop destroying everything.",
+    "hi": "भय के कारण ही सही, लेकिन लोग विनाश करना बंद तो कर देंगे।"
+  },
+  {
+    "id": 7,
+    "scene": 1,
+    "tag": "Chp5-7",
+    "bg": "assect/Chp5-7.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "A world that you seek to save without freedom is no world worth saving.",
+    "hi": "जिस दुनिया को तुम आज़ादी के बिना बचाना चाहते हो, वह बचने लायक दुनिया ही नहीं रहेगी।"
+  },
+  {
+    "id": 8,
+    "scene": 1,
+    "tag": "Chp5-8",
+    "bg": "assect/Chp5-8.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "You speak only of rules, just like the other Guardians. Have you ever witnessed the future I have seen?",
+    "hi": "तुम भी बाकी रक्षकों की तरह सिर्फ़ नियमों की बात करते हो। क्या तुमने कभी वह भविष्य देखा है, जो मैंने देखा है?"
+  },
+  {
+    "id": 9,
+    "scene": 1,
+    "tag": "Chp5-9",
+    "bg": "assect/Chp5-9.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "I have witnessed possible futures. But taking away the will of all humanity is not the right way to change any future.",
+    "hi": "मैंने कई संभावित भविष्य देखे हैं। लेकिन किसी भविष्य को बदलने के लिए पूरी मानवता की इच्छा छीन लेना सही नहीं है।"
+  },
+  {
+    "id": 10,
+    "scene": 1,
+    "tag": "Chp5-10",
+    "bg": "assect/Chp5-10.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "Do you really believe humans will learn from their mistakes? I have seen them destroy their own world!",
+    "hi": "तुम्हें लगता है कि इंसान अपनी गलतियों से सीखेंगे? मैंने उन्हें अपनी ही दुनिया को बर्बाद करते हुए देखा है!"
+  },
+  {
+    "id": 11,
+    "scene": 1,
+    "tag": "Chp5-11",
+    "bg": "assect/Chp5-11.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "And I have seen them rise again after making mistakes. By taking away their right to make their own choices, you will destroy their very spirit.",
+    "hi": "और मैंने यह भी देखा है कि इंसान अपनी गलतियों के बाद दोबारा खड़े होते हैं। उनसे अपने फैसले लेने का अधिकार छीनकर तुम उनकी आत्मा मिटा दोगे।"
+  },
+  {
+    "id": 12,
+    "scene": 1,
+    "tag": "Chp5-12",
+    "bg": "assect/Chp5-12.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "Then you have made your decision.",
+    "hi": "तो तुमने अपना फैसला कर लिया है।"
+  },
+  {
+    "id": 13,
+    "scene": 1,
+    "tag": "Chp5-13",
+    "bg": "assect/Chp5-13.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "My decision has always been the same. The balance of the Sky Astra must be preserved, even if I have to sacrifice my life for it.",
+    "hi": "मेरा फैसला हमेशा एक ही रहा है। आकाश अस्त्र का संतुलन बना रहेगा, चाहे इसके लिए मुझे अपनी जान ही क्यों न देनी पड़े।"
+  },
+  {
+    "id": 14,
+    "scene": 1,
+    "tag": "Chp5-14",
+    "bg": "assect/chp5-14.jpeg",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(Kaaldhar takes a step forward. The stones of the temple begin to tremble.)",
+    "hi": "(कालधर एक कदम आगे बढ़ता है। मंदिर के पत्थर काँपने लगते हैं।)"
+  },
+  {
+    "id": 15,
+    "scene": 2,
+    "tag": "Chp5-15",
+    "bg": "assect/chp5-15.jpeg",
+    "char_en": "",
+    "char_hi": "",
+    "en": "Background: The central platform of the temple. Lightning flashes across the sky. A circle of cosmic light surrounds the Sky Guardian.",
+    "hi": "पृष्ठभूमि: मंदिर का बीच वाला मंच। आसमान में बिजली चमक रही है। आकाश रक्षक के चारों ओर ब्रह्मांडीय रोशनी का एक घेरा बना हुआ है।"
+  },
+  {
+    "id": 16,
+    "scene": 2,
+    "tag": "Chp5-16",
+    "bg": "assect/Chp5-16.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "Kaaldhar! You have brought the Earth and Fire Astras under your control. But the power of the Sky will never bow to the will of a single individual!",
+    "hi": "कालधर! तुमने धरती और अग्नि को अपने कब्ज़े में कर लिया है। लेकिन आकाश की शक्ति किसी एक की इच्छा के आगे नहीं झुकेगी!"
+  },
+  {
+    "id": 17,
+    "scene": 2,
+    "tag": "Chp5-17",
+    "bg": "assect/Chp5-17.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "Earth grants me stability. Fire grants me the power of destruction. Now, the Sky will be mine too!",
+    "hi": "धरती मुझे स्थिरता देती है। अग्नि मुझे विनाश की शक्ति देती है। अब आकाश भी मेरा होगा!"
+  },
+  {
+    "id": 18,
+    "scene": 2,
+    "tag": "Chp5-17",
+    "bg": "assect/Chp5-17.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "You may be able to combine the Astras, but you cannot understand the balance between them!",
+    "hi": "तुम अस्त्रों को जोड़ सकते हो, लेकिन उनके बीच का संतुलन नहीं समझ सकते!"
+  },
+  {
+    "id": 19,
+    "scene": 2,
+    "tag": "Chp5-18",
+    "bg": "assect/Chp5-18.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "Balance is what has brought the world to this state!",
+    "hi": "संतुलन ने ही दुनिया को इस हालत तक पहुँचाया है!"
+  },
+  {
+    "id": 20,
+    "scene": 2,
+    "tag": "Chp5-19",
+    "bg": "assect/Chp5-19.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(The Guardian raises his hands. Rings of light form around the temple. A wave of cosmic energy strikes Kaaldhar.)",
+    "hi": "(रक्षक अपने हाथ उठाता है। मंदिर के चारों ओर रोशनी के चक्र बनने लगते हैं। कालधर पर ब्रह्मांडीय ऊर्जा से हमला होता है।)"
+  },
+  {
+    "id": 21,
+    "scene": 2,
+    "tag": "Chp5-20",
+    "bg": "assect/Chp5-20.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "O energy of the Sky, protect this sacred sanctuary!",
+    "hi": "आकाश की ऊर्जा, इस पवित्र स्थान की रक्षा करो!"
+  },
+  {
+    "id": 22,
+    "scene": 2,
+    "tag": "Chp5-21",
+    "bg": "assect/Chp5-21.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(Kaaldhar uses the Earth Astra to raise the ground and unleashes a wave of fire towards the Guardian using the Fire Astra.)",
+    "hi": "(कालधर धरती अस्त्र की शक्ति से ज़मीन को ऊपर उठा देता है और अग्नि अस्त्र से रक्षक की ओर आग की लहर भेजता है।)"
+  },
+  {
+    "id": 23,
+    "scene": 2,
+    "tag": "Chp5-22",
+    "bg": "assect/Chp5-22.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "No matter how powerful you are, you cannot change the entire future on your own!",
+    "hi": "तुम्हारी शक्ति चाहे जितनी भी हो, तुम अकेले पूरे भविष्य को नहीं बदल सकते!"
+  },
+  {
+    "id": 24,
+    "scene": 2,
+    "tag": "Chp5-23",
+    "bg": "assect/Chp5-23.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "The future does not belong to any one person!",
+    "hi": "भविष्य किसी एक का अधिकार नहीं होता!"
+  },
+  {
+    "id": 25,
+    "scene": 2,
+    "tag": "Chp5-24",
+    "bg": "assect/Chp5-24.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(The Guardian pushes Kaaldhar backwards. He stumbles but manages to regain his balance.)",
+    "hi": "(रक्षक कालधर को पीछे धकेल देता है। कालधर गिरते-गिरते खुद को संभाल लेता है।)"
+  },
+  {
+    "id": 26,
+    "scene": 2,
+    "tag": "Chp5-24",
+    "bg": "assect/Chp5-24.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "You cannot stop me!",
+    "hi": "तुम मुझे रोक नहीं सकते!"
+  },
+  {
+    "id": 27,
+    "scene": 2,
+    "tag": "Chp5-25",
+    "bg": "assect/Chp5-25.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "I am here to stop you!",
+    "hi": "मैं तुम्हें रोकने के लिए ही यहाँ हूँ!"
+  },
+  {
+    "id": 28,
+    "scene": 2,
+    "tag": "Chp5-26",
+    "bg": "assect/Chp5-26.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(The two clash in a final confrontation. Kaaldhar combines the powers of Earth and Fire to unleash a devastating attack. The Guardian is struck and falls to the ground.)",
+    "hi": "(दोनों के बीच अंतिम टकराव होता है। कालधर धरती और अग्नि की शक्तियों को मिलाकर एक भयानक वार करता है। रक्षक ज़मीन पर गिर पड़ता है।)"
+  },
+  {
+    "id": 29,
+    "scene": 2,
+    "tag": "Chp5-27",
+    "bg": "assect/Chp5-27.png",
+    "char_en": "Sky Guardian",
+    "char_hi": "आकाश रक्षक",
+    "en": "(in a weak voice) The Sky... will never become a weapon... of anyone's arrogance...",
+    "hi": "(कमज़ोर आवाज़ में) आकाश… कभी किसी के घमंड का हथियार… नहीं बनेगा…"
+  },
+  {
+    "id": 30,
+    "scene": 2,
+    "tag": "Chp5-28",
+    "bg": "assect/Chp5-28.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "Your duty is over.",
+    "hi": "तुम्हारा कर्तव्य समाप्त हुआ।"
+  },
+  {
+    "id": 31,
+    "scene": 2,
+    "tag": "Chp5-29",
+    "bg": "assect/Chp5-29.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(The Guardian reaches towards the Astra with his remaining strength, but his power fades away. Kaaldhar picks up the Sky Astra.)",
+    "hi": "(रक्षक अपनी आखिरी शक्ति से अस्त्र की ओर हाथ बढ़ाता है, लेकिन उसकी शक्ति बुझ जाती है। कालधर आकाश अस्त्र उठा लेता है।)"
+  },
+  {
+    "id": 32,
+    "scene": 2,
+    "tag": "Chp5-29",
+    "bg": "assect/Chp5-29.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "Now I possess three Astras. The time of the Divya Astra is drawing near.",
+    "hi": "अब तीन अस्त्र मेरे पास हैं। दिव्य अस्त्र का समय भी करीब है।"
+  },
+  {
+    "id": 33,
+    "scene": 2,
+    "tag": "Chp5-31",
+    "bg": "assect/Chp5-31.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(The energies of Earth, Fire, and Sky swirl around Kaaldhar. He walks out of the temple.)",
+    "hi": "(कालधर के चारों ओर धरती, अग्नि और आकाश की ऊर्जाएँ घूमने लगती हैं। वह मंदिर से बाहर निकल जाता है।)"
+  },
+  {
+    "id": 34,
+    "scene": 3,
+    "tag": "Chp5-32",
+    "bg": "assect/Chp5-32.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "Background: The shattered entrance to the Sky Sanctuary. Aariv and Lipika enter the temple, exhausted. Broken pillars and signs of a fierce battle are scattered everywhere.",
+    "hi": "पृष्ठभूमि: आकाश शक्ति पीठ का टूटा हुआ द्वार। आरिव और लिपिका थके हुए मंदिर में प्रवेश करते हैं। चारों ओर टूटे हुए स्तंभ और युद्ध के निशान बिखरे हुए हैं।"
+  },
+  {
+    "id": 35,
+    "scene": 3,
+    "tag": "Chp5-33",
+    "bg": "assect/Chp5-33.png",
+    "char_en": "Lipika",
+    "char_hi": "लिपिका",
+    "en": "Aariv... look at this place. A terrible battle must have taken place here.",
+    "hi": "आरिव… इस जगह को देखो। यहाँ बहुत भयानक युद्ध हुआ है।"
+  },
+  {
+    "id": 36,
+    "scene": 3,
+    "tag": "Chp5-34",
+    "bg": "assect/Chp5-34.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "Sky Guardian! Can you hear us?",
+    "hi": "आकाश रक्षक! क्या आप हमारी आवाज़ सुन सकते हैं?"
+  },
+  {
+    "id": 37,
+    "scene": 3,
+    "tag": "Chp5-35",
+    "bg": "assect/Chp5-35.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "No... We're too late.",
+    "hi": "नहीं… हम देर से आ गए।"
+  },
+  {
+    "id": 38,
+    "scene": 3,
+    "tag": "Chp5-36",
+    "bg": "assect/Chp5-36.png",
+    "char_en": "Lipika",
+    "char_hi": "लिपिका",
+    "en": "The Sky Guardian fought to protect the Astra until his very last breath.",
+    "hi": "आकाश रक्षक ने आखिरी साँस तक अस्त्र की रक्षा की।"
+  },
+  {
+    "id": 39,
+    "scene": 3,
+    "tag": "Chp5-37",
+    "bg": "assect/Chp5-37.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "We couldn't save you. If only we had arrived a little sooner.",
+    "hi": "हम आपको बचा नहीं पाए। काश, हम थोड़ी देर पहले पहुँच जाते।"
+  },
+  {
+    "id": 40,
+    "scene": 3,
+    "tag": "Chp5-38",
+    "bg": "assect/Chp5-38.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(The Sky mark on Aariv's hand begins to glow. Gradually, its light fades, and the mark disappears.)",
+    "hi": "(आरिव के हाथ पर बना आकाश चिह्न चमकने लगता है। धीरे-धीरे उसकी रोशनी बुझ जाती है और निशान गायब हो जाता है।)"
+  },
+  {
+    "id": 41,
+    "scene": 3,
+    "tag": "Chp5-38",
+    "bg": "assect/Chp5-38.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "My mark... It's gone!",
+    "hi": "मेरा निशान… वह गायब हो गया।"
+  },
+  {
+    "id": 42,
+    "scene": 3,
+    "tag": "Chp5-38",
+    "bg": "assect/Chp5-38.png",
+    "char_en": "Lipika",
+    "char_hi": "लिपिका",
+    "en": "The bond between the Astra and its Guardian has been broken. The Sky Astra is no longer in its rightful place.",
+    "hi": "अस्त्र और रक्षक के बीच का बंधन टूट गया है। आकाश अस्त्र अब अपने स्थान पर नहीं है।"
+  },
+  {
+    "id": 43,
+    "scene": 3,
+    "tag": "Chp5-39",
+    "bg": "assect/Chp5-39.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "Now he has three Astras. How many more people does he intend to kill to satisfy his obsession?",
+    "hi": "अब उसके पास तीन अस्त्र हैं। आखिर वह अपनी ज़िद के लिए और कितने लोगों की जान लेना चाहता है?"
+  },
+  {
+    "id": 44,
+    "scene": 3,
+    "tag": "Chp5-40",
+    "bg": "assect/Chp5-40.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(A deep voice echoes through the temple.)",
+    "hi": "(मंदिर में एक गंभीर आवाज़ गूँजती है।)"
+  },
+  {
+    "id": 45,
+    "scene": 3,
+    "tag": "Chp5-41",
+    "bg": "assect/Chp5-41.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "So, you are the young man who has been standing in my way.",
+    "hi": "तो तुम ही हो वह युवक, जो मेरे रास्ते में आ रहा है।"
+  },
+  {
+    "id": 46,
+    "scene": 3,
+    "tag": "Chp5-42",
+    "bg": "assect/Chp5-42.png",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(Aariv and Lipika turn around. For the first time, Kaaldhar stands before them. The energies of all three Astras swirl around him.)",
+    "hi": "(आरिव और लिपिका पीछे मुड़ते हैं। पहली बार कालधर उनके सामने खड़ा है। उसके चारों ओर तीनों अस्त्रों की ऊर्जाएँ घूम रही हैं।)"
+  },
+  {
+    "id": 47,
+    "scene": 3,
+    "tag": "Chp5-42",
+    "bg": "assect/Chp5-42.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "You... You're the shadow I saw in my vision.",
+    "hi": "तुम… तुम ही हो वह परछाईं, जिसे मैंने अपने दिव्य दृश्य में देखा था।"
+  },
+  {
+    "id": 48,
+    "scene": 3,
+    "tag": "Chp5-43",
+    "bg": "assect/Chp5-43.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "My name is Kaaldhar. I was once the Guardian of the Earth Astra.",
+    "hi": "मेरा नाम कालधर है। कभी मैं भी धरती अस्त्र का रक्षक था।"
+  },
+  {
+    "id": 49,
+    "scene": 3,
+    "tag": "Chp5-44",
+    "bg": "assect/Chp5-44.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "Why did you kill the Sky Guardian? You were once the Guardian of the Earth Astra. You were supposed to be its protector!",
+    "hi": "तुमने आकाश रक्षक को क्यों मारा? तुम धरती अस्त्र के रक्षक थे। तुम एक रक्षक थे!"
+  },
+  {
+    "id": 50,
+    "scene": 3,
+    "tag": "Chp5-45",
+    "bg": "assect/Chp5-45.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "I have witnessed a future that you cannot even begin to understand. Humanity will destroy its own world.",
+    "hi": "मैंने वह भविष्य देखा है, जिसे तुम समझ नहीं सकते। मनुष्य अपनी ही दुनिया को नष्ट कर देगा।"
+  },
+  {
+    "id": 51,
+    "scene": 3,
+    "tag": "Chp5-46",
+    "bg": "assect/Chp5-46.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "So, instead of giving them a chance to change, you want to take away their freedom?",
+    "hi": "तो तुम उन्हें बदलने का मौका देने के बजाय उनकी आज़ादी छीन लोगे?"
+  },
+  {
+    "id": 52,
+    "scene": 3,
+    "tag": "Chp5-47",
+    "bg": "assect/Chp5-47.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "Freedom has made them greedy. I will not allow them to repeat their mistakes.",
+    "hi": "आज़ादी ने ही उन्हें लालची बनाया है। मैं उन्हें अपनी गलतियाँ दोहराने नहीं दूँगा।"
+  },
+  {
+    "id": 53,
+    "scene": 3,
+    "tag": "Chp5-48",
+    "bg": "assect/Chp5-48.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "By taking away their right to make mistakes, you're taking away their right to be human.",
+    "hi": "गलतियाँ करने का अधिकार छीनकर तुम उन्हें इंसान रहने ही नहीं दोगे।"
+  },
+  {
+    "id": 54,
+    "scene": 3,
+    "tag": "Chp5-48",
+    "bg": "assect/Chp5-48.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "There is still so much you don't know, Aariv. You have only acquired a few Astras. You haven't witnessed the destruction I have seen.",
+    "hi": "तुम अभी बहुत कुछ नहीं जानते, आरिव। तुमने सिर्फ़ कुछ अस्त्र हासिल किए हैं। तुमने वह विनाश नहीं देखा, जो मैंने देखा है।"
+  },
+  {
+    "id": 55,
+    "scene": 3,
+    "tag": "Chp5-48",
+    "bg": "assect/Chp5-48.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "Perhaps you truly have seen a terrible future. But how can you be certain that every human being will make the same mistakes?",
+    "hi": "हो सकता है कि तुमने सच में एक भयानक भविष्य देखा हो। लेकिन तुम यह कैसे जान सकते हो कि हर इंसान वही गलती करेगा?"
+  },
+  {
+    "id": 56,
+    "scene": 3,
+    "tag": "Chp5-49",
+    "bg": "assect/Chp5-49.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "Because I have seen them repeat those mistakes time and time again. War, greed, hatred. They never stop.",
+    "hi": "क्योंकि मैंने उन्हें बार-बार वही करते देखा है। युद्ध, लालच, नफ़रत। वे कभी नहीं रुकते।"
+  },
+  {
+    "id": 57,
+    "scene": 3,
+    "tag": "Chp5-50",
+    "bg": "assect/Chp5-50.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "If people are never given a chance to change, how will they ever become better?",
+    "hi": "अगर किसी को बदलने का मौका ही न दिया जाए, तो वह बदलेगा कैसे?"
+  },
+  {
+    "id": 58,
+    "scene": 3,
+    "tag": "Chp5-50",
+    "bg": "assect/Chp5-50.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "I am not here to give them a chance. I am here to stop them.",
+    "hi": "मैं उन्हें मौका देने नहीं, बल्कि उन्हें रोकने आया हूँ।"
+  },
+  {
+    "id": 59,
+    "scene": 3,
+    "tag": "Chp5-48",
+    "bg": "assect/Chp5-48.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "In the name of saving the world, you want to claim control over every decision it makes.",
+    "hi": "दुनिया को बचाने के नाम पर तुम उसके हर फैसले पर अपना अधिकार जमाना चाहते हो।"
+  },
+  {
+    "id": 60,
+    "scene": 3,
+    "tag": "Chp5-46",
+    "bg": "assect/Chp5-46.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "If the world can be saved by placing it under the control of a single individual, what is wrong with that?",
+    "hi": "अगर एक ही व्यक्ति के नियंत्रण से दुनिया बच सकती है, तो इसमें गलत क्या है?"
+  },
+  {
+    "id": 61,
+    "scene": 3,
+    "tag": "Chp5-45",
+    "bg": "assect/Chp5-45.png",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "What's wrong is that you've become so convinced that you're right that you refuse to let anyone else make their own choices.",
+    "hi": "गलत यह है कि तुम खुद को इतना सही समझने लगे हो कि किसी और को चुनाव करने का अधिकार ही नहीं देते।"
+  },
+  {
+    "id": 62,
+    "scene": 3,
+    "tag": "Chp5-50",
+    "bg": "assect/Chp5-50.png",
+    "char_en": "Kaaldhar",
+    "char_hi": "कालधर",
+    "en": "You cannot stop me. Our fate will be decided at the Final Sanctuary.",
+    "hi": "तुम मुझे रोक नहीं सकते। अंतिम शक्ति पीठ पर हमारा फैसला होगा।"
+  },
+  {
+    "id": 63,
+    "scene": 3,
+    "tag": "Chp5-51",
+    "bg": "assect/Chp5-51.jpeg",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(Kaaldhar turns and begins walking out of the temple.)",
+    "hi": "(कालधर मंदिर से बाहर जाने लगता है।)"
+  },
+  {
+    "id": 64,
+    "scene": 3,
+    "tag": "Chp5-52",
+    "bg": "assect/Chp5-52.jpeg",
+    "char_en": "Lipika",
+    "char_hi": "लिपिका",
+    "en": "Aariv, he's getting away!",
+    "hi": "आरिव, वह जा रहा है!"
+  },
+  {
+    "id": 65,
+    "scene": 3,
+    "tag": "Chp5-53",
+    "bg": "assect/chp5-53.jpeg",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "We'll follow him. This battle must come to an end now.",
+    "hi": "हम उसका पीछा करेंगे। अब यह युद्ध समाप्त करना ही होगा।"
+  },
+  {
+    "id": 66,
+    "scene": 3,
+    "tag": "Chp5-54",
+    "bg": "assect/chp5-54.jpeg",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(Kaaldhar leaves the temple. Aariv takes one last look at the Sky Guardian.)",
+    "hi": "(कालधर मंदिर से बाहर निकल जाता है। आरिव एक बार फिर आकाश रक्षक की ओर देखता है।)"
+  },
+  {
+    "id": 67,
+    "scene": 3,
+    "tag": "Chp5-55",
+    "bg": "assect/Chp5-55.jpeg",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "I will not let your sacrifice be in vain.",
+    "hi": "मैं आपकी कुर्बानी व्यर्थ नहीं जाने दूँगा।"
+  },
+  {
+    "id": 68,
+    "scene": 3,
+    "tag": "Chp5-56",
+    "bg": "assect/Chp5-56.jpeg",
+    "char_en": "",
+    "char_hi": "",
+    "en": "(Lipika examines the inscriptions that remain on the walls.)",
+    "hi": "(लिपिका दीवारों पर बची हुई लिखावट को ध्यान से देखती है।)"
+  },
+  {
+    "id": 69,
+    "scene": 3,
+    "tag": "Chp5-56",
+    "bg": "assect/Chp5-56.jpeg",
+    "char_en": "Lipika",
+    "char_hi": "लिपिका",
+    "en": "Aariv, the Guardian has left something written here. Perhaps it can show us the way to the Final Sanctuary.",
+    "hi": "आरिव, यहाँ रक्षक ने कुछ लिखा है। शायद यह हमें अंतिम शक्ति पीठ का रास्ता दिखा सके।"
+  },
+  {
+    "id": 70,
+    "scene": 3,
+    "tag": "Chp5-57",
+    "bg": "assect/Chp5-57.jpeg",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "Read it, Lipika. We don't have much time.",
+    "hi": "पढ़ो, लिपिका। हमारे पास ज़्यादा समय नहीं है।"
+  },
+  {
+    "id": 71,
+    "scene": 3,
+    "tag": "Chp5-58",
+    "bg": "assect/chp5-58.jpeg",
+    "char_en": "Lipika",
+    "char_hi": "लिपिका",
+    "en": "We found it. The path to the Final Sanctuary. Even in his final moments, the Guardian left clues to guide us.",
+    "hi": "मिल गया! अंतिम शक्ति पीठ का रास्ता। रक्षक ने मरते समय भी हमारे लिए निशान छोड़ दिया।"
+  },
+  {
+    "id": 72,
+    "scene": 3,
+    "tag": "Chp5-59",
+    "bg": "assect/chp5-59.jpeg",
+    "char_en": "Aariv",
+    "char_hi": "आरिव",
+    "en": "That makes his sacrifice even more meaningful.",
+    "hi": "इससे उनकी कुर्बानी और भी बड़ी हो गई।"
+  },
+  {
+    "id": 73,
+    "scene": 3,
+    "tag": "Chp5-60",
+    "bg": "assect/chp5-60.jpeg",
+    "char_en": "Lipika",
+    "char_hi": "लिपिका",
+    "en": "So we find out the Answer.",
+    "hi": "तो हमें जवाब मिल ही गया!"
+  }
+]

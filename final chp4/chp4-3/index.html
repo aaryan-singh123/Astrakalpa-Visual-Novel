@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Lost Astras — Chapter 4: The Lost Path of Aakash</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Import Map for Three.js -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./js/libs/three.module.js"
+    }
+  }
+  </script>
+
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+    const GAME_ID = 'chp4-g3';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        const id = gameId || GAME_ID;
+        if (id && !list.includes(id)) {
+          list.push(id);
+        } else if (!id && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list));
+        if (localStorage.getItem('astrakalp_current_game_id') === GAME_ID) {
+          localStorage.removeItem('astrakalp_current_game');
+          localStorage.removeItem('astrakalp_current_game_id');
+        }
+      } catch(e) {}
+      setTimeout(applyHide, 0);
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-game',
+      '#btn-skip-level', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container',
+      '#skipConfirmModal', '#skip-game-modal', '#skip-modal', '#skipModal',
+      '.skip-btn', '.btn-skip', '.skip-game-btn', '.hud-btn-skip-game',
+      '.skip-btn-container', '.skip-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    function enforceGlobalSkipLock() {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    }
+
+    if (hasAlreadySkipped()) {
+      enforceGlobalSkipLock();
+    } else {
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          markSkipped(localStorage.getItem('astrakalp_current_game_id') || GAME_ID);
+        }
+      });
+      window.addEventListener('storage', function(e) {
+        if ((e.key === STORAGE_KEY_FLAG || e.key === STORAGE_KEY_LIST) && hasAlreadySkipped()) {
+          enforceGlobalSkipLock();
+        }
+      });
+    }
+  })();
+  </script>
+</head>
+
+<body>
+  <div id="game-container">
+    <!-- 3D Render Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Cinematic Bars -->
+    <div class="cinematic-bars" id="cinematic-bars">
+      <div class="cinematic-bar-top"></div>
+      <div class="cinematic-bar-bottom"></div>
+    </div>
+
+    <!-- Cinematic Subtitles -->
+    <div id="subtitles-box"></div>
+
+    <!-- Center Reticle -->
+    <div class="center-reticle" id="center-reticle"></div>
+
+    <!-- Welcome & Start Game Modal Overlay -->
+    <div id="start-screen-modal" class="start-modal-overlay">
+      <div class="start-modal-box hud-interactive">
+        <div class="start-emblem-wrap">
+          <div class="start-emblem">&#10022;</div>
+          <div class="start-emblem-glow"></div>
+        </div>
+        <div class="start-chapter-badge">EPIC 3D ACTION-PUZZLE</div>
+        <h1 class="start-game-title">THE LOST ASTRAS</h1>
+        <h2 class="start-chapter-title">Chapter 4: The Lost Path of Aakash</h2>
+        <p class="start-game-desc">
+          Scale treacherous celestial clouds, master sacred winds, conquer divine Vedic puzzle mechanisms, and breach
+          the ancient Aakash Temple across 8 mythical stages.
+        </p>
+
+        <div class="start-modal-actions">
+          <button class="start-btn secondary" id="btn-start-how-to-play" title="View Full Gameplay & Stage Guide">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+            <div class="start-btn-text">
+              <span class="start-btn-main">How to Play & Stage Guide</span>
+              <span class="start-btn-sub">Explore what happens in all 8 stages & master controls</span>
+            </div>
+          </button>
+
+          <button class="start-btn primary" id="btn-start-game" title="Begin Playing Now">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <div class="start-btn-text">
+              <span class="start-btn-main">Start Adventure</span>
+              <span class="start-btn-sub">Enter the celestial realm</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HUD Overlay Layer -->
+    <div id="hud-layer">
+      <!-- Top Row -->
+      <div class="hud-top">
+        <div class="game-identity">
+          <span class="game-title">The Lost Astras</span>
+          <span class="chapter-title">The Lost Path of Aakash</span>
+          <span class="current-stage-badge" id="current-stage-label">Stage 1: The Broken Sky Bridge</span>
+        </div>
+
+        <div class="objective-banner" id="objective-banner">
+          <span class="objective-tag">Active Quest</span>
+          <span class="objective-text" id="objective-text">Cross the broken ancient bridge over the celestial
+            clouds</span>
+        </div>
+
+        <div class="hud-controls-top hud-interactive">
+          <button class="hud-btn hud-btn-skip-game locked" id="btn-skip-game"
+            title="Skip Game (Unlocks after 20 minutes of gameplay)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 4 15 12 5 20 5 4" />
+              <polygon points="11 4 21 12 11 20 11 4" />
+            </svg>
+            <span id="skip-game-text">Skip Game (20:00)</span>
+          </button>
+          <button class="hud-btn" id="btn-menu" title="Pause Menu (ESC)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+            <span>Menu</span>
+          </button>
+          <!-- Hidden controls to preserve script / test runner compatibility without any HUD clutter -->
+          <button id="btn-skip-stage" style="display:none !important;" aria-hidden="true"></button>
+          <button id="btn-progress" style="display:none !important;" aria-hidden="true"></button>
+          <button id="btn-stage-help" style="display:none !important;" aria-hidden="true"></button>
+        </div>
+      </div>
+
+      <!-- Center Interaction Prompt -->
+      <div class="interaction-prompt-container" id="interaction-prompt">
+        <div class="interaction-pill">
+          <div class="key-badge">E</div>
+          <span class="interaction-label" id="interaction-label">Interact</span>
+        </div>
+        <span class="interaction-subtext" id="interaction-subtext">Press E to use</span>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="hud-bottom">
+        <div class="controls-hint-bar">
+          <div class="hint-item"><span>WASD</span> Move</div>
+          <div class="hint-item"><span>SHIFT</span> Sprint</div>
+          <div class="hint-item"><span>SPACE x2</span> Double Jump</div>
+          <div class="hint-item"><span>E</span> Interact</div>
+          <div class="hint-item"><span>H</span> Help</div>
+          <div class="hint-item"><span>R</span> Respawn</div>
+          <div class="hint-item"><span>ESC</span> Menu</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification-toast">
+      <span class="toast-header" id="toast-header">CHECKPOINT REACHED</span>
+      <span class="toast-body" id="toast-body">The Broken Sky Bridge</span>
+    </div>
+
+    <!-- Progress Tracker Side Panel -->
+    <div id="progress-panel" class="hud-interactive">
+      <div class="progress-header">
+        <span class="progress-title">Journey of Aakash</span>
+        <button class="close-panel-btn" id="btn-close-progress">&times;</button>
+      </div>
+      <ul class="progress-list" id="progress-list">
+        <li class="progress-item current" data-stage="1">
+          <span class="progress-icon">1</span>
+          <span>Broken Sky Bridge</span>
+        </li>
+        <li class="progress-item" data-stage="2">
+          <span class="progress-icon">2</span>
+          <span>Wind Current Challenge</span>
+        </li>
+        <li class="progress-item" data-stage="3">
+          <span class="progress-icon">3</span>
+          <span>Falling Sky Stones</span>
+        </li>
+        <li class="progress-item" data-stage="4">
+          <span class="progress-icon">4</span>
+          <span>Celestial Elevator</span>
+        </li>
+        <li class="progress-item" data-stage="5">
+          <span class="progress-icon">5</span>
+          <span>Three Celestial Symbols</span>
+        </li>
+        <li class="progress-item" data-stage="6">
+          <span class="progress-icon">6</span>
+          <span>Balance of the Sky</span>
+        </li>
+        <li class="progress-item" data-stage="7">
+          <span class="progress-icon">7</span>
+          <span>Reflection of Stars</span>
+        </li>
+        <li class="progress-item" data-stage="8">
+          <span class="progress-icon">8</span>
+          <span>Lost Constellation</span>
+        </li>
+        <li class="progress-item" data-stage="9">
+          <span class="progress-icon">9</span>
+          <span>Aakash Temple Entrance</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Pause / Settings Modal -->
+    <div id="pause-modal">
+      <div class="modal-content hud-interactive">
+        <h2 class="modal-title">TEMPLE OF AAKASH</h2>
+        <span class="modal-subtitle">Game Paused</span>
+
+        <div class="settings-group">
+          <div class="setting-row">
+            <label for="setting-quality">Graphics Fidelity</label>
+            <select id="setting-quality">
+              <option value="low" selected>Low (CPU-Optimized)</option>
+              <option value="medium">Medium (Balanced)</option>
+              <option value="high">High (Shadows)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="setting-sensitivity">Camera Sensitivity</label>
+            <input type="range" id="setting-sensitivity" min="0.5" max="2.5" step="0.1" value="1.0">
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="menu-btn primary" id="btn-resume">Resume Adventure</button>
+          <button class="menu-btn" id="btn-restart-checkpoint">Restart from Checkpoint (R)</button>
+          <button class="menu-btn" id="btn-how-to-play">Controls & Guide</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls & Gameplay Guide Modal -->
+    <div id="guide-modal">
+      <div class="modal-content hud-interactive guide-modal-box">
+        <div class="guide-modal-header">
+          <div class="start-emblem-wrap small">
+            <div class="start-emblem">&#10022;</div>
+          </div>
+          <div>
+            <h2 class="modal-title">HOW TO PLAY & 8 STAGES GUIDE</h2>
+            <span class="modal-subtitle">Comprehensive Controls & Breakdown of Every Stage (Haar Ek Stage Ka
+              Guide)</span>
+          </div>
+        </div>
+
+        <div class="guide-scrollable-body">
+          <!-- Controls Section -->
+          <div class="guide-section-block">
+            <h3 class="guide-sec-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <circle cx="6" cy="12" r="1" />
+                <circle cx="18" cy="12" r="1" />
+                <line x1="10" y1="12" x2="14" y2="12" />
+              </svg>
+              Master Controls & Movement
+            </h3>
+            <div class="guide-content-grid">
+              <div class="guide-row"><span class="guide-key">W A S D</span><span class="guide-desc">Move Aariv (3D
+                  Directional Movement)</span></div>
+              <div class="guide-row"><span class="guide-key">SHIFT</span><span class="guide-desc">Sprint (Hold for
+                  Faster Athletic Run)</span></div>
+              <div class="guide-row"><span class="guide-key">SPACE</span><span class="guide-desc">Jump (Initial Airborne
+                  Leap)</span></div>
+              <div class="guide-row"><span class="guide-key">SPACE x2</span><span class="guide-desc">Double Jump (Second
+                  Mid-Air Burst)</span></div>
+              <div class="guide-row"><span class="guide-key">MOUSE</span><span class="guide-desc">360° Free Orbit Camera
+                  Look</span></div>
+              <div class="guide-row"><span class="guide-key">E</span><span class="guide-desc">Interact (Pedestals,
+                  Relics, Stars, Dials)</span></div>
+              <div class="guide-row"><span class="guide-key">R</span><span class="guide-desc">Respawn at Latest
+                  Checkpoint</span></div>
+              <div class="guide-row"><span class="guide-key">H</span><span class="guide-desc">Stage-Specific Live Help &
+                  Strategy</span></div>
+              <div class="guide-row"><span class="guide-key">ESC</span><span class="guide-desc">Pause Menu & Graphic
+                  Settings</span></div>
+            </div>
+          </div>
+
+          <!-- 8 Stages Detailed Breakdown -->
+          <div class="guide-section-block">
+            <h3 class="guide-sec-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              What Happens in All 8 Stages (Haar Ek Stage Mein Kya Ho Raha Hai)
+            </h3>
+            <div class="guide-stages-grid">
+              <!-- Stage 1 -->
+              <div class="guide-stage-card">
+                <div class="guide-stage-badge">STAGE 1</div>
+                <div class="guide-stage-name">The Broken Sky Bridge</div>
+                <p class="guide-stage-detail">
+                  A wide serpentine S-curve course winding high above celestial clouds. Traverse 14 moving ferries,
+                  rotating steps, and towering 6-meter elevators. Double jump across wider 5m gaps and rest on the high
+                  cliff turrets.
+                </p>
+                <div class="guide-stage-objective-tag">Objective: Cross to the first ancient sanctuary checkpoint.</div>
+              </div>
+
+              <!-- Stage 2 -->
+              <div class="guide-stage-card">
+                <div class="guide-stage-badge">STAGE 2</div>
+                <div class="guide-stage-name">The Wind Current Challenge</div>
+                <p class="guide-stage-detail">
+                  Leap into glowing cyan Aakash updrafts for high vertical lift and navigate purple crosswind jet
+                  streams. Steer mid-air with WASD and land on inverted green stone cone platforms that protect from
+                  wind forces.
+                </p>
+                <div class="guide-stage-objective-tag">Objective: Ride mystical currents across the chasm.</div>
+              </div>
+
+              <!-- Stage 3 -->
+              <div class="guide-stage-card">
+                <div class="guide-stage-badge">STAGE 3</div>
+                <div class="guide-stage-name">The Falling Sky Stones</div>
+                <p class="guide-stage-detail">
+                  Scale a floating stone staircase suspended directly over the open sky abyss. Phasing ethereal stones
+                  blink in and out; keep forward momentum and use double jumps to reach the midway sanctuary terrace.
+                </p>
+                <div class="guide-stage-objective-tag">Objective: Ascend the abyss staircase to the elevator terrace.
+                </div>
+              </div>
+
+              <!-- Stage 4 -->
+              <div class="guide-stage-card">
+                <div class="guide-stage-badge">STAGE 4</div>
+                <div class="guide-stage-name">The Celestial Elevator</div>
+                <p class="guide-stage-detail">
+                  Find and channel all 3 ancient Energy Pedestals (Agni, Jala, and Vayu) flush on the stone terrace.
+                  Step onto the central golden elevator disk, ride it 62 meters up into the clouds, and jump across the
+                  floating sky steps into the Upper Temple.
+                </p>
+                <div class="guide-stage-objective-tag">Objective: Power the elevator and enter the temple sanctuary.
+                </div>
+              </div>
+
+              <!-- Stage 5 -->
+              <div class="guide-stage-card">
+                <div class="guide-stage-badge">STAGE 5</div>
+                <div class="guide-stage-name">Three Celestial Symbols (Puzzle 1)</div>
+                <p class="guide-stage-detail">
+                  Harmonize the 3 celestial emblems on the grand temple portal archway: Surya (Sun), Chandra (Moon), and
+                  Agni (Sacred Fire). Interact with each dial to cycle and ignite the sacred harmonic frequency to
+                  unseal Door 1.
+                </p>
+                <div class="guide-stage-objective-tag">Objective: Solve the celestial symbol order to open Door 1.</div>
+              </div>
+
+              <!-- Stage 6 -->
+              <div class="guide-stage-card">
+                <div class="guide-stage-badge">STAGE 6</div>
+                <div class="guide-stage-name">Balance of the Sky (Puzzle 2)</div>
+                <p class="guide-stage-detail">
+                  Three floating scale pans (Surya, Soma, and Vayu) must each hold exactly 8 units of divine weight.
+                  Examine 11 relics placed in shrines—use only 24 total weight and leave the 5 decoy relics on the
+                  floor. Rune gauge pillars pulse cyan when balanced.
+                </p>
+                <div class="guide-stage-objective-tag">Objective: Balance all 3 scales to 8 units to unlock Door 2.
+                </div>
+              </div>
+
+              <!-- Stage 7 -->
+              <div class="guide-stage-card">
+                <div class="guide-stage-badge">STAGE 7</div>
+                <div class="guide-stage-name">Reflection of Stars (Puzzle 3)</div>
+                <p class="guide-stage-detail">
+                  Rotate 20 ancient crystal prism mirrors by 45 degrees to redirect a concentrated beam of cosmic
+                  starlight around stone pillars and barriers directly into the glowing temple core crystal.
+                </p>
+                <div class="guide-stage-objective-tag">Objective: Align mirrors to strike the core crystal with light.
+                </div>
+              </div>
+
+              <!-- Stage 8 -->
+              <div class="guide-stage-card">
+                <div class="guide-stage-badge">STAGE 8</div>
+                <div class="guide-stage-name">The Lost Constellation (Puzzle 4)</div>
+                <p class="guide-stage-detail">
+                  Study the illuminated star matrices on the 3 wall fresco charts. Walk onto matching floor star
+                  diamonds to trace the 6 sacred cosmic constellations across 2 phases while avoiding decoy distraction
+                  stars that cause error flares.
+                </p>
+                <div class="guide-stage-objective-tag">Objective: Trace all 6 constellations to breach the Sanctum.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="menu-btn primary" id="btn-start-game-from-guide">Start Adventure Now</button>
+          <button class="menu-btn" id="btn-close-guide">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contextual 3-Step Puzzle Hint Modal -->
+    <div id="hint-modal">
+      <div class="modal-content hud-interactive hint-modal-box">
+        <div class="hint-modal-header">
+          <h2 class="modal-title" id="hint-puzzle-title">PUZZLE HINT</h2>
+          <span class="hint-step-badge" id="hint-step-badge">HINT 1 / 3</span>
+        </div>
+        <div class="hint-tabs">
+          <button class="hint-tab active" data-step="1" id="hint-tab-1">1. Subtle Clue</button>
+          <button class="hint-tab" data-step="2" id="hint-tab-2">2. Approach</button>
+          <button class="hint-tab" data-step="3" id="hint-tab-3">3. Exact Solution</button>
+        </div>
+        <div class="hint-body-card">
+          <p id="hint-modal-text">Examining the ancient stars...</p>
+        </div>
+        <div class="modal-actions">
+          <button class="menu-btn primary" id="btn-next-hint">Cycle Next Hint (H)</button>
+          <button class="menu-btn" id="btn-close-hint">Close Hint</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skip Stage Confirmation Modal -->
+    <div id="skip-confirm-modal">
+      <div class="modal-content hud-interactive skip-modal-box">
+        <h2 class="modal-title" style="color:#f87171;">SKIP CHALLENGE?</h2>
+        <span class="modal-subtitle" id="skip-modal-stagename">Stage 1: The Broken Sky Bridge</span>
+        <p class="skip-modal-desc">
+          Skipping will mark this challenge as <strong>SKIPPED</strong>, safely clear any puzzle locks or elevators, and
+          advance Aariv to the next checkpoint.
+          <br><br>
+          Skipped stages count towards unlocking the final Aakash Temple entrance.
+        </p>
+        <div class="modal-actions">
+          <button class="menu-btn primary" id="btn-confirm-skip" style="border-color:#ef4444; color:#ef4444;">Yes, Skip
+            Stage (K)</button>
+          <button class="menu-btn" id="btn-cancel-skip">Cancel & Keep Playing</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skip Full Game Confirmation Modal (Available After 20 Minutes) -->
+    <div id="skip-game-modal">
+      <div class="modal-content hud-interactive skip-modal-box">
+        <h2 class="modal-title" style="color:#fbbf24;">SKIP CHAPTER 4?</h2>
+        <span class="modal-subtitle">Direct Journey to Aakash Temple Sanctum</span>
+        <p class="skip-modal-desc">
+          You have braved the celestial realm for 20 minutes!
+          <br><br>
+          Skipping the game will breach all remaining trial barriers and advance Aariv straight into the <strong>Grand
+            Temple Ending & Chapter Completion</strong> sequence.
+        </p>
+        <div class="modal-actions">
+          <button class="menu-btn primary" id="btn-confirm-skip-game"
+            style="border-color:#f59e0b; color:#fbbf24; background: rgba(245, 158, 11, 0.2);">Yes, Skip Game</button>
+          <button class="menu-btn" id="btn-cancel-skip-game">Cancel & Keep Playing</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage Help & Guide Modal -->
+    <div id="stage-help-modal">
+      <div class="modal-content hud-interactive stage-help-box">
+        <div class="stage-help-header">
+          <div class="stage-help-title-wrap">
+            <span class="stage-help-badge" id="help-stage-badge">STAGE 1</span>
+            <h2 class="modal-title" id="help-stage-title">THE BROKEN SKY BRIDGE</h2>
+          </div>
+          <button class="close-panel-btn" id="btn-close-stage-help">&times;</button>
+        </div>
+
+        <div class="stage-help-body">
+          <div class="stage-help-section">
+            <div class="stage-help-section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polygon points="12 6 12 12 16 14" />
+              </svg>
+              <span>Stage Objective</span>
+            </div>
+            <p class="stage-help-text" id="help-stage-objective">Cross the ancient floating bridge above the celestial
+              clouds.</p>
+          </div>
+
+          <div class="stage-help-section">
+            <div class="stage-help-section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                  d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+              </svg>
+              <span>Key Mechanics & Hazards</span>
+            </div>
+            <div class="stage-help-mechanics" id="help-stage-mechanics">
+              <!-- Dynamically populated per stage -->
+            </div>
+          </div>
+
+          <div class="stage-help-section">
+            <div class="stage-help-section-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              <span>Senior Developer Pro Tips</span>
+            </div>
+            <p class="stage-help-tips" id="help-stage-tips">Time your double jumps carefully and sprint (SHIFT) to cover
+              wider gaps.</p>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="menu-btn primary" id="btn-dismiss-stage-help">Got It, Return to Game (H)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final Chapter Completion Screen -->
+    <div id="chapter-complete-screen">
+      <div class="ending-card hud-interactive">
+        <div class="ending-emblem-wrap">
+          <div class="ending-emblem-ring"></div>
+          <div class="ending-emblem">&#10022;</div>
+          <div class="ending-emblem-glow"></div>
+        </div>
+
+        <div class="ending-chapter-tag">CHAPTER 4 COMPLETED</div>
+        <h1 class="ending-title">THE LOST PATH OF AAKASH</h1>
+        <div class="ending-badge">&#9733; ALL 8 STAGES CONQUERED &#9733;</div>
+
+        <!-- Milestones Row -->
+        <div class="ending-stats-grid">
+          <div class="ending-stat-chip">
+            <span class="stat-number">8 / 8</span>
+            <span class="stat-label">Stages Cleared</span>
+          </div>
+          <div class="ending-stat-chip highlight">
+            <span class="stat-number">AAKASH ASTRA</span>
+            <span class="stat-label">Divine Peeth Unlocked</span>
+          </div>
+          <div class="ending-stat-chip">
+            <span class="stat-number">GRAND SANCTUM</span>
+            <span class="stat-label">Portal Breached</span>
+          </div>
+        </div>
+
+        <p class="ending-narration-hindi">
+          &ldquo;Ant mein Aariv Aakash Shakti Peeth tak pahunch gaya tha. Lekin use abhi nahi pata tha ki is mandir ki
+          raksha
+          karne wala sabse bada khatra pehle hi wahan pahunch chuka tha...&rdquo;
+        </p>
+
+        <div class="ending-next-teaser">
+          <span class="teaser-tag">NEXT EPISODE</span>
+          <span class="teaser-text">KAALDHAR KA MANDIR MEIN AAGAMAN &bull; THE COSMIC TEMPLE SHOWDOWN</span>
+        </div>
+
+        <div class="ending-actions">
+          <button class="menu-btn primary" id="btn-next-chapter">Continue Journey &#10140;</button>
+          <button class="menu-btn" id="btn-restart-game">Replay Adventure</button>
+          <button class="menu-btn" id="btn-free-roam">Free Roam & Explore</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main ES Module Entry Point -->
+  <script type="module" src="./js/main.js"></script>
+
+  <!-- 📡 Real-time Telemetry Tracking -->
+  <script id="astrakalp-scene-tracker">
+    (function() {
+      try {
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter 4');
+        localStorage.setItem('astrakalp_current_chapter_num', '4');
+        localStorage.setItem('astrakalp_current_page', 'chp4-3/index.html');
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        let visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes('chp4-3/index.html')) {
+          visited.push('chp4-3/index.html');
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+      } catch(e) {}
+    })();
+  </script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp4-g3";
+        const gameName = "The Lost Path of Aakash";
+        const chapNum = 4;
+        const pagePath = "chp4-3/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+
+</html>

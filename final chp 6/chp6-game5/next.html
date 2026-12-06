@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Temple Escape — Advancing...</title>
+  <script>
+    (function () {
+      try {
+        var gameId = 'chp6-g5';
+        var done = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+        if (!done.includes(gameId)) {
+          done.push(gameId);
+          localStorage.setItem('astrakalp_games_completed', JSON.stringify(done));
+        }
+        var played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+        if (localStorage.getItem('astrakalp_current_game_id') === gameId) {
+          localStorage.removeItem('astrakalp_current_game');
+          localStorage.removeItem('astrakalp_current_game_id');
+        }
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+      } catch (e) {}
+      window.location.replace('../chp6-95.html');
+    })();
+  </script>
+</head>
+<body style="background:#0b0806;color:#f6ecd8;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
+  <p>Continuing to Chapter 6 Scene 95... <a href="../chp6-95.html" style="color:#e8c47a;">Click here</a></p>
+</body>
+</html>

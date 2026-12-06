@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Chapter 4: Agni aur Dharti ka Yoddha — Earth–Fire Warrior Boss Fight</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/jpeg" href="assets/aariv_portrait.jpg">
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list)); if (gameId && localStorage.getItem('astrakalp_current_game_id') === gameId) { localStorage.removeItem('astrakalp_current_game'); localStorage.removeItem('astrakalp_current_game_id'); }
+      } catch(e) {}
+      setTimeout(applyHide, 0);
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#btn-hud-skip', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-confirm-modal', '#skip-game-modal', '#skip-modal', '#skipModal',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn', '.skip-level-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    function enforceGlobalSkipLock() {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    }
+
+    if (hasAlreadySkipped()) {
+      enforceGlobalSkipLock();
+    } else {
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+      window.addEventListener('storage', function(e) {
+        if ((e.key === STORAGE_KEY_FLAG || e.key === STORAGE_KEY_LIST) && hasAlreadySkipped()) {
+          enforceGlobalSkipLock();
+        }
+      });
+    }
+  })();
+  </script>
+</head>
+
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Screen Flash & Damage Vignette Effects -->
+  <div id="screen-effects">
+    <div id="damage-vignette"></div>
+    <div id="water-cool-flash"></div>
+    <div id="teleport-danger-flash"></div>
+  </div>
+
+  <!-- Main Game HUD Layer -->
+  <div id="hud-layer">
+    <!-- Top HUD: Player Stats, Boss Health, Settings -->
+    <header class="hud-top">
+      <!-- Player Info Frame (Aariv) -->
+      <div class="player-frame">
+        <div class="portrait-box">
+          <img src="assets/aariv_portrait.jpg" alt="Aariv Portrait"
+            onerror="this.style.display='none'">
+        </div>
+        <div class="player-info">
+          <div class="player-name-row">
+            <span class="player-name">AARIV</span>
+            <!-- 3 Player Lives (Exactly 3 lives) -->
+            <div class="lives-container" id="lives-container" aria-label="Player Lives">
+              <span class="life-crystal" id="life-1"><svg viewBox="0 0 24 24" class="crystal-svg">
+                  <polygon points="12,2 22,8 18,22 6,22 2,8" class="crystal-facet-base" />
+                  <polygon points="12,2 17,8 12,14 7,8" class="crystal-facet-top" />
+                  <polygon points="7,8 12,14 6,22 2,8" class="crystal-facet-left" />
+                  <polygon points="17,8 22,8 18,22 12,14" class="crystal-facet-right" />
+                </svg></span>
+              <span class="life-crystal" id="life-2"><svg viewBox="0 0 24 24" class="crystal-svg">
+                  <polygon points="12,2 22,8 18,22 6,22 2,8" class="crystal-facet-base" />
+                  <polygon points="12,2 17,8 12,14 7,8" class="crystal-facet-top" />
+                  <polygon points="7,8 12,14 6,22 2,8" class="crystal-facet-left" />
+                  <polygon points="17,8 22,8 18,22 12,14" class="crystal-facet-right" />
+                </svg></span>
+              <span class="life-crystal" id="life-3"><svg viewBox="0 0 24 24" class="crystal-svg">
+                  <polygon points="12,2 22,8 18,22 6,22 2,8" class="crystal-facet-base" />
+                  <polygon points="12,2 17,8 12,14 7,8" class="crystal-facet-top" />
+                  <polygon points="7,8 12,14 6,22 2,8" class="crystal-facet-left" />
+                  <polygon points="17,8 22,8 18,22 12,14" class="crystal-facet-right" />
+                </svg></span>
+            </div>
+          </div>
+          <!-- Player Health Bar -->
+          <div class="health-bar-wrapper">
+            <div class="health-bar-fill" id="player-hp-fill" style="width: 100%;"></div>
+            <span class="health-bar-text" id="player-hp-text">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boss Frame (Center Top) -->
+      <div class="boss-frame">
+        <div class="boss-title-row">
+          <div class="boss-name">
+            <span>EARTH–FIRE WARRIOR</span>
+            <span class="boss-subname">Agni aur Dharti ka Yoddha</span>
+          </div>
+          <span class="boss-phase-badge" id="boss-phase-badge">ROUND 1: STONE DEFENSE</span>
+        </div>
+        <!-- Boss Health Track with Phase Dividers -->
+        <div class="boss-health-track" id="boss-health-track">
+          <div class="boss-health-fill" id="boss-hp-fill" style="width: 100%;"></div>
+          <div class="boss-health-segments">
+            <div class="segment-divider seg-p2" title="Phase 2 Threshold (65%)"></div>
+            <div class="segment-divider seg-p3" title="Phase 3 Threshold (30%)"></div>
+          </div>
+          <span class="boss-core-status" id="boss-core-status">ELEMENTAL ARMOR ACTIVE — 100%</span>
+        </div>
+      </div>
+
+      <!-- Top Right: Objective & Action Buttons -->
+      <div class="hud-top-right">
+        <div class="top-btns">
+          <button class="skip-btn locked" id="btn-skip-level" disabled
+            title="Skip level unlocks after 15 minutes of active battle">
+            <span class="skip-icon">⏳</span>
+            <span class="skip-label" id="skip-label">SKIP LOCKED — 15:00</span>
+          </button>
+
+          <button class="icon-btn" id="btn-pause" title="Pause Game (ESC)">⏸</button>
+        </div>
+        <div class="quest-objective-card">
+          <div class="quest-header">
+            <span>⚔</span>
+            <span>OBJECTIVE</span>
+          </div>
+          <div class="quest-text" id="quest-text">Awaken the Earth Resonant on the eastern terrace.</div>
+          <div class="quest-subtext" id="quest-subtext">Disrupt the warrior's combined elemental power.</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Center HUD: Boss Attack Warnings & Interaction Cues -->
+    <div class="hud-center">
+      <!-- Stage Announcement Banner (Cinematic Wave / Stage Progression) -->
+      <div id="stage-announcement-banner" class="stage-announcement-banner">
+        <div class="stage-banner-eyebrow">CHALLENGE PROGRESSION</div>
+        <div id="stage-banner-title" class="stage-banner-title">STAGE 1: ARENA ENTRY</div>
+        <div id="stage-banner-subtitle" class="stage-banner-subtitle">Defeat the Dharti vanguard! Learn combat and
+          evasive dodges.</div>
+      </div>
+      <div class="boss-warning-banner" id="boss-warning-banner">⚠ WARNING ⚠</div>
+      <div class="interaction-cue" id="interaction-cue">
+        <span class="key-badge" id="interaction-key">F</span>
+        <span class="interaction-text" id="interaction-text">Activate Seal</span>
+      </div>
+    </div>
+
+    <!-- 3D Floating Damage Numbers Container -->
+    <div id="floating-text-container"></div>
+
+    <!-- Bottom HUD: Ability Dock, Puzzle Seals Tracker, Quick Hints -->
+    <footer class="hud-bottom">
+      <!-- Elemental Puzzle Seals Tracker (Bottom Left) -->
+      <div class="puzzle-tracker">
+        <div class="tracker-title">ELEMENTAL SEALS</div>
+        <div class="seals-row">
+          <div class="seal-item dharti" id="seal-dharti">
+            <div class="seal-icon-box">
+              <svg viewBox="0 0 24 24" class="seal-svg dharti-svg">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.2"
+                  stroke-dasharray="2 2" opacity="0.6" />
+                <path d="M12 3 C7 8 7 15 12 21 C17 15 17 8 12 3 Z" fill="currentColor" opacity="0.35" />
+                <path d="M12 5 L12 19 M7 12 C9 10 11 11 12 12 C13 13 15 14 17 12" stroke="currentColor"
+                  stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </div>
+            <span class="seal-label">EARTH</span>
+          </div>
+          <div class="seal-item agni" id="seal-agni">
+            <div class="seal-icon-box">
+              <svg viewBox="0 0 24 24" class="seal-svg agni-svg">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.2"
+                  stroke-dasharray="2 2" opacity="0.6" />
+                <path
+                  d="M12 2 C8.5 7 7 11 9 14.5 C10 12.5 12 11.5 12.5 13.5 C13 15.5 11 17 12 21 C15.5 19 18 15 16.5 10 C15.5 12 14.5 12.5 14 11 C13 8 15 5 12 2 Z"
+                  fill="currentColor" />
+              </svg>
+            </div>
+            <span class="seal-label">FIRE</span>
+          </div>
+          <div class="seal-item balance" id="seal-balance">
+            <div class="seal-icon-box">
+              <svg viewBox="0 0 24 24" class="seal-svg balance-svg">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.2"
+                  stroke-dasharray="2 2" opacity="0.6" />
+                <path d="M12 4 L12 20 M6 7 L18 7 M6 7 L3 14 L9 14 Z M18 7 L15 14 L21 14 Z" stroke="currentColor"
+                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" />
+              </svg>
+            </div>
+            <span class="seal-label">BALANCE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Bottom: Astra Abilities Dock -->
+      <div class="abilities-dock">
+        <!-- Jal Astra (Water Powers) -->
+        <div class="astra-group jal-group">
+          <span class="astra-group-label">JAL ASTRA</span>
+          <div class="astra-slots-row">
+            <!-- Q: Projectile -->
+            <div class="ability-slot" id="slot-jal">
+              <div class="ability-btn jal" id="btn-ability-jal" title="Jal Astra: Water Projectile [Q]">
+                <span class="ability-icon">
+                  <svg viewBox="0 0 32 32" class="hud-svg-icon jal-svg">
+                    <path d="M6 24 C10 20 22 20 26 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                      stroke-linecap="round" opacity="0.5" />
+                    <path d="M16 3 C13 9 10 14 10 19 C10 23.5 12.7 26 16 26 C19.3 26 22 23.5 22 19 C22 14 19 9 16 3 Z"
+                      fill="currentColor" />
+                    <path d="M16 6 L16 23" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.9" />
+                  </svg>
+                </span>
+                <div class="ability-cooldown-overlay" id="cd-jal"></div>
+                <span class="ability-key">Q</span>
+              </div>
+              <span class="ability-name">Projectile</span>
+            </div>
+
+            <!-- R: Water Burst -->
+            <div class="ability-slot" id="slot-water-burst">
+              <div class="ability-btn jal" id="btn-ability-water-burst" title="Jal Astra: Water Burst [R]">
+                <span class="ability-icon">
+                  <svg viewBox="0 0 32 32" class="hud-svg-icon jal-svg">
+                    <circle cx="16" cy="16" r="4" fill="currentColor" />
+                    <path d="M16 4 C14 8 14 10 16 12 C18 10 18 8 16 4 Z" fill="currentColor" />
+                    <path d="M16 28 C14 24 14 22 16 20 C18 22 18 24 16 28 Z" fill="currentColor" />
+                    <path d="M4 16 C8 14 10 14 12 16 C10 18 8 18 4 16 Z" fill="currentColor" />
+                    <path d="M28 16 C24 14 22 14 20 16 C22 18 24 18 28 16 Z" fill="currentColor" />
+                    <circle cx="7.5" cy="7.5" r="2" fill="currentColor" opacity="0.8" />
+                    <circle cx="24.5" cy="24.5" r="2" fill="currentColor" opacity="0.8" />
+                    <circle cx="24.5" cy="7.5" r="2" fill="currentColor" opacity="0.8" />
+                    <circle cx="7.5" cy="24.5" r="2" fill="currentColor" opacity="0.8" />
+                  </svg>
+                </span>
+                <div class="ability-cooldown-overlay" id="cd-water-burst"></div>
+                <span class="ability-key">R</span>
+              </div>
+              <span class="ability-name">Burst</span>
+            </div>
+
+            <!-- T: Water Trap -->
+            <div class="ability-slot" id="slot-water-trap">
+              <div class="ability-btn jal" id="btn-ability-water-trap" title="Jal Astra: Water Trap [T]">
+                <span class="ability-icon">
+                  <svg viewBox="0 0 32 32" class="hud-svg-icon jal-svg">
+                    <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.4"
+                      stroke-dasharray="3 3" opacity="0.6" />
+                    <path
+                      d="M16 5 C22 5 26 10 25 15 C24 20 19 22 15 21 C12 20 11 17 12 15 C13 13 15 13 16 14 C17 15 17 16 16 16"
+                      fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                    <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+                  </svg>
+                </span>
+                <div class="ability-cooldown-overlay" id="cd-water-trap"></div>
+                <span class="ability-key">T</span>
+              </div>
+              <span class="ability-name">Trap</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dock-separator"></div>
+
+        <!-- Vayu Astra (Wind Powers) -->
+        <div class="astra-group vayu-group">
+          <span class="astra-group-label">VAYU ASTRA</span>
+          <div class="astra-slots-row">
+            <!-- E: Wind Dash -->
+            <div class="ability-slot" id="slot-vayu">
+              <div class="ability-btn vayu" id="btn-ability-vayu" title="Vayu Astra: Wind Dash [E]">
+                <span class="ability-icon">
+                  <svg viewBox="0 0 32 32" class="hud-svg-icon vayu-svg">
+                    <path d="M3 10 L16 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                      opacity="0.4" />
+                    <path d="M2 16 L20 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      opacity="0.7" />
+                    <path d="M5 22 L16 22" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                      opacity="0.4" />
+                    <path d="M9 7 L27 16 L9 25 L15 16 Z" fill="currentColor" />
+                  </svg>
+                </span>
+                <div class="ability-cooldown-overlay" id="cd-vayu"></div>
+                <span class="ability-key">E</span>
+              </div>
+              <span class="ability-name">Dash</span>
+            </div>
+
+            <!-- Z: Vayu Gust -->
+            <div class="ability-slot" id="slot-vayu-gust">
+              <div class="ability-btn vayu" id="btn-ability-vayu-gust" title="Vayu Astra: Vayu Gust [Z]">
+                <span class="ability-icon">
+                  <svg viewBox="0 0 32 32" class="hud-svg-icon vayu-svg">
+                    <path d="M5 8 C14 5 22 9 27 15" fill="none" stroke="currentColor" stroke-width="2.6"
+                      stroke-linecap="round" />
+                    <path d="M4 16 C12 13 18 16 23 21" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" opacity="0.8" />
+                    <path d="M6 24 C13 22 17 24 20 27" fill="none" stroke="currentColor" stroke-width="1.8"
+                      stroke-linecap="round" opacity="0.6" />
+                    <circle cx="27" cy="15" r="1.6" fill="#ffffff" />
+                    <circle cx="23" cy="21" r="1.3" fill="#ffffff" />
+                  </svg>
+                </span>
+                <div class="ability-cooldown-overlay" id="cd-vayu-gust"></div>
+                <span class="ability-key">Z</span>
+              </div>
+              <span class="ability-name">Gust</span>
+            </div>
+
+            <!-- X: Vayu Cyclone -->
+            <div class="ability-slot" id="slot-vayu-cyclone">
+              <div class="ability-btn vayu" id="btn-ability-vayu-cyclone" title="Vayu Astra: Vayu Cyclone [X]">
+                <span class="ability-icon">
+                  <svg viewBox="0 0 32 32" class="hud-svg-icon vayu-svg">
+                    <ellipse cx="16" cy="6" rx="12" ry="3.2" fill="none" stroke="currentColor" stroke-width="2" />
+                    <ellipse cx="16" cy="12" rx="9" ry="2.6" fill="none" stroke="currentColor" stroke-width="2"
+                      opacity="0.9" />
+                    <ellipse cx="16" cy="18" rx="6.5" ry="2" fill="none" stroke="currentColor" stroke-width="2"
+                      opacity="0.8" />
+                    <ellipse cx="16" cy="24" rx="4" ry="1.5" fill="none" stroke="currentColor" stroke-width="2"
+                      opacity="0.7" />
+                    <circle cx="16" cy="28" r="1.6" fill="#ffffff" />
+                  </svg>
+                </span>
+                <div class="ability-cooldown-overlay" id="cd-vayu-cyclone"></div>
+                <span class="ability-key">X</span>
+              </div>
+              <span class="ability-name">Cyclone</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Combat Controls Quick Guide (Bottom Right) -->
+      <!--<div class="combat-hints">
+        <div class="combat-hints-header">COMBAT CONTROLS</div>
+        <div class="hint-row">
+          <span class="hint-key">LMB:</span>
+          <span>Basic Astral Strike</span>
+        </div>
+        <div class="hint-row">
+          <span class="hint-key">RMB:</span>
+          <span>Heavy Astral Strike</span>
+        </div>
+        <div class="hint-row">
+          <span class="hint-key">SPACE:</span>
+          <span>Dodge Roll (i-frames)</span>
+        </div>
+        <div class="hint-row">
+          <span class="hint-key">F:</span>
+          <span>Interact with Mechanism</span>
+        </div>
+        <div class="hint-row">
+          <span class="hint-key">K:</span>
+          <span>Face Boss (Camera Lock)</span>
+        </div>
+        <div class="hint-row">
+          <span class="hint-key">Q/R/T:</span>
+          <span>Jal (Water) Powers</span>
+        </div>
+        <div class="hint-row">
+          <span class="hint-key">E/Z/X:</span>
+          <span>Vayu (Wind) Powers</span>
+        </div>
+      </div>
+    </footer>
+  </div>--->
+
+      <!-- ================= MODALS & OVERLAYS ================= -->
+
+      <!-- Start Battle / Controls Modal -->
+      <div class="modal-overlay" id="modal-start">
+        <div class="modal-card">
+          <div class="modal-eyebrow">CHAPTER 4: VOLCANIC RUINS</div>
+          <h1 class="modal-title fire">AGNI AUR DHARTI KA YODDHA</h1>
+
+          <!-- Section A: Objective Mission Card -->
+          <div class="mission-box">
+            <div class="mission-title"><span class="mission-icon">⚔️</span> YOUR MISSION</div>
+            <p class="mission-desc">Defeat Kaaldhar's Earth–Fire Warrior by solving the elemental puzzle, exposing its
+              unstable core and attacking at the right moment. Survive both rounds to complete Chapter 4.</p>
+          </div>
+
+          <!-- Tab Navigation -->
+          <div class="modal-tab-nav">
+            <button type="button" class="modal-tab-btn active" id="tab-btn-guide" data-target="guide-panel-rules">HOW TO
+              PLAY</button>
+            <button type="button" class="modal-tab-btn" id="tab-btn-controls"
+              data-target="guide-panel-controls">CONTROLS
+              REFERENCE</button>
+          </div>
+
+          <!-- Panel 1: How To Play (Round 1 & Round 2 Guides) -->
+          <div class="guide-panel active" id="guide-panel-rules">
+            <div class="rounds-container">
+              <!-- Round 1 Guide -->
+              <div class="round-card">
+                <div class="round-card-header round-1-header">
+                  <span class="round-badge">ROUND 1</span>
+                  <span class="round-subtitle">SHATTERING THE STONE SHELL (800 HP)</span>
+                </div>
+                <ol class="round-steps">
+                  <li><span class="step-num">1</span>
+                    <div class="step-content"><strong>Dodge Telegraphs:</strong> Evade red Ground Rupture markers and
+                      magma
+                      wave lines using <kbd>SPACE</kbd>.</div>
+                  </li>
+                  <li><span class="step-num">2</span>
+                    <div class="step-content"><strong>Study Patterns:</strong> Watch for heavy Fist Slams, Magma Waves,
+                      and
+                      sudden Teleport Strikes.</div>
+                  </li>
+                  <li><span class="step-num">3</span>
+                    <div class="step-content"><strong>Charge Runes:</strong> Approach the <em>Earth Resonant</em> (East)
+                      and
+                      <em>Fire Seal</em> (West) and press <kbd>F</kbd> when prompted.
+                    </div>
+                  </li>
+                  <li><span class="step-num">4</span>
+                    <div class="step-content"><strong>Harmonize Balance:</strong> Stand upon the northern <em>Balance
+                        Dais</em> to align all active elemental seals.</div>
+                  </li>
+                  <li><span class="step-num">5</span>
+                    <div class="step-content"><strong>Core Exposure:</strong> The elemental core opens and radiates
+                      light
+                      for <strong>16 seconds</strong> (100% full vulnerability).</div>
+                  </li>
+                  <li><span class="step-num">6</span>
+                    <div class="step-content"><strong>Strike the Core:</strong> Unleash LMB, RMB, and Astra spells;
+                      armored
+                      strikes outside vulnerability deflect (0% damage).</div>
+                  </li>
+                </ol>
+              </div>
+
+              <!-- Round 2 Guide -->
+              <div class="round-card">
+                <div class="round-card-header round-2-header">
+                  <span class="round-badge fire">ROUND 2</span>
+                  <span class="round-subtitle">THE RE-IGNITED FIRESTORM (1,000 HP)</span>
+                </div>
+                <ol class="round-steps">
+                  <li><span class="step-num">1</span>
+                    <div class="step-content"><strong>Re-Ignition:</strong> The golem revives with <strong>1,000
+                        HP</strong>, faster attack cadences, and dual-elemental barrages.</div>
+                  </li>
+                  <li><span class="step-num">2</span>
+                    <div class="step-content"><strong>Teleport Ambushes:</strong> Boss teleports and ambushes directly
+                      behind you — dodge roll with <kbd>SPACE</kbd> immediately.</div>
+                  </li>
+                  <li><span class="step-num">3</span>
+                    <div class="step-content"><strong>Fractured Armor:</strong> Striking during post-attack recovery
+                      windows
+                      inflicts <strong>40% damage</strong> even without puzzle core exposure!</div>
+                  </li>
+                  <li><span class="step-num">4</span>
+                    <div class="step-content"><strong>Reset Seals:</strong> Puzzle seals reset — re-activate Earth and
+                      Fire
+                      with <kbd>F</kbd>, then step on the Balance Dais.</div>
+                  </li>
+                  <li><span class="step-num">5</span>
+                    <div class="step-content"><strong>Maximum Vulnerability:</strong> Re-harmonizing the dais exposes
+                      the
+                      core again for <strong>16 seconds</strong> of full 100% damage.</div>
+                  </li>
+                  <li><span class="step-num">6</span>
+                    <div class="step-content"><strong>Astra Mastery:</strong> Combine Jal Astra (slow/extinguish) and
+                      Vayu
+                      Astra (dodge/cyclone) for the final takedown.</div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Controls Reference -->
+          <div class="guide-panel" id="guide-panel-controls">
+            <div class="controls-grid">
+              <div class="control-item">
+                <span class="key-badge">W A S D</span>
+                <span>Move Camera-Relative</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">MOUSE</span>
+                <span>Aim &amp; Orbit Camera</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">LMB</span>
+                <span>Basic Astral Strike</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">RMB</span>
+                <span>Heavy Astral Strike</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">SPACE</span>
+                <span>Dodge Roll (Invulnerability)</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">Q</span>
+                <span>Jal Astra: Water Projectile</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">R</span>
+                <span>Jal Astra: Water Burst</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">T</span>
+                <span>Jal Astra: Water Trap (Slow)</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">E</span>
+                <span>Vayu Astra: Wind Dash</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">Z</span>
+                <span>Vayu Astra: Wind Gust</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">X</span>
+                <span>Vayu Astra: Cyclone Vortex</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">F</span>
+                <span>Interact with Puzzle Seals</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">K</span>
+                <span>Face Boss (Camera Lock)</span>
+              </div>
+              <div class="control-item">
+                <span class="key-badge">ESC</span>
+                <span>Pause Menu</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn-fantasy" id="btn-start-battle">ENTER ARENA</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Modal -->
+      <div class="modal-overlay" id="modal-pause">
+        <div class="modal-card">
+          <div class="modal-eyebrow">ENCOUNTER PAUSED</div>
+          <h2 class="modal-title">BATTLE SUSPENDED</h2>
+          <p class="modal-desc">Catch your breath and review your elemental strategy.</p>
+          <div class="modal-actions">
+            <button class="btn-fantasy" id="btn-resume">RESUME BATTLE</button>
+
+            <button class="btn-fantasy secondary" id="btn-restart-pause">RETRY ENCOUNTER</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Modal -->
+      <div class="modal-overlay" id="modal-gameover">
+        <div class="modal-card">
+          <div class="modal-eyebrow">FALLEN IN BATTLE</div>
+          <h2 class="modal-title danger">AARIV HAS FALLEN</h2>
+          <p class="modal-desc">
+            The warrior's dual elemental fury overwhelmed your defenses. Re-attune your astras and try again.
+          </p>
+          <div class="modal-actions">
+            <button class="btn-fantasy" id="btn-retry-gameover">RETRY BATTLE</button>
+            <button class="btn-fantasy secondary" id="btn-return-gameover">RETURN TO CHAPTER</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Modal -->
+      <div class="modal-overlay" id="modal-victory">
+        <div class="modal-card">
+          <div class="modal-eyebrow">ASTRAL TRIUMPH</div>
+          <h2 class="modal-title victory">EARTH–FIRE WARRIOR DEFEATED</h2>
+
+          <!-- Cinematic Story Dialogue Box -->
+          <div class="victory-story-box">
+            <div class="story-speaker">Aariv</div>
+            <div class="story-text">
+              "The warrior's combined elemental balance has shattered! Both cores are extinguished! But as the colossus
+              crumbles, the astral sky warps into a void omen..."
+            </div>
+          </div>
+
+          <div class="victory-story-box"
+            style="margin-top: 10px; border-color: rgba(255, 40, 50, 0.45); background: rgba(26, 12, 18, 0.9);">
+            <div class="story-speaker" style="color: #ff3344;">Kaaldhar (Void Overlord)</div>
+            <div class="story-text" style="color: #f7dede;">
+              "Fools! You only crushed mere stone and ember puppets. My dark tentacles already strangle the astral
+              firmament! The celestial <strong>Aakash Astra Shakti Peeth</strong> shall fall to my legion!"
+            </div>
+          </div>
+
+          <div class="victory-story-box"
+            style="margin-top: 10px; border-color: rgba(0, 229, 255, 0.45); background: rgba(12, 22, 38, 0.9);">
+            <div class="story-speaker" style="color: #00e5ff;">Aakash Guardian (Celestial Sage)</div>
+            <div class="story-text" style="color: #e0f2fe;">
+              "Fear not, young warrior Aariv! The celestial realm stands resolute. Wield your Astras and ascend into the
+              starlight. The final sanctuary awaits your arrival!"
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn-fantasy next-chapter" id="btn-next-chapter">PROCEED TO NEXT CHAPTER ➔</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Character Archives / Codex Modal -->
+      <div class="modal-overlay" id="modal-codex">
+        <div class="modal-card codex-card">
+          <div class="modal-eyebrow">DIVINE & OCCULT ARCHIVES</div>
+          <h2 class="modal-title codex-title">CHARACTERS & CELESTIAL BEINGS</h2>
+
+          <div class="codex-nav">
+            <button class="codex-tab active" data-char="kaaldhar">KAALDHAR</button>
+            <button class="codex-tab" data-char="aakash">AAKASH GUARDIAN</button>
+            <button class="codex-tab" data-char="aariv">AARIV</button>
+          </div>
+
+          <div class="codex-body">
+            <!-- 3D Preview Canvas container -->
+            <div class="codex-3d-box" id="codex-3d-box">
+              <canvas id="codex-canvas"></canvas>
+              <div class="codex-3d-hint">Drag to Rotate • Scroll to Zoom</div>
+              <div class="codex-art-toggle-bar">
+                <button class="btn-art-toggle active" id="btn-toggle-3d">3D MODEL</button>
+                <button class="btn-art-toggle" id="btn-toggle-art">CONCEPT ART</button>
+              </div>
+              <img id="codex-art-img" class="codex-art-img" src="assets/characters/kaaldhar.png" alt="Character Art" />
+            </div>
+
+            <!-- Character Details & Stats -->
+            <div class="codex-info" id="codex-info"></div>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn-fantasy" id="btn-close-codex">CLOSE ARCHIVES</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Entry Point -->
+      <script type="module" src="js/game.js"></script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp4-g2";
+        const gameName = "Molten Core Platform Trial";
+        const chapNum = 4;
+        const pagePath = "chp4-2/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+
+</html>

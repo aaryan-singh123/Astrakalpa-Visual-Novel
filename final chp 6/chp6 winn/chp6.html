@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTRAKALPA - CHAPTER 6 VICTORY</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000;
+      font-family: 'Cinzel', serif, sans-serif;
+    }
+    video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      display: block;
+    }
+    .overlay-hud {
+      position: absolute;
+      bottom: 45px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .action-btn {
+      padding: 16px 36px;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #000;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-decoration: none;
+      border-radius: 8px;
+      border: 1px solid #fef08a;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.6);
+      transition: all 0.25s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 35px rgba(245, 158, 11, 0.9);
+      color: #fff;
+    }
+    .home-btn {
+      padding: 16px 28px;
+      background: rgba(10, 15, 25, 0.85);
+      color: #cbd5e1;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-decoration: none;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      backdrop-filter: blur(10px);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .home-btn:hover {
+      background: rgba(20, 25, 40, 0.95);
+      border-color: #fbbf24;
+      color: #fff;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <video autoplay loop muted playsinline>
+    <source src="assets/chapter6_bg.mp4" type="video/mp4">
+    <source src="chapter6_bg.mp4" type="video/mp4">
+  </video>
+
+  <div class="overlay-hud">
+    <a href="../../Homepage/index.html" class="home-btn" id="home-btn">
+      <span>🏠</span> HOME
+    </a>
+    <a href="../../result/index.html" class="action-btn" id="proceed-btn">
+      VIEW FINAL RESULTS & EVALUATION ➔
+    </a>
+  </div>
+
+  <script>
+    try {
+      localStorage.setItem('astras_completed', '6');
+      localStorage.setItem('astrokalp_chapter_progress', '6');
+    } catch(e) {}
+    const video = document.querySelector('video');
+    if (video) {
+      video.play().catch(() => {
+        window.addEventListener('click', () => video.play(), { once: true });
+        window.addEventListener('touchstart', () => video.play(), { once: true });
+      });
+    }
+  </script>
+</body>
+</html>

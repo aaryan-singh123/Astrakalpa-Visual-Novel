@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astrakalpa: Chapter 5 — Scene 3 (Aariv Arrives Too Late) — 43</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           FONTS & RESET
+        ========================================= */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-panel: rgba(15, 15, 18, 0.85);
+            --bg-hover: rgba(255, 255, 255, 0.1);
+            --border-color: rgba(255, 255, 255, 0.15);
+            --text-main: #f0f0f0;
+            --text-muted: #a0a0a0;
+            --accent: #ffffff;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Crimson Text', 'Noto Serif Devanagari', serif;
+            color: var(--text-main);
+        }
+
+        /* =========================================
+           BACKGROUND & OVERLAYS
+        ========================================= */
+        #bg-layer {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 0.8s ease-in-out;
+            z-index: 1;
+        }
+
+        #bg-layer.fade-out { opacity: 0; }
+
+        #overlay-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.3) 40%, transparent 100%);
+        }
+
+        #ui-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 6vh;
+            pointer-events: none;
+        }
+
+        .interactive { pointer-events: auto; }
+
+        /* =========================================
+           CLEAN GLASSMORPHISM PANELS
+        ========================================= */
+        .glass-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+        }
+
+        /* =========================================
+           TOP-RIGHT CONTROLS
+        ========================================= */
+        #top-left-controls {
+            position: absolute;
+            top: max(22px, env(safe-area-inset-top));
+            left: max(22px, env(safe-area-inset-left));
+            display: flex;
+            align-items: center;
+            z-index: 50;
+        }
+
+        #top-right-controls {
+            position: absolute;
+            top: max(22px, env(safe-area-inset-top));
+            right: max(22px, env(safe-area-inset-right));
+            display: flex;
+            align-items: center;
+            z-index: 50;
+        }
+
+        #settings-btn, #home-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        #settings-btn svg, #home-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: var(--text-main);
+            transition: transform 0.3s ease;
+        }
+
+        #settings-btn:hover, #home-btn:hover {
+            background: var(--bg-hover);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        #settings-btn:hover svg, #home-btn:hover svg {
+            transform: rotate(45deg);
+        }
+
+        #settings-btn:active, #home-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* =========================================
+           SETTINGS DROPDOWN
+        ========================================= */
+        #settings-dropdown {
+            position: absolute;
+            top: calc(max(22px, env(safe-area-inset-top)) + 60px);
+            right: max(22px, env(safe-area-inset-right));
+            z-index: 60;
+            padding: 12px;
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, visibility 0.3s, transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        #settings-dropdown.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .settings-menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        .settings-menu-item:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-color);
+        }
+
+        .lang-partition-wrapper {
+            display: flex;
+            width: 100%;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .lang-option {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            border-right: 1px solid var(--border-color);
+            text-transform: uppercase;
+        }
+
+        .lang-option:last-child { border-right: none; }
+
+        .lang-option:hover { color: var(--accent); }
+
+        .lang-option.selected {
+            background: var(--bg-hover);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* =========================================
+           DIARY COMPONENT
+        ========================================= */
+        #diary-box {
+            position: fixed;
+            top: calc(max(22px, env(safe-area-inset-top)) + 60px);
+            right: max(22px, env(safe-area-inset-right));
+            width: 360px;
+            height: 400px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 80;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, visibility 0.3s, transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        #diary-box.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .diary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .diary-header h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+
+        #diary-close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease;
+        }
+
+        #diary-close-btn:hover { color: var(--accent); }
+
+        #diary-input {
+            flex: 1;
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-family: 'Crimson Text', serif;
+            font-size: 16px;
+            line-height: 1.5;
+            outline: none;
+            resize: none;
+            transition: border-color 0.2s;
+            scrollbar-width: thin;
+            scrollbar-color: var(--text-muted) transparent;
+        }
+
+        #diary-input:focus { border-color: var(--accent); }
+        #diary-input::-webkit-scrollbar { width: 6px; }
+        #diary-input::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 6px; }
+
+        .diary-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .diary-meta {
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            gap: 8px;
+        }
+
+        #diary-save-status { opacity: 0; transition: opacity 0.3s; }
+        #diary-save-status.show { opacity: 1; }
+
+        .diary-actions { display: flex; gap: 8px; }
+
+        .diary-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .diary-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .diary-btn:active { transform: scale(0.95); }
+
+        /* =========================================
+           DIALOGUE CONTAINER & NAVIGATION
+        ========================================= */
+        #dialogue-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 90%;
+            max-width: 1000px;
+            gap: 16px;
+        }
+
+        .nav-btn {
+            width: 56px;
+            min-height: 80px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--text-muted);
+            transition: fill 0.2s ease, transform 0.2s ease;
+        }
+
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.08); }
+        .nav-btn:hover svg { fill: var(--accent); }
+        #prev-btn:hover svg { transform: translateX(-4px); }
+        #next-btn:hover svg { transform: translateX(4px); }
+        .nav-btn:active { transform: scale(0.95); }
+
+        /* =========================================
+           DIALOGUE BOX
+        ========================================= */
+        #dialogue-box {
+            flex: 1;
+            min-height: 100px;
+            padding: 20px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #character-name {
+            font-family: 'Cinzel', serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+            display: none;
+        }
+
+        #dialogue-text {
+            font-size: 20px;
+            line-height: 1.5;
+            color: var(--text-main);
+            letter-spacing: 0.3px;
+            min-height: 30px;
+        }
+
+        /* Focus states */
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* =========================================
+           RESPONSIVE DESIGN
+        ========================================= */
+        @media (max-width: 768px) {
+            #dialogue-container { flex-direction: column; gap: 12px; width: 95%; }
+            .nav-btn { width: 100%; min-height: 48px; }
+            .nav-btn svg { transform: rotate(90deg); }
+            #prev-btn:hover svg { transform: rotate(90deg) translateY(-4px); }
+            #next-btn:hover svg { transform: rotate(-90deg) translateY(-4px); }
+            #next-btn svg { transform: rotate(-90deg); }
+            #dialogue-box { padding: 16px 20px; min-height: 80px; }
+            #dialogue-text { font-size: 17px; }
+            #top-left-controls { top: 15px; left: 15px; }
+
+        #top-right-controls { top: 15px; right: 15px; }
+            #settings-btn, #home-btn { width: 44px; height: 44px; }
+            #settings-dropdown, #diary-box { top: 70px; right: 15px; }
+            #diary-box { left: 15px; width: auto; max-width: 400px; }
+        }
+    
+        /* Top-Left Home Button Enhancements */
+        #home-btn {
+            text-decoration: none;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        #home-btn:hover {
+            transform: scale(1.08) !important;
+        }
+
+        #home-btn:hover svg {
+            transform: scale(1.12) !important;
+        }
+
+        #home-btn:active {
+            transform: scale(0.95) !important;
+        }
+</style>
+    <link rel="preload" as="image" href="assect/Chp5-39.png">
+    <link rel="preload" as="image" href="assect/Chp5-40.png">
+    </head>
+<body>
+    <div id="bg-layer" style="background-image: url('assect/Chp5-39.png');"></div>
+    <div id="overlay-layer"></div>
+
+    <div id="ui-layer">
+        <div id="top-left-controls" class="interactive">
+            <a href="../Homepage/index.html" id="home-btn" class="glass-panel" role="button" aria-label="Home" title="Home">
+            <svg viewBox="0 0 24 24">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            </a>
+        </div>
+        <div id="top-right-controls" class="interactive">
+            <button id="settings-btn" class="glass-panel" onclick="toggleSettings(event)" title="Settings" aria-label="Open Settings" aria-expanded="false" aria-haspopup="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+                </svg>
+            </button>
+        </div>
+
+        <div id="settings-dropdown" class="glass-panel interactive" role="menu">
+            <div class="lang-partition-wrapper" role="group" aria-label="Language Options">
+                <div class="lang-option" data-lang="en" role="menuitemradio" tabindex="0" aria-checked="true"
+                    onclick="changeLanguage('en')" onkeydown="handleLangOptionKey(event, 'en')">
+                    English
+                </div>
+                <div class="lang-option" data-lang="hi" role="menuitemradio" tabindex="0" aria-checked="false"
+                    onclick="changeLanguage('hi')" onkeydown="handleLangOptionKey(event, 'hi')">
+                    हिन्दी
+                </div>
+            </div>
+
+            <div class="settings-menu-item" role="menuitem" tabindex="0" onclick="toggleDiary(event)"
+                onkeydown="handleDiaryItemKey(event)">
+                <span>Adventure Diary</span>
+                <span>📖</span>
+            </div>
+        </div>
+
+        <div id="dialogue-container" class="interactive">
+            <button class="nav-btn glass-panel" id="prev-btn" onclick="goToPrevScene()" aria-label="Previous Scene">
+                <svg viewBox="0 0 24 24"><path d="M15.41,16.58L10.83,12l4.58-4.59L14,6l-6,6l6,6L15.41,16.58z" /></svg>
+            </button>
+
+            <div id="dialogue-box" class="glass-panel" onclick="handleDialogueBoxClick()">
+                <div id="character-name"></div>
+                <div id="dialogue-text"></div>
+            </div>
+
+            <button class="nav-btn glass-panel" id="next-btn" onclick="goToNextScene()" aria-label="Next Scene">
+                <svg viewBox="0 0 24 24"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6l6,6l-6,6L8.59,16.58z" /></svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="diary-box" class="glass-panel interactive" role="dialog" aria-labelledby="diary-title">
+        <div class="diary-header">
+            <h3 id="diary-title">Adventure Diary</h3>
+            <button id="diary-close-btn" onclick="closeDiaryBox(event)">&times;</button>
+        </div>
+        <textarea id="diary-input" placeholder="Write your notes here..."></textarea>
+        <div class="diary-footer">
+            <div class="diary-meta">
+                <span id="char-counter">0 characters</span>
+                <span id="diary-save-status">Saved.</span>
+            </div>
+            <div class="diary-actions">
+                <button class="diary-btn" onclick="saveDiaryNow(true)" style="border-color:var(--accent); color:var(--accent);">Save</button>
+                <button class="diary-btn" onclick="clearDiary()">Clear</button>
+            </div>
+        </div>
+    </div>
+
+    
+    <script>
+        // ==========================================
+        // 🛠️ SCENE NAVIGATION PATHS
+        // ==========================================
+        const PREV_SCENE_PATH = "chp5-42.html";
+        const NEXT_SCENE_PATH = "chp5-44.html";
+        // ==========================================
+
+        // SCENE DATA
+        const sceneData = [
+        {
+                "id": 43,
+                "bg": "assect/Chp5-39.png",
+                "character": "Aariv",
+                "character_hi": "आरिव",
+                "en": "Now he has three Astras. How many more people does he intend to kill to satisfy his obsession?",
+                "hi": "अब उसके पास तीन अस्त्र हैं। आखिर वह अपनी ज़िद के लिए और कितने लोगों की जान लेना चाहता है?"
+        }
+];
+
+        // STATE
+        let currentSceneIndex = 0;
+        let currentLang = 'en';
+        let typingTimeout = null;
+        let isTyping = false;
+        let bgFadeTimeout = null;
+
+        // INTERNAL STORAGE KEYS (MULTILINGUAL & PERSISTENCE)
+        const LANG_KEY = 'preferredLanguage';
+        const STORY_LANG_KEY = 'story_language';
+        const GENERIC_LANG_KEY = 'language';
+        const DIARY_KEY = 'adventureDiaryNotes';
+        let diarySaveDebounce = null;
+        let diaryStatusTimeout = null;
+
+        // DOM refs
+        const bgLayer = document.getElementById('bg-layer');
+        const dialogueBox = document.getElementById('dialogue-box');
+        const dialogueTextEl = document.getElementById('dialogue-text');
+        const characterNameEl = document.getElementById('character-name');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsDropdown = document.getElementById('settings-dropdown');
+        const langOptions = document.querySelectorAll('.lang-option');
+
+        const diaryBox = document.getElementById('diary-box');
+        const diaryInput = document.getElementById('diary-input');
+        const charCounter = document.getElementById('char-counter');
+        const diarySaveStatus = document.getElementById('diary-save-status');
+
+        function getCurrentScene() {
+            return sceneData[currentSceneIndex];
+        }
+
+        // ASSET PRELOADING & FALLBACK HANDLING
+        const preloadedImages = new Map();
+
+        function preloadImage(url) {
+            if (!url) return Promise.resolve(false);
+            if (preloadedImages.has(url)) return preloadedImages.get(url);
+            const img = new Image();
+            img.decoding = 'async';
+            const p = new Promise(resolve => {
+                img.onload = () => resolve(true);
+                img.onerror = () => {
+                    let fallbackUrl = null;
+                    if (url.startsWith('assect/')) {
+                        fallbackUrl = url.replace('assect/', 'assets/');
+                    } else if (url.startsWith('assets/')) {
+                        fallbackUrl = url.replace('assets/', 'assect/');
+                    }
+                    if (fallbackUrl) {
+                        const fallbackImg = new Image();
+                        fallbackImg.onload = () => {
+                            getCurrentScene().bg = fallbackUrl;
+                            resolve(true);
+                        };
+                        fallbackImg.onerror = () => resolve(false);
+                        fallbackImg.src = fallbackUrl;
+                    } else {
+                        resolve(false);
+                    }
+                };
+                img.src = url;
+            });
+            preloadedImages.set(url, p);
+            return p;
+        }
+
+        // STRICT NAVIGATION LOCK WHILE TYPING
+        function updateNavButtons() {
+            if (prevBtn) {
+                if (!PREV_SCENE_PATH) {
+                    prevBtn.style.opacity = '0.3';
+                    prevBtn.style.cursor = 'not-allowed';
+                    prevBtn.style.pointerEvents = 'none';
+                    prevBtn.setAttribute('aria-disabled', 'true');
+                } else {
+                    prevBtn.style.opacity = '1';
+                    prevBtn.style.cursor = 'pointer';
+                    prevBtn.style.pointerEvents = 'auto';
+                    prevBtn.setAttribute('aria-disabled', 'false');
+                }
+            }
+            if (nextBtn) {
+                // STRICT LOCK: Next button is completely disabled until isTyping === false
+                if (!NEXT_SCENE_PATH || isTyping) {
+                    nextBtn.style.opacity = '0.3';
+                    nextBtn.style.cursor = 'not-allowed';
+                    nextBtn.style.pointerEvents = 'none';
+                    nextBtn.setAttribute('aria-disabled', 'true');
+                } else {
+                    nextBtn.style.opacity = '1';
+                    nextBtn.style.cursor = 'pointer';
+                    nextBtn.style.pointerEvents = 'auto';
+                    nextBtn.setAttribute('aria-disabled', 'false');
+                }
+            }
+        }
+
+        function goToNextScene() {
+            // STRICT: Next will NOT work until dialogue is fully typed
+            if (isTyping) return;
+            if (NEXT_SCENE_PATH) {
+                window.location.href = NEXT_SCENE_PATH;
+            }
+        }
+
+        function goToPrevScene() {
+            if (PREV_SCENE_PATH) {
+                window.location.href = PREV_SCENE_PATH;
+            }
+        }
+
+        function handleDialogueBoxClick() {
+            // STRICT: Clicking dialogue box will NOT fast type or skip
+            if (isTyping) return;
+            goToNextScene();
+        }
+
+        // RENDER SCENE
+        function renderScene() {
+            const data = getCurrentScene();
+
+            if (bgFadeTimeout) {
+                clearTimeout(bgFadeTimeout);
+                bgFadeTimeout = null;
+            }
+
+            const cssSafeBg = encodeURI(data.bg);
+                bgLayer.style.backgroundImage = 'url("' + cssSafeBg + '")';
+                bgLayer.classList.remove('fade-out');
+                preloadImage(data.bg);
+
+            // Character Name localization & visibility
+            if (characterNameEl) {
+                const charName = (currentLang === 'hi' && data.character_hi) ? data.character_hi : data.character;
+                if (charName && charName.trim().length > 0) {
+                    characterNameEl.textContent = charName;
+                    characterNameEl.style.display = 'block';
+                } else {
+                    characterNameEl.textContent = '';
+                    characterNameEl.style.display = 'none';
+                }
+            }
+
+            startTyping(data[currentLang]);
+        }
+
+        // NATURAL TYPEWRITER EFFECT (~28ms per character)
+        const TYPING_SPEED = 28;
+
+        function startTyping(text) {
+            if (typingTimeout) {
+                clearTimeout(typingTimeout);
+                typingTimeout = null;
+            }
+            isTyping = true;
+            dialogueTextEl.textContent = '';
+            updateNavButtons(); // Lock Next button during typing
+
+            if (!text || text.trim().length === 0) {
+                isTyping = false;
+                updateNavButtons();
+                return;
+            }
+
+            const textNode = document.createTextNode('');
+            dialogueTextEl.appendChild(textNode);
+
+            let charIndex = 0;
+            const totalChars = text.length;
+
+            function typeNextChar() {
+                if (charIndex < totalChars) {
+                    textNode.nodeValue += text.charAt(charIndex);
+                    charIndex++;
+                    typingTimeout = setTimeout(typeNextChar, TYPING_SPEED);
+                } else {
+                    isTyping = false;
+                    typingTimeout = null;
+                    updateNavButtons(); // Unlock Next button only after typing completes
+                }
+            }
+            typeNextChar();
+        }
+
+        // KEYBOARD NAVIGATION (STRICT NAVIGATION LOCK)
+        function isEditableElement(el) {
+            if (!el || el.nodeType !== 1) return false;
+            const tag = el.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+            if (el.isContentEditable) return true;
+            return false;
+        }
+
+        function handleKeyboardNavigation(event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== ' ' && event.key !== 'Enter') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+            const active = document.activeElement;
+            if (isEditableElement(active) || isEditableElement(event.target)) return;
+
+            if (diaryBox && diaryBox.classList.contains('active') &&
+                (active === diaryInput || diaryBox.contains(active))) {
+                return;
+            }
+
+            event.preventDefault();
+            if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'Enter') {
+                // STRICT: No fast typing on key press; only proceeds if typing is done
+                if (isTyping) return;
+                goToNextScene();
+            } else if (event.key === 'ArrowLeft') {
+                goToPrevScene();
+            }
+        }
+        window.addEventListener('keydown', handleKeyboardNavigation, true);
+
+        // MULTILINGUAL INTERNAL MEMORY (LOCALSTORAGE)
+        function changeLanguage(lang) {
+            if (lang !== 'en' && lang !== 'hi') lang = 'en';
+            currentLang = lang;
+
+            try {
+                localStorage.setItem(LANG_KEY, lang);
+                localStorage.setItem(STORY_LANG_KEY, lang);
+                localStorage.setItem(GENERIC_LANG_KEY, lang);
+            } catch (e) { }
+
+            langOptions.forEach(opt => {
+                const isSel = opt.dataset.lang === lang;
+                opt.classList.toggle('selected', isSel);
+                opt.setAttribute('aria-checked', isSel ? 'true' : 'false');
+            });
+
+            const data = getCurrentScene();
+            if (characterNameEl) {
+                const charName = (currentLang === 'hi' && data.character_hi) ? data.character_hi : data.character;
+                if (charName && charName.trim().length > 0) {
+                    characterNameEl.textContent = charName;
+                    characterNameEl.style.display = 'block';
+                } else {
+                    characterNameEl.textContent = '';
+                    characterNameEl.style.display = 'none';
+                }
+            }
+            startTyping(data[currentLang]);
+        }
+
+        function handleLangOptionKey(e, lang) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                changeLanguage(lang);
+            }
+        }
+
+        // SETTINGS TOGGLE
+        function toggleSettings(e) {
+            if (e) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+            const isActive = settingsDropdown.classList.toggle('active');
+            settingsBtn.setAttribute('aria-expanded', isActive ? 'true' : 'false');
+        }
+
+        function closeSettings() {
+            settingsDropdown.classList.remove('active');
+            settingsBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        // ADVENTURE DIARY
+        function toggleDiary(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            closeSettings();
+            if (diaryBox.classList.contains('active')) {
+                closeDiaryBox();
+            } else {
+                openDiaryBox();
+            }
+        }
+
+        function handleDiaryItemKey(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleDiary(e);
+            }
+        }
+
+        function openDiaryBox() {
+            try {
+                const saved = localStorage.getItem(DIARY_KEY) || '';
+                if (saved) diaryInput.value = saved;
+            } catch (err) { }
+
+            updateCharCounter();
+            diaryBox.classList.add('active');
+            setTimeout(() => {
+                diaryInput.focus({ preventScroll: true });
+            }, 60);
+        }
+
+        function closeDiaryBox(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            if (diarySaveDebounce) {
+                clearTimeout(diarySaveDebounce);
+                diarySaveDebounce = null;
+                saveDiaryNow();
+            }
+            diaryBox.classList.remove('active');
+        }
+
+        function updateCharCounter() {
+            const len = diaryInput.value.length;
+            charCounter.textContent = len + (len === 1 ? ' character' : ' characters');
+        }
+
+        function showDiaryStatus(msg, color) {
+            diarySaveStatus.textContent = msg;
+            diarySaveStatus.style.color = color || '#00ff88';
+            diarySaveStatus.classList.add('show');
+            if (diaryStatusTimeout) clearTimeout(diaryStatusTimeout);
+            diaryStatusTimeout = setTimeout(() => {
+                diarySaveStatus.classList.remove('show');
+            }, 1800);
+        }
+
+        function saveDiaryNow(showFeedback = false) {
+            try {
+                localStorage.setItem(DIARY_KEY, diaryInput.value);
+                if (showFeedback) showDiaryStatus('Notes saved.', '#00ff88');
+            } catch (err) {
+                if (showFeedback) showDiaryStatus('Save failed.', '#ff6b6b');
+            }
+        }
+
+        function clearDiary() {
+            if (!diaryInput.value.trim()) {
+                showDiaryStatus('Nothing to clear.', '#ffb347');
+                return;
+            }
+            const confirmed = window.confirm('Clear all diary notes? This cannot be undone.');
+            if (!confirmed) return;
+
+            diaryInput.value = '';
+            updateCharCounter();
+            try {
+                localStorage.removeItem(DIARY_KEY);
+            } catch (err) { }
+            
+            if (diarySaveDebounce) {
+                clearTimeout(diarySaveDebounce);
+                diarySaveDebounce = null;
+            }
+            showDiaryStatus('Notes cleared.', '#ffb347');
+            diaryInput.focus({ preventScroll: true });
+        }
+
+        diaryInput.addEventListener('input', () => {
+            updateCharCounter();
+            showDiaryStatus('Saving...', '#ffb347');
+            if (diarySaveDebounce) clearTimeout(diarySaveDebounce);
+            diarySaveDebounce = setTimeout(() => {
+                diarySaveDebounce = null;
+                saveDiaryNow(true);
+            }, 400);
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (diarySaveDebounce) {
+                clearTimeout(diarySaveDebounce);
+                diarySaveDebounce = null;
+            }
+            try { localStorage.setItem(DIARY_KEY, diaryInput.value); } catch (err) { }
+        });
+
+        diaryBox.addEventListener('click', (e) => { e.stopPropagation(); });
+
+        document.addEventListener('click', (e) => {
+            if (diaryBox.contains(e.target)) return;
+
+            if (settingsDropdown.classList.contains('active')) {
+                if (!settingsDropdown.contains(e.target) && !settingsBtn.contains(e.target)) {
+                    closeSettings();
+                }
+            }
+
+            if (diaryBox.classList.contains('active')) {
+                if (!settingsBtn.contains(e.target) && !settingsDropdown.contains(e.target)) {
+                    closeDiaryBox();
+                }
+            }
+        });
+
+        settingsBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleSettings(e);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (settingsDropdown.classList.contains('active')) {
+                    closeSettings();
+                } else if (diaryBox.classList.contains('active')) {
+                    closeDiaryBox();
+                }
+            }
+        });
+
+        // INITIALIZATION
+        let initialized = false;
+        function initApp() {
+            if (initialized) return;
+            initialized = true;
+
+            currentSceneIndex = 0;
+
+            // Load saved language from internal memory
+            try {
+                const storedLang = localStorage.getItem(LANG_KEY) || localStorage.getItem(STORY_LANG_KEY) || localStorage.getItem(GENERIC_LANG_KEY);
+                if (storedLang === 'en' || storedLang === 'hi') {
+                    currentLang = storedLang;
+                }
+            } catch (e) { }
+
+            langOptions.forEach(opt => {
+                const isSel = opt.dataset.lang === currentLang;
+                opt.classList.toggle('selected', isSel);
+                opt.setAttribute('aria-checked', isSel ? 'true' : 'false');
+            });
+
+            sceneData.forEach(scene => preloadImage(scene.bg));
+            renderScene();
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+
+
+    <!-- 🚀 Instant Preloader for Upcoming Scenes -->
+    <script>
+        (function preloadUpcomingScenes() {
+            const upcomingImages = ["assect/Chp5-40.png","assect/Chp5-41.png","assect/Chp5-42.png"];
+            function startPreload() {
+                upcomingImages.forEach(src => {
+                    if (!src) return;
+                    const img = new Image();
+                    img.decoding = 'async';
+                    img.src = encodeURI(src);
+                });
+            }
+            if (document.readyState === 'complete') {
+                startPreload();
+            } else {
+                window.addEventListener('load', startPreload);
+            }
+        })();
+    </script>
+
+    <!-- 📡 Real-time Telemetry Tracking -->
+    <script id="astrakalp-scene-tracker">
+        (function() {
+            try {
+                localStorage.setItem('astrakalp_current_chapter', 'Chapter 5');
+                localStorage.setItem('astrakalp_current_chapter_num', '5');
+                localStorage.setItem('astrakalp_current_page', 'chp5-43.html');
+                localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+                let visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+                if (!visited.includes('chp5-43.html')) {
+                    visited.push('chp5-43.html');
+                    localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+                }
+            } catch(e) {}
+        })();
+    </script>
+</body>
+</html>

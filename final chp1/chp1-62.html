@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 1 — Scene 62</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           FONTS & RESET
+        ========================================= */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            /* Earth & Plant Theme Colors */
+            --soil-base: #2a1e16;
+            --soil-dark: #120c08;
+            --soil-mid: #1f150e;
+            --soil-edge-light: #3e2e21;
+            --soil-crack: #050302;
+            --moss-glow: rgba(91, 117, 49, 0.25);
+            --moss-hover: rgba(118, 153, 62, 0.5);
+            --moss-bright: rgba(139, 195, 74, 0.4);
+            --plant-green: #6a8f32;
+            --earth-text: #dfd3c5;
+            --earth-text-dim: #9e8d7d;
+            --shadow-deep: rgba(0, 0, 0, 0.95);
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Crimson Text', 'Noto Serif Devanagari', serif;
+            color: var(--earth-text);
+        }
+
+        /* =========================================
+           BACKGROUND & OVERLAYS
+        ========================================= */
+        /* =========================================
+           BACKGROUND & OVERLAYS (NO DARK EFFECT)
+        ========================================= */
+        #bg-layer {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: opacity 0.3s ease-in-out;
+            z-index: 1;
+            filter: none !important;
+            transform: none !important;
+        }
+
+        #bg-layer.fade-out { opacity: 0; }
+
+        #overlay-layer {
+            display: none !important;
+        }
+
+        #ui-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 6vh;
+            pointer-events: none;
+        }
+
+        .interactive { pointer-events: auto; }
+
+        /* =========================================
+           LIVING EARTH TEXTURES & ASSETS
+        ========================================= */
+        
+        .soil-panel {
+            background-color: var(--soil-base);
+            background-image: 
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.2'/%3E%3C/svg%3E"),
+                radial-gradient(ellipse at top left, rgba(91, 117, 49, 0.1) 0%, transparent 50%), 
+                radial-gradient(ellipse at bottom right, #35261c 0%, var(--soil-dark) 100%);
+            border: 2px solid var(--soil-dark);
+            border-top-color: var(--soil-edge-light);
+            border-left-color: var(--soil-edge-light);
+            box-shadow: 
+                8px 12px 25px var(--shadow-deep),
+                inset -3px -5px 15px rgba(0,0,0,0.8),
+                inset 1px 2px 4px rgba(255,255,255,0.05);
+            border-radius: 12px 18px 10px 16px;
+            position: relative;
+        }
+
+        .soil-cracks {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,10 Q15,15 20,30 T40,50 T35,80 M20,30 Q35,25 50,35 M40,50 Q60,45 70,60' fill='none' stroke='%23050302' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' filter='drop-shadow(1px 1px 0px rgba(255,255,255,0.08))'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M100,90 Q85,85 80,70 T60,50 T65,20 M80,70 Q65,75 50,65 M60,50 Q40,55 30,40' fill='none' stroke='%23050302' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' filter='drop-shadow(-1px -1px 0px rgba(255,255,255,0.08))'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: top -5px left -5px, bottom -5px right -5px;
+            background-size: 80px 80px, 100px 100px;
+            opacity: 0.9;
+        }
+
+        .soil-plants {
+            position: absolute;
+            inset: -8px;
+            pointer-events: none;
+            z-index: 6;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 50 50' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10,40 Q15,25 35,10' fill='none' stroke='%234a6b22' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M25,25 Q15,15 25,10 Q32,18 25,25' fill='%236a8f32'/%3E%3Cpath d='M30,15 Q25,5 35,0 Q40,8 30,15' fill='%238bc34a'/%3E%3Cpath d='M15,35 Q5,25 15,20 Q22,28 15,35' fill='%235b7531'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 50 50' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40,10 Q35,25 15,40' fill='none' stroke='%234a6b22' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath d='M25,25 Q35,35 25,40 Q18,32 25,25' fill='%236a8f32'/%3E%3Cpath d='M20,35 Q25,45 15,50 Q10,42 20,35' fill='%238bc34a'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: top left, bottom right;
+            background-size: 40px 40px, 45px 45px;
+            transition: transform 0.4s ease, filter 0.4s ease;
+            filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.6));
+        }
+
+        .soil-panel:hover .soil-plants {
+            transform: scale(1.08);
+            filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.6)) brightness(1.15) contrast(1.1);
+        }
+
+        /* =========================================
+           TOP-RIGHT CONTROLS
+        ========================================= */
+        #top-left-controls {
+            position: absolute;
+            top: max(22px, env(safe-area-inset-top));
+            left: max(22px, env(safe-area-inset-left));
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 50;
+        }
+
+        #top-right-controls {
+            position: absolute;
+            top: max(22px, env(safe-area-inset-top));
+            right: max(22px, env(safe-area-inset-right));
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 50;
+        }
+
+        #settings-btn, #home-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px 8px 14px 10px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        #settings-btn svg, #home-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--earth-text);
+            transition: transform 0.4s ease, fill 0.3s ease;
+            z-index: 2;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.8));
+        }
+
+        #settings-btn:hover, #home-btn:hover {
+            box-shadow: 
+                5px 8px 15px var(--shadow-deep), 
+                inset -2px -3px 8px rgba(0,0,0,0.8),
+                0 0 15px var(--moss-hover),
+                inset 0 0 10px var(--moss-glow);
+            border-top-color: #554433;
+        }
+
+        #settings-btn:hover svg, #home-btn:hover svg {
+            transform: rotate(30deg);
+            fill: #fff;
+        }
+
+        #settings-btn:active, #home-btn:active {
+            transform: translateY(2px) scale(0.95);
+            box-shadow: inset 2px 4px 10px rgba(0,0,0,0.9);
+        }
+
+        /* =========================================
+           SETTINGS DROPDOWN & DIARY
+        ========================================= */
+        #settings-dropdown, #diary-box {
+            position: absolute;
+            top: calc(max(22px, env(safe-area-inset-top)) + 62px);
+            right: max(22px, env(safe-area-inset-right));
+            z-index: 60;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px) scale(0.98);
+            transition: opacity 0.3s ease, visibility 0.3s, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            pointer-events: none;
+            border-radius: 16px 20px 14px 18px; 
+        }
+
+        #settings-dropdown {
+            padding: 14px;
+            min-width: 240px;
+        }
+
+        #settings-dropdown.active, #diary-box.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .settings-menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            border-bottom-color: rgba(0, 0, 0, 0.4);
+            border-radius: 8px 10px 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            color: var(--earth-text);
+            position: relative;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .settings-menu-item:last-child { margin-bottom: 0; }
+
+        .settings-menu-item:hover {
+            background: rgba(91, 117, 49, 0.15); 
+            border-color: rgba(118, 153, 62, 0.3);
+            transform: translateX(-2px);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5), 0 0 10px var(--moss-glow);
+            color: #fff;
+        }
+
+        .settings-menu-item .value {
+            color: var(--earth-text);
+            font-weight: 700;
+            font-size: 13px;
+            text-shadow: 0 1px 2px #000;
+            transition: color 0.3s;
+        }
+        
+        .settings-menu-item:hover .value {
+            color: #a8d56b; 
+        }
+
+        .lang-partition-wrapper {
+            display: flex;
+            width: 100%;
+            border: 1px solid var(--soil-dark);
+            border-top-color: #1a120c;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #0a0705; 
+            margin-bottom: 12px;
+            box-shadow: inset 0 3px 10px rgba(0,0,0,0.9);
+        }
+
+        .lang-option {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            color: var(--earth-text-dim);
+            border-right: 1px solid var(--soil-dark);
+            text-transform: uppercase;
+        }
+
+        .lang-option:last-child { border-right: none; }
+
+        .lang-option:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--earth-text);
+        }
+
+        .lang-option.selected {
+            background: linear-gradient(to top, rgba(91, 117, 49, 0.2), transparent);
+            color: #fff;
+            box-shadow: inset 0 -3px 0 var(--plant-green);
+            font-weight: 700;
+            text-shadow: 0 2px 4px #000;
+        }
+
+        /* =========================================
+           DIARY COMPONENT
+        ========================================= */
+        #diary-box {
+            position: fixed;
+            width: 380px;
+            height: 400px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            z-index: 80;
+        }
+
+        .diary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--soil-dark);
+            position: relative;
+            z-index: 10;
+        }
+
+        .diary-header::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 30%;
+            height: 2px;
+            background: var(--plant-green); 
+            opacity: 0.6;
+        }
+
+        .diary-header h3 {
+            font-family: 'Cinzel', serif;
+            color: #fff;
+            font-size: 16px;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.9);
+            margin: 0;
+        }
+
+        #diary-close-btn {
+            background: none;
+            border: none;
+            color: var(--earth-text-dim);
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        #diary-close-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+            transform: scale(1.1);
+        }
+
+        #diary-input {
+            flex: 1;
+            width: 100%;
+            padding: 16px;
+            background: #0f0a07; 
+            border: 1px solid var(--soil-dark);
+            border-bottom-color: rgba(255,255,255,0.05);
+            border-radius: 8px 10px 8px 12px;
+            color: var(--earth-text);
+            font-family: 'Crimson Text', serif;
+            font-size: 16px;
+            line-height: 1.6;
+            outline: none;
+            resize: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            box-shadow: inset 0 8px 20px rgba(0,0,0,0.95);
+            scrollbar-width: thin;
+            scrollbar-color: #3b2c21 transparent;
+            z-index: 10;
+            position: relative;
+        }
+
+        #diary-input:focus {
+            border-color: #4a3828;
+            box-shadow: inset 0 8px 20px rgba(0,0,0,0.95), 0 0 10px var(--moss-glow);
+        }
+
+        #diary-input::-webkit-scrollbar { width: 6px; }
+        #diary-input::-webkit-scrollbar-thumb { background: #2d2016; border-radius: 6px; }
+
+        .diary-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .diary-meta {
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            color: var(--earth-text-dim);
+            display: flex;
+            gap: 8px;
+        }
+
+        #diary-save-status {
+            color: #a8d56b;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        #diary-save-status.show { opacity: 1; }
+
+        .diary-actions { display: flex; gap: 8px; }
+
+        .diary-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #2a1e16 0%, #150f0a 100%);
+            border: 1px solid var(--soil-dark);
+            border-top-color: #3e2e21;
+            border-radius: 6px 8px 6px 10px;
+            color: var(--earth-text);
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.05);
+            font-weight: 600;
+        }
+
+        .diary-btn:hover {
+            background: linear-gradient(135deg, #35261c 0%, #1c140e 100%);
+            color: #fff;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.8), 0 0 12px var(--moss-glow);
+            border-top-color: #554433;
+        }
+
+        .diary-btn:active {
+            transform: translateY(2px);
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.9);
+            border-top-color: var(--soil-dark);
+        }
+
+        .diary-btn.primary {
+            border-color: #4a5c2d;
+            border-top-color: #6a8f32;
+            color: #e5f2d3;
+        }
+
+        /* Danger/Clear Button Fix */
+        .diary-btn.danger {
+            border-color: #8c3a3a;
+            border-top-color: #b34d4d;
+            color: #f2d3d3;
+        }
+
+        .diary-btn.danger:hover {
+            background: linear-gradient(135deg, #3d1b16 0%, #210d0a 100%);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.8), 0 0 12px rgba(220, 80, 80, 0.4);
+            border-top-color: #d95e5e;
+        }
+
+        /* =========================================
+           DIALOGUE CONTAINER & NAVIGATION
+        ========================================= */
+        #dialogue-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 90%;
+            max-width: 1200px;
+            gap: 20px;
+            position: relative;
+        }
+
+        .nav-btn {
+            width: 64px;
+            min-height: 96px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border-radius: 14px 10px 16px 12px; 
+        }
+
+        .nav-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--earth-text);
+            transition: transform 0.3s ease, fill 0.3s ease;
+            z-index: 5;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.9));
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 15px 30px var(--shadow-deep), 
+                inset -3px -5px 15px rgba(0, 0, 0, 0.8), 
+                0 0 20px var(--moss-glow);
+        }
+
+        .nav-btn:hover svg { fill: #fff; }
+
+        #prev-btn:hover svg { transform: translateX(-4px); }
+        #next-btn:hover svg { transform: translateX(4px); }
+
+        .nav-btn:active {
+            transform: translateY(2px) scale(0.96);
+            box-shadow: 
+                0 5px 10px var(--shadow-deep), 
+                inset 0 10px 20px rgba(0,0,0,0.95);
+        }
+
+        /* =========================================
+           DIALOGUE BOX
+        ========================================= */
+        #dialogue-box {
+            flex: 1;
+            min-height: 104px;
+            padding: 24px 45px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-color: var(--soil-base);
+            border-radius: 18px 24px 16px 22px; 
+        }
+        
+        #dialogue-box .soil-plants {
+            background-size: 55px 55px, 60px 60px;
+            inset: -12px;
+        }
+
+        #character-name {
+            font-family: 'Cinzel', serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: #b3db7b; 
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,1);
+            letter-spacing: 2px;
+            display: none;
+            position: relative;
+            z-index: 10;
+        }
+
+        #dialogue-text {
+            font-size: 20px;
+            line-height: 1.5;
+            color: #f2ece4;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 1), 0 0 2px rgba(0, 0, 0, 0.8); 
+            letter-spacing: 0.4px;
+            min-height: 26px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .ink-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4; 
+            border-radius: inherit;
+            overflow: hidden;
+            opacity: 0.9;
+        }
+
+        .nav-btn:focus-visible, #settings-btn:focus-visible, #home-btn:focus-visible, .lang-option:focus-visible,
+        .settings-menu-item:focus-visible, .diary-btn:focus-visible, #diary-close-btn:focus-visible {
+            outline: 2px solid #a8d56b;
+            outline-offset: 4px;
+            box-shadow: 0 0 15px var(--moss-bright);
+        }
+
+        /* =========================================
+           RESPONSIVE DESIGN
+        ========================================= */
+        @media (max-width: 768px) {
+            #dialogue-container { flex-direction: column; gap: 15px; width: 95%; }
+            .nav-btn { width: 100%; min-height: 50px; border-radius: 12px 10px 12px 14px; }
+            .nav-btn svg { transform: rotate(90deg); }
+            #prev-btn:hover svg { transform: rotate(90deg) translateY(-4px); }
+            #next-btn:hover svg { transform: rotate(-90deg) translateY(-4px); }
+            #next-btn svg { transform: rotate(-90deg); }
+            #dialogue-box { min-height: 84px; padding: 18px 24px; }
+            #dialogue-box .soil-plants { background-size: 40px 40px, 45px 45px; inset: -6px; }
+            #dialogue-text { font-size: 16px; }
+            #top-left-controls { top: 15px; left: 15px; gap: 6px; }
+
+        #top-right-controls { top: 15px; right: 15px; gap: 6px; }
+            #settings-btn, #home-btn { width: 45px; height: 45px; }
+            #settings-dropdown, #diary-box { top: 70px; right: 15px; }
+            #settings-dropdown { min-width: 200px; }
+            #diary-box { left: auto; max-width: 380px; height: 350px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    
+        /* Top-Left Home Button Enhancements */
+        #home-btn {
+            text-decoration: none;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        #home-btn:hover {
+            transform: scale(1.08) !important;
+        }
+
+        #home-btn:hover svg {
+            transform: scale(1.12) !important;
+        }
+
+        #home-btn:active {
+            transform: scale(0.95) !important;
+        }
+</style>
+    <link rel="preload" as="image" href="assets/chp1-40.jpeg">
+    <link rel="preload" as="image" href="assets/chp1-41.jpeg">
+    </head>
+
+<body>
+    <div id="bg-layer" style="background-image: url('assets/chp1-40.jpeg');"></div>
+    <div id="overlay-layer"></div>
+
+    <div id="ui-layer">
+        <div id="top-left-controls" class="interactive">
+            <a href="../Homepage/index.html" id="home-btn" class="soil-panel" role="button" aria-label="Home" title="Home">
+            <span class="soil-cracks" aria-hidden="true"></span>
+            <span class="soil-plants" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            </a>
+        </div>
+        <div id="top-right-controls" class="interactive">
+            <div id="settings-btn" class="soil-panel" onclick="toggleSettings(event)" title="Settings" role="button" tabindex="0"
+                aria-label="Open Settings" aria-expanded="false" aria-haspopup="true">
+                <span class="soil-cracks" aria-hidden="true"></span>
+                <span class="soil-plants" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+                </svg>
+            </div>
+        </div>
+
+        <div id="settings-dropdown" class="soil-panel interactive" role="menu">
+            <span class="soil-cracks" aria-hidden="true"></span>
+            <span class="soil-plants" aria-hidden="true"></span>
+            
+            <div class="lang-partition-wrapper" role="group" aria-label="Language Options">
+                <div class="lang-option" data-lang="en" role="menuitemradio" tabindex="0" aria-checked="true"
+                    onclick="changeLanguage('en')" onkeydown="handleLangOptionKey(event, 'en')">
+                    <span>English</span>
+                </div>
+                <div class="lang-option" data-lang="hi" role="menuitemradio" tabindex="0" aria-checked="false"
+                    onclick="changeLanguage('hi')" onkeydown="handleLangOptionKey(event, 'hi')">
+                    <span>हिन्दी</span>
+                </div>
+            </div>
+
+            <div class="settings-menu-item" role="menuitem" tabindex="0" onclick="toggleDiary(event)"
+                onkeydown="handleDiaryItemKey(event)">
+                <span>Adventure Diary</span>
+                <span class="value">📖</span>
+            </div>
+        </div>
+
+        <div id="dialogue-container" class="interactive">
+            <!-- Previous Button: Soil-panel added, URL mapped to variable -->
+            <button class="nav-btn soil-panel" id="prev-btn" onclick="goToPrevScene()" aria-label="Previous Scene">
+                <span class="soil-cracks" aria-hidden="true"></span>
+                <span class="soil-plants" aria-hidden="true"></span>
+                <canvas class="ink-canvas" data-canvas="prev"></canvas>
+                <svg viewBox="0 0 24 24">
+                    <path d="M15.41,16.58L10.83,12l4.58-4.59L14,6l-6,6l6,6L15.41,16.58z" />
+                </svg>
+            </button>
+
+            <div id="dialogue-box" class="soil-panel">
+                <span class="soil-cracks" aria-hidden="true"></span>
+                <span class="soil-plants" aria-hidden="true"></span>
+                <canvas class="ink-canvas" data-canvas="dialogue"></canvas>
+                <div id="character-name" style="display: none;"></div>
+                <div id="dialogue-text"></div>
+            </div>
+
+            <!-- Next Button: Soil-panel added, URL mapped to variable -->
+            <button class="nav-btn soil-panel" id="next-btn" onclick="goToNextScene()" aria-label="Next Scene" disabled style="opacity: 0.35; cursor: not-allowed; pointer-events: none;">
+                <span class="soil-cracks" aria-hidden="true"></span>
+                <span class="soil-plants" aria-hidden="true"></span>
+                <canvas class="ink-canvas" data-canvas="next"></canvas>
+                <svg viewBox="0 0 24 24">
+                    <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6l6,6l-6,6L8.59,16.58z" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="diary-box" class="soil-panel interactive" role="dialog" aria-labelledby="diary-title">
+        <span class="soil-cracks" aria-hidden="true"></span>
+        <span class="soil-plants" aria-hidden="true"></span>
+        
+        <div class="diary-header">
+            <h3 id="diary-title">Adventure Diary</h3>
+            <button id="diary-close-btn" onclick="closeDiaryBox(event)" title="Close Diary">&times;</button>
+        </div>
+        <textarea id="diary-input"
+            placeholder="Write your discoveries here... the earth remembers."></textarea>
+        <div class="diary-footer">
+            <div class="diary-meta">
+                <span id="char-counter">0 characters</span>
+                <span id="diary-save-status">Notes buried.</span>
+            </div>
+            <div class="diary-actions">
+                <button class="diary-btn primary" onclick="saveDiaryNow(true)">Save</button>
+                <button class="diary-btn danger" onclick="clearDiary()">Clear</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT -->
+    <script>
+        // ==========================================
+        // 🛠️ YAHAN PAR APNE SCENES KE PATH SET KAREIN
+        // ==========================================
+        const PREV_SCENE_PATH = "chp1-61.html";
+        const NEXT_SCENE_PATH = "chp1-63.html";
+        // ==========================================
+
+        const sceneData = [
+    {
+        "id": 62,
+        "bg": "assets/chp1-40.jpeg",
+        "character": "",
+        "characterEn": "",
+        "characterHi": "",
+        "en": "(Kaaldhar leaves the temple. Deep cracks begin to spread across the ground.)",
+        "hi": "(कालधर मंदिर से बाहर निकल जाता है। धरती पर गहरी दरारें फैलने लगती हैं।)"
+    }
+];
+
+        const pageMatch = window.location.pathname.match(/scene-(\d+)\.html$/i);
+        let currentSceneIndex = pageMatch ? Math.max(0, Math.min(sceneData.length - 1, Number(pageMatch[1]) - 1)) : 0;
+        let currentLang = 'en';
+        let typingTimeout = null;
+        let isTyping = true;
+        let bgFadeTimeout = null;
+
+        const DIARY_KEY = 'adventureDiaryNotes';
+        const LANG_KEY = 'preferredLanguage';
+        let diarySaveDebounce = null;
+        let diaryStatusTimeout = null;
+
+        const bgLayer = document.getElementById('bg-layer');
+        const dialogueTextEl = document.getElementById('dialogue-text');
+        const characterNameEl = document.getElementById('character-name');
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsDropdown = document.getElementById('settings-dropdown');
+        const langOptions = document.querySelectorAll('.lang-option');
+        const diaryBox = document.getElementById('diary-box');
+        const diaryInput = document.getElementById('diary-input');
+        const charCounter = document.getElementById('char-counter');
+        const diarySaveStatus = document.getElementById('diary-save-status');
+
+        function getCurrentScene() { return sceneData[currentSceneIndex]; }
+
+        
+        isTyping = true;
+        const nextBtn = document.getElementById('next-btn');
+
+        function setNextButtonState(enabled) {
+            if (!nextBtn) return;
+            if (enabled && !isTyping && NEXT_SCENE_PATH && NEXT_SCENE_PATH.trim().length > 0) {
+                nextBtn.removeAttribute('disabled');
+                nextBtn.disabled = false;
+                nextBtn.style.opacity = '1';
+                nextBtn.style.pointerEvents = 'auto';
+                nextBtn.style.cursor = 'pointer';
+                nextBtn.setAttribute('aria-disabled', 'false');
+            } else {
+                nextBtn.setAttribute('disabled', 'true');
+                nextBtn.disabled = true;
+                nextBtn.style.opacity = '0.35';
+                nextBtn.style.pointerEvents = 'none';
+                nextBtn.style.cursor = 'not-allowed';
+                nextBtn.setAttribute('aria-disabled', 'true');
+            }
+        }
+
+        function goToNextScene() {
+            if (isTyping) {
+                console.log('Dialogue is typing. Next scene blocked.');
+                return;
+            }
+            if (NEXT_SCENE_PATH && NEXT_SCENE_PATH.trim().length > 0) {
+                window.location.href = NEXT_SCENE_PATH;
+            }
+        }
+
+        function goToPrevScene() {
+            if (typingTimeout) {
+                clearTimeout(typingTimeout);
+                typingTimeout = null;
+            }
+            if (PREV_SCENE_PATH && PREV_SCENE_PATH.trim().length > 0) {
+                window.location.href = PREV_SCENE_PATH;
+            }
+        }
+
+        function isEditableElement(el) {
+            if (!el || el.nodeType !== 1) return false;
+            const tag = el.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+            if (el.isContentEditable) return true;
+            return false;
+        }
+
+        function handleKeyboardNavigation(event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const active = document.activeElement;
+            if (isEditableElement(active) || isEditableElement(event.target)) return;
+            if (diaryBox && diaryBox.classList.contains('active')) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            event.stopImmediatePropagation();
+
+            if (event.key === 'ArrowRight') {
+                if (isTyping) {
+                    console.log('Dialogue is typing. ArrowRight navigation blocked.');
+                    return;
+                }
+                goToNextScene();
+            } else if (event.key === 'ArrowLeft') {
+                goToPrevScene();
+            }
+        }
+        window.addEventListener('keydown', handleKeyboardNavigation, true);
+
+        const preloadedImages = new Map();
+        function preloadImage(url) {
+            if (!url) return Promise.resolve(false);
+            if (preloadedImages.has(url)) return preloadedImages.get(url);
+            const img = new Image();
+            img.decoding = 'async';
+            const extensions = ['.png', '.PNG', '.jpg', '.jpeg', '.webp'];
+            const p = new Promise(resolve => {
+                img.onload = () => resolve(true);
+                img.onerror = () => {
+                    let extIndex = 0;
+                    const basePath = url.replace(/\.[a-zA-Z0-9]+$/, '');
+                    function tryNextExt() {
+                        if (extIndex < extensions.length) {
+                            const testUrl = basePath + extensions[extIndex++];
+                            if (testUrl === url) {
+                                tryNextExt();
+                                return;
+                            }
+                            const altImg = new Image();
+                            altImg.onload = () => {
+                                getCurrentScene().bg = testUrl;
+                                if (bgLayer) bgLayer.style.backgroundImage = `url('${testUrl}')`;
+                                resolve(true);
+                            };
+                            altImg.onerror = tryNextExt;
+                            altImg.src = testUrl;
+                        } else {
+                            resolve(false);
+                        }
+                    }
+                    tryNextExt();
+                };
+                img.src = url;
+            });
+            preloadedImages.set(url, p);
+            return p;
+        }
+
+        function renderScene() {
+            const data = getCurrentScene();
+            if (bgFadeTimeout) { clearTimeout(bgFadeTimeout); bgFadeTimeout = null; }
+
+            const cssSafeBg = encodeURI(data.bg);
+                bgLayer.style.backgroundImage = 'url("' + cssSafeBg + '")';
+                bgLayer.classList.remove('fade-out');
+                preloadImage(data.bg);
+
+            if (characterNameEl) {
+                const charName = currentLang === 'hi' ? (data.characterHi || data.character) : (data.characterEn || data.character);
+                if (charName && charName.trim().length > 0) {
+                    characterNameEl.textContent = charName;
+                    characterNameEl.style.display = 'block';
+                } else {
+                    characterNameEl.textContent = '';
+                    characterNameEl.style.display = 'none';
+                }
+            }
+
+            startTyping(data[currentLang]);
+        }
+
+        const TYPING_SPEED = 28;
+
+        function startTyping(text) {
+            if (typingTimeout) {
+                clearTimeout(typingTimeout);
+                typingTimeout = null;
+            }
+            isTyping = false;
+            dialogueTextEl.textContent = '';
+            setNextButtonState(false); // Lock next button while typing!
+
+            if (!text || text.trim().length === 0) {
+                setNextButtonState(true);
+                return;
+            }
+
+            let charIndex = 0;
+            const totalChars = text.length;
+            isTyping = true;
+
+            function typeNextChar() {
+                if (charIndex < totalChars) {
+                    charIndex++;
+                    dialogueTextEl.textContent = text.slice(0, charIndex);
+                    typingTimeout = setTimeout(typeNextChar, TYPING_SPEED);
+                } else {
+                    isTyping = false;
+                    typingTimeout = null;
+                    setNextButtonState(true); // Unlock next button when typing finishes!
+                }
+            }
+            typeNextChar();
+        }
+
+        function changeLanguage(lang) {
+            if (lang !== 'en' && lang !== 'hi') lang = 'en';
+            currentLang = lang;
+            try { localStorage.setItem(LANG_KEY, lang); } catch (e) { }
+            langOptions.forEach(opt => {
+                const isSel = opt.dataset.lang === lang;
+                opt.classList.toggle('selected', isSel);
+                opt.setAttribute('aria-checked', isSel ? 'true' : 'false');
+            });
+            const data = getCurrentScene();
+            if (characterNameEl) {
+                const charName = currentLang === 'hi' ? (data.characterHi || data.character) : (data.characterEn || data.character);
+                if (charName && charName.trim().length > 0) {
+                    characterNameEl.textContent = charName;
+                    characterNameEl.style.display = 'block';
+                } else {
+                    characterNameEl.textContent = '';
+                    characterNameEl.style.display = 'none';
+                }
+            }
+            startTyping(data[currentLang]);
+        }
+function handleLangOptionKey(e, lang) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); changeLanguage(lang); }
+        }
+
+        function toggleSettings(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            const isActive = settingsDropdown.classList.toggle('active');
+            settingsBtn.setAttribute('aria-expanded', isActive ? 'true' : 'false');
+        }
+
+        function closeSettings() {
+            settingsDropdown.classList.remove('active');
+            settingsBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleDiary(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            closeSettings();
+            if (diaryBox.classList.contains('active')) closeDiaryBox();
+            else openDiaryBox();
+        }
+
+        function handleDiaryItemKey(e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDiary(e); }
+        }
+
+        function openDiaryBox() {
+            try {
+                const saved = localStorage.getItem(DIARY_KEY) || '';
+                if (saved) diaryInput.value = saved;
+            } catch (err) { }
+            updateCharCounter();
+            diaryBox.classList.add('active');
+            setTimeout(() => { diaryInput.focus({ preventScroll: true }); }, 60);
+        }
+
+        function closeDiaryBox(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            if (diarySaveDebounce) { clearTimeout(diarySaveDebounce); diarySaveDebounce = null; saveDiaryNow(); }
+            diaryBox.classList.remove('active');
+        }
+
+        function updateCharCounter() {
+            const len = diaryInput.value.length;
+            charCounter.textContent = len + (len === 1 ? ' character' : ' characters');
+        }
+
+        function showDiaryStatus(msg, color) {
+            diarySaveStatus.textContent = msg;
+            diarySaveStatus.style.color = color || '#a8d56b';
+            diarySaveStatus.classList.add('show');
+            if (diaryStatusTimeout) clearTimeout(diaryStatusTimeout);
+            diaryStatusTimeout = setTimeout(() => { diarySaveStatus.classList.remove('show'); }, 1800);
+        }
+
+        function saveDiaryNow(showFeedback = false) {
+            try {
+                localStorage.setItem(DIARY_KEY, diaryInput.value);
+                if (showFeedback) showDiaryStatus('Notes buried.', '#a8d56b');
+            } catch (err) {
+                if (showFeedback) showDiaryStatus('Failed.', '#a34848');
+            }
+        }
+
+        function clearDiary() {
+            if (!diaryInput.value.trim()) { showDiaryStatus('Nothing to unearth.', '#9e8d7d'); return; }
+            if (!window.confirm('Clear all diary notes? This cannot be undone.')) return;
+            diaryInput.value = '';
+            updateCharCounter();
+            try { localStorage.removeItem(DIARY_KEY); } catch (err) { }
+            if (diarySaveDebounce) { clearTimeout(diarySaveDebounce); diarySaveDebounce = null; }
+            showDiaryStatus('Notes eroded.', '#9e8d7d');
+            diaryInput.focus({ preventScroll: true });
+        }
+
+        diaryInput.addEventListener('input', () => {
+            updateCharCounter();
+            showDiaryStatus('Burying...', '#9e8d7d');
+            if (diarySaveDebounce) clearTimeout(diarySaveDebounce);
+            diarySaveDebounce = setTimeout(() => { diarySaveDebounce = null; saveDiaryNow(true); }, 400);
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (diarySaveDebounce) { clearTimeout(diarySaveDebounce); diarySaveDebounce = null; }
+            try { localStorage.setItem(DIARY_KEY, diaryInput.value); } catch (err) { }
+        });
+
+        diaryBox.addEventListener('click', (e) => { e.stopPropagation(); });
+
+        document.addEventListener('click', (e) => {
+            if (diaryBox.contains(e.target)) return;
+            if (settingsDropdown.classList.contains('active')) {
+                if (!settingsDropdown.contains(e.target) && !settingsBtn.contains(e.target)) closeSettings();
+            }
+            if (diaryBox.classList.contains('active')) {
+                if (!settingsBtn.contains(e.target) && !settingsDropdown.contains(e.target)) closeDiaryBox();
+            }
+        });
+
+        settingsBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSettings(e); }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (settingsDropdown.classList.contains('active')) closeSettings();
+                else if (diaryBox.classList.contains('active')) closeDiaryBox();
+            }
+        });
+
+        let initialized = false;
+        function initApp() {
+            if (initialized) return;
+            initialized = true;
+            
+            let savedLang = 'en';
+            try {
+                const stored = localStorage.getItem(LANG_KEY);
+                if (stored === 'en' || stored === 'hi') savedLang = stored;
+            } catch (e) { }
+            currentLang = savedLang;
+            langOptions.forEach(opt => {
+                const isSel = opt.dataset.lang === savedLang;
+                opt.classList.toggle('selected', isSel);
+                opt.setAttribute('aria-checked', isSel ? 'true' : 'false');
+            });
+            try {
+                const savedDiary = localStorage.getItem(DIARY_KEY);
+                if (savedDiary) diaryInput.value = savedDiary;
+                updateCharCounter();
+            } catch (e) { }
+
+            sceneData.forEach(scene => preloadImage(scene.bg));
+            renderScene();
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('load', initApp); 
+    </script>
+    
+    <!-- FALLING LEAVES & SPORES ANIMATION -->
+    <script>
+        (function() {
+            const canvases = document.querySelectorAll('.ink-canvas');
+            if (!canvases.length) return;
+            
+            const ctxMap = new Map();
+            let animFrameId = null;
+            let startTime = performance.now();
+            const particleMap = new Map();
+            
+            function initCanvas(canvas) {
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return null;
+                ctxMap.set(canvas, ctx);
+                return ctx;
+            }
+            
+            function generateLeavesAndSpores(W, H) {
+                const particles = [];
+                const numParticles = Math.floor((W * H) / 2500); 
+                for (let i = 0; i < Math.min(numParticles, 25); i++) {
+                    const isLeaf = Math.random() > 0.5;
+                    particles.push({
+                        isLeaf: isLeaf,
+                        x: Math.random() * W,
+                        y: Math.random() * H - H,
+                        speedY: isLeaf ? (Math.random() * 0.4 + 0.2) : (Math.random() * 0.15 + 0.05),
+                        drift: Math.random() * 0.5 + 0.2,
+                        size: isLeaf ? (Math.random() * 3 + 2) : (Math.random() * 1.5 + 0.5),
+                        offset: Math.random() * Math.PI * 2,
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.05,
+                        color: isLeaf ? '#6a8f32' : '#8bc34a',
+                        opacity: Math.random() * 0.5 + 0.3
+                    });
+                }
+                return particles;
+            }
+            
+            function resizeCanvas(canvas) {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                canvas.style.width = rect.width + 'px';
+                canvas.style.height = rect.height + 'px';
+                const ctx = ctxMap.get(canvas);
+                if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                particleMap.set(canvas, generateLeavesAndSpores(rect.width, rect.height));
+                return rect;
+            }
+            
+            function drawNatureEffect(canvas, rect, time) {
+                const ctx = ctxMap.get(canvas);
+                if (!ctx || !rect.width || !rect.height) return;
+                const W = rect.width;
+                const H = rect.height;
+                ctx.clearRect(0, 0, W, H);
+                
+                let particles = particleMap.get(canvas);
+                if (!particles) {
+                    particles = generateLeavesAndSpores(W, H);
+                    particleMap.set(canvas, particles);
+                }
+                
+                particles.forEach(p => {
+                    p.x += Math.sin(time * 0.002 + p.offset) * p.drift;
+                    p.y += p.speedY;
+                    p.rotation += p.rotSpeed;
+                    
+                    if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
+                    if (p.x > W + 10) p.x = -10;
+                    if (p.x < -10) p.x = W + 10;
+                    
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.globalAlpha = p.opacity;
+                    ctx.fillStyle = p.color;
+                    
+                    if (p.isLeaf) {
+                        ctx.beginPath();
+                        ctx.moveTo(0, -p.size);
+                        ctx.quadraticCurveTo(p.size, 0, 0, p.size);
+                        ctx.quadraticCurveTo(-p.size, 0, 0, -p.size);
+                        ctx.fill();
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                });
+            }
+            
+            function animate() {
+                const time = performance.now() - startTime;
+                canvases.forEach(canvas => {
+                    if (!ctxMap.has(canvas)) initCanvas(canvas);
+                    let rect = canvas._rect;
+                    if (!rect) { rect = resizeCanvas(canvas); canvas._rect = rect; }
+                    drawNatureEffect(canvas, rect, time);
+                });
+                animFrameId = requestAnimationFrame(animate);
+            }
+            
+            function setupCanvas() {
+                canvases.forEach(canvas => {
+                    initCanvas(canvas);
+                    const rect = resizeCanvas(canvas);
+                    canvas._rect = rect;
+                });
+                if (!animFrameId) {
+                    startTime = performance.now();
+                    animate();
+                }
+            }
+            
+            document.addEventListener('DOMContentLoaded', setupCanvas);
+            window.addEventListener('load', setupCanvas);
+            
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    canvases.forEach(canvas => { canvas._rect = resizeCanvas(canvas); });
+                }, 150);
+            });
+            
+            const origChangeScene = window.changeScene;
+            if (origChangeScene) {
+                window.changeScene = function(dir) {
+                    origChangeScene(dir);
+                    setTimeout(() => { canvases.forEach(canvas => { canvas._rect = resizeCanvas(canvas); }); }, 50);
+                };
+            }
+        })();
+    </script>
+
+    <!-- 🚀 Instant Preloader for Upcoming Scenes -->
+    <script>
+        (function preloadUpcomingScenes() {
+            const upcomingImages = ["assets/chp1-41.jpeg","assets/chp1-42.jpg","assets/chp1-43.jpeg"];
+            function startPreload() {
+                upcomingImages.forEach(src => {
+                    if (!src) return;
+                    const img = new Image();
+                    img.decoding = 'async';
+                    img.src = encodeURI(src);
+                });
+            }
+            if (document.readyState === 'complete') {
+                startPreload();
+            } else {
+                window.addEventListener('load', startPreload);
+            }
+        })();
+    </script>
+
+    <!-- 📡 Real-time Telemetry Tracking -->
+    <script id="astrakalp-scene-tracker">
+        (function() {
+            try {
+                localStorage.setItem('astrakalp_current_chapter', 'Chapter 1');
+                localStorage.setItem('astrakalp_current_chapter_num', '1');
+                localStorage.setItem('astrakalp_current_page', 'chp1-62.html');
+                localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+                let visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+                if (!visited.includes('chp1-62.html')) {
+                    visited.push('chp1-62.html');
+                    localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+                }
+            } catch(e) {}
+        })();
+    </script>
+</body>
+</html>

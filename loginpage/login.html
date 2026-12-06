@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examination Portal | DD 2026-27</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --gold-primary: #d4a037;
+      --gold-light: #fbe59d;
+      --gold-bright: #ffe682;
+      --gold-deep: #8f6516;
+      --gold-glow: rgba(228, 168, 55, 0.45);
+
+      --crimson-royal: #781318;
+      --crimson-dark: #4e0b0e;
+      --crimson-deep: #2c0406;
+      --ruby-bright: #b81f28;
+      --saffron: #e67e22;
+
+      --night-obsidian: #090204;
+      --night-crimson: #1a0408;
+
+      --parch-light: #fbf5e5;
+      --parch-base: #f1e4c3;
+      --parch-warm: #e5d1a1;
+      --parch-deep: #cbaf71;
+      --parch-border: #9b7738;
+
+      --ink-dark: #2a1105;
+      --ink-mid: #4a210f;
+      --ink-muted: #7c4d2d;
+      --ink-gold: #f8ecc8;
+
+      --radius-card: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', 'Noto Serif Devanagari', serif;
+      color: var(--ink-dark);
+      background: var(--night-obsidian);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+      padding: 30px 16px;
+    }
+
+    /* ==========================================================================
+   1. PROCEDURAL ROYAL DARK BACKGROUND SYSTEM (NO VIDEO DEPENDENCY)
+   ========================================================================== */
+    .bg-canvas-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Multi-layer atmospheric royal dark crimson-obsidian gradient */
+    .bg-gradient {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 15%, rgba(184, 31, 40, 0.35) 0%, rgba(90, 14, 18, 0.22) 40%, transparent 75%),
+        radial-gradient(circle at 50% 50%, rgba(78, 11, 14, 0.5) 0%, rgba(26, 4, 8, 0.9) 65%, #070103 100%),
+        linear-gradient(180deg, #120204 0%, #070102 100%);
+    }
+
+    /* Royal Rajasthani Jaali / Stone Lattice SVG geometric texture in gold filigree */
+    .bg-lattice {
+      position: absolute;
+      inset: 0;
+      opacity: 0.095;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0 L80 40 L40 80 L0 40 Z' fill='none' stroke='%23f5d98a' stroke-width='1' stroke-opacity='0.6'/%3E%3Crect x='15' y='15' width='50' height='50' fill='none' stroke='%23f5d98a' stroke-width='0.8' stroke-opacity='0.45' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='14' fill='none' stroke='%23f5d98a' stroke-width='0.9' stroke-opacity='0.6'/%3E%3Ccircle cx='40' cy='40' r='4' fill='%23f5d98a' fill-opacity='0.5'/%3E%3Ccircle cx='0' cy='0' r='10' fill='none' stroke='%23f5d98a' stroke-width='0.8' stroke-opacity='0.5'/%3E%3Ccircle cx='80' cy='0' r='10' fill='none' stroke='%23f5d98a' stroke-width='0.8' stroke-opacity='0.5'/%3E%3Ccircle cx='0' cy='80' r='10' fill='none' stroke='%23f5d98a' stroke-width='0.8' stroke-opacity='0.5'/%3E%3Ccircle cx='80' cy='80' r='10' fill='none' stroke='%23f5d98a' stroke-width='0.8' stroke-opacity='0.5'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 85%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.25) 85%);
+    }
+
+    /* Four Grand Royal Palace Corner Mandalas in the Background */
+    .bg-corner-mandala {
+      position: absolute;
+      width: min(32vmin, 260px);
+      height: min(32vmin, 260px);
+      pointer-events: none;
+      opacity: 0.24;
+      color: var(--gold-light);
+      filter: drop-shadow(0 0 10px rgba(212, 160, 55, 0.3));
+    }
+
+    .bg-corner-mandala.tl {
+      top: -20px;
+      left: -20px;
+    }
+
+    .bg-corner-mandala.tr {
+      top: -20px;
+      right: -20px;
+      transform: scaleX(-1);
+    }
+
+    .bg-corner-mandala.bl {
+      bottom: -20px;
+      left: -20px;
+      transform: scaleY(-1);
+    }
+
+    .bg-corner-mandala.br {
+      bottom: -20px;
+      right: -20px;
+      transform: scale(-1);
+    }
+
+    /* Left & Right Vertical Royal Filigree Ribbons */
+    .bg-side-ribbon {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      opacity: 0.16;
+      background-image: url("data:image/svg+xml,%3Csvg width='24' height='60' viewBox='0 0 24 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 0 L24 15 L12 30 L0 15 Z M12 30 L24 45 L12 60 L0 45 Z' fill='none' stroke='%23f5d98a' stroke-width='1'/%3E%3Ccircle cx='12' cy='15' r='3' fill='%23f5d98a'/%3E%3Ccircle cx='12' cy='45' r='3' fill='%23f5d98a'/%3E%3C/svg%3E");
+      background-repeat: repeat-y;
+    }
+
+    .bg-side-ribbon.left {
+      left: 8px;
+    }
+
+    .bg-side-ribbon.right {
+      right: 8px;
+    }
+
+    /* Concentric rotating Sacred Mandalas */
+    .mandala-system {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(130vmin, 1050px);
+      aspect-ratio: 1;
+      pointer-events: none;
+      opacity: 0.26;
+    }
+
+    .mandala-outer {
+      position: absolute;
+      inset: 0;
+      animation: slowOrbit 150s linear infinite;
+      color: var(--gold-light);
+    }
+
+    .mandala-inner {
+      position: absolute;
+      inset: 15%;
+      animation: slowOrbit 95s linear infinite reverse;
+      color: var(--gold-primary);
+      opacity: 0.8;
+    }
+
+    @keyframes slowOrbit {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Ambient Pulsing Warm Golden Aura */
+    .divine-aura {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      width: min(90vw, 750px);
+      height: min(90vw, 650px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 126, 34, 0.22) 0%, rgba(212, 160, 55, 0.12) 45%, transparent 72%);
+      filter: blur(40px);
+      animation: auraBreathe 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes auraBreathe {
+      0% {
+        transform: translate(-50%, -50%) scale(0.92);
+        opacity: 0.6;
+      }
+
+      100% {
+        transform: translate(-50%, -50%) scale(1.08);
+        opacity: 0.95;
+      }
+    }
+
+    /* Canvas for Interactive Floating Embers */
+    canvas#emberFx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Vignette overlay */
+    .vignette-overlay {
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+   2. ROYAL PORTAL CARD (INSPIRED BY 2.HTML, ELEVATED & REFINED)
+   ========================================================================== */
+    .portal-card-container {
+      position: relative;
+      z-index: 10;
+      width: min(96vw, 940px);
+      margin: auto;
+      perspective: 1200px;
+      animation: entranceCard 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes entranceCard {
+      from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.96);
+        filter: blur(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* Imperial Outer Crest Frame */
+    .royal-card {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 235, 180, 0.14) 0%, transparent 60%),
+        radial-gradient(circle at 10% 20%, rgba(184, 31, 40, 0.35) 0%, transparent 50%),
+        radial-gradient(circle at 90% 80%, rgba(120, 19, 24, 0.4) 0%, transparent 50%),
+        linear-gradient(175deg, #741217 0%, #4f0b0f 45%, #350508 100%);
+      border-radius: var(--radius-card);
+      padding: 56px 26px 26px;
+      border: 1.5px solid var(--gold-primary);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.85),
+        0 0 50px rgba(212, 160, 55, 0.22),
+        inset 0 1px 0 rgba(255, 240, 190, 0.5),
+        inset 0 0 35px rgba(0, 0, 0, 0.6);
+      transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+    }
+
+    pointer-events: none;
+    }
+
+    /* ==========================================================================
+   2. ROYAL PORTAL CARD (INSPIRED BY 2.HTML, ELEVATED & REFINED)
+   ========================================================================== */
+    .portal-card-container {
+      position: relative;
+      z-index: 10;
+      width: min(96vw, 940px);
+      margin: auto;
+      perspective: 1200px;
+      animation: entranceCard 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes entranceCard {
+      from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.96);
+        filter: blur(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* Imperial Outer Crest Frame */
+    .royal-card {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 235, 180, 0.16) 0%, transparent 60%),
+        radial-gradient(circle at 10% 20%, rgba(184, 31, 40, 0.35) 0%, transparent 50%),
+        radial-gradient(circle at 90% 80%, rgba(120, 19, 24, 0.4) 0%, transparent 50%),
+        linear-gradient(175deg, #781318 0%, #520c10 45%, #360508 100%);
+      border-radius: var(--radius-card);
+      padding: 56px 26px 26px;
+      border: 1.5px solid #d4a037;
+      box-shadow:
+        0 35px 85px rgba(90, 20, 25, 0.25),
+        0 15px 35px rgba(0, 0, 0, 0.12),
+        0 0 55px rgba(212, 160, 55, 0.32),
+        inset 0 1px 0 rgba(255, 240, 190, 0.65),
+        inset 0 0 35px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+    }
+
+    /* Inner Gold Filigree Inset Border */
+    .royal-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: calc(var(--radius-card) - 6px);
+      border: 1px solid rgba(245, 217, 138, 0.5);
+      box-shadow:
+        inset 0 0 0 2px rgba(44, 4, 6, 0.5),
+        0 0 12px rgba(212, 160, 55, 0.15);
+      pointer-events: none;
+    }
+
+    /* Traditional Ornate Corner Accents */
+    .corner-flourish {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      pointer-events: none;
+      color: var(--gold-light);
+      filter: drop-shadow(0 0 5px rgba(245, 217, 138, 0.6));
+    }
+
+    .corner-flourish.tl {
+      top: 12px;
+      left: 12px;
+    }
+
+    .corner-flourish.tr {
+      top: 12px;
+      right: 12px;
+      transform: scaleX(-1);
+    }
+
+    .corner-flourish.bl {
+      bottom: 12px;
+      left: 12px;
+      transform: scaleY(-1);
+    }
+
+    .corner-flourish.br {
+      bottom: 12px;
+      right: 12px;
+      transform: scale(-1);
+    }
+
+    /* Top Regal Arch Crest */
+    .imperial-crest {
+      position: absolute;
+      top: -34px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crest-plate {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 38px 11px;
+      background:
+        linear-gradient(180deg, #94622b 0%, #683c13 50%, #4c280b 100%);
+      border: 1.5px solid #e5bd5e;
+      border-radius: 40px;
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.75),
+        0 0 25px rgba(212, 160, 55, 0.35),
+        inset 0 1px 0 rgba(255, 235, 175, 0.7),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    .crest-plate::before,
+    .crest-plate::after {
+      content: "✦";
+      font-size: 15px;
+      color: var(--gold-light);
+      text-shadow: 0 0 8px var(--gold-bright);
+    }
+
+    .crest-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-weight: 700;
+      font-size: clamp(17px, 3.2vw, 24px);
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fff7dc 0%, #fae190 45%, #d4a037 80%, #aa741b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+   3. INTERNAL PARCHMENT SCROLL CONTENT (DUAL COLUMN LAYOUT)
+   ========================================================================== */
+    .scroll-canvas {
+      position: relative;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.4' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .2  0 0 0 0 .07  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse at 50% 25%, var(--parch-light) 0%, var(--parch-base) 55%, var(--parch-warm) 85%, var(--parch-deep) 100%);
+      border-radius: 14px;
+      border: 1px solid var(--parch-border);
+      box-shadow:
+        inset 0 0 50px rgba(138, 93, 28, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 8px 24px rgba(0, 0, 0, 0.45);
+      padding: 30px 32px 28px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 36px;
+      align-items: stretch;
+    }
+
+    /* Subtle decorative scroll bar ribs at top and bottom */
+    .scroll-rib {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, rgba(165, 117, 44, 0.6), transparent);
+      pointer-events: none;
+    }
+
+    .scroll-rib.top {
+      top: 6px;
+    }
+
+    .scroll-rib.bottom {
+      bottom: 6px;
+    }
+
+    /* --------------------------------------------------------------------------
+   LEFT COLUMN: ROYAL SEAL & HERALDRY EMBLEM
+   -------------------------------------------------------------------------- */
+    .heraldry-column {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 18px;
+      background: rgba(255, 248, 230, 0.45);
+      border: 1px dashed rgba(160, 114, 45, 0.55);
+      border-radius: 12px;
+      box-shadow: inset 0 2px 8px rgba(138, 93, 28, 0.15);
+    }
+
+    .royal-seal-badge {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      margin-bottom: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .seal-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      animation: slowOrbit 60s linear infinite;
+      filter: drop-shadow(0 4px 8px rgba(110, 20, 25, 0.35));
+    }
+
+    .seal-core {
+      position: relative;
+      z-index: 2;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, #a7232b 0%, #7d1318 60%, #4f0b0f 100%);
+      border: 2px solid #f6d482;
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.5),
+        inset 0 2px 4px rgba(255, 200, 140, 0.6),
+        inset 0 0 14px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
+      transform: rotate(-3deg);
+      transition: transform 0.4s ease;
+    }
+
+    .royal-seal-badge:hover .seal-core {
+      transform: rotate(0deg) scale(1.05);
+    }
+
+    .seal-icon {
+      font-size: 32px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+      color: #fff1be;
+    }
+
+    .seal-text-tiny {
+      font-family: 'Cinzel', serif;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #fce7aa;
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+
+    .motto-banner {
+      font-family: 'Noto Serif Devanagari', 'Cormorant Garamond', serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--crimson-royal);
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid rgba(160, 114, 45, 0.4);
+      padding-bottom: 6px;
+      width: 90%;
+    }
+
+    .academy-sub {
+      font-family: 'Cinzel', 'Noto Serif Devanagari', serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-dark);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .academy-term {
+      font-size: 14.5px;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Feature micro-badges */
+    .feature-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .feat-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Cinzel', 'Noto Serif Devanagari', serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--ink-mid);
+      padding: 5px 10px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(160, 114, 45, 0.35);
+      border-radius: 6px;
+      text-align: left;
+    }
+
+    .feat-pill span.icon {
+      color: var(--crimson-royal);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* --------------------------------------------------------------------------
+   RIGHT COLUMN: INTERACTIVE FORM & CONTROLS
+   -------------------------------------------------------------------------- */
+    .form-column {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .form-header {
+      margin-bottom: 16px;
+    }
+
+    .portal-heading {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: clamp(21px, 3.4vw, 27px);
+      color: var(--crimson-royal);
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .portal-desc {
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--ink-mid);
+      font-style: italic;
+      line-height: 1.35;
+    }
+
+    /* Language Selection Capsule */
+    .language-section {
+      margin-bottom: 18px;
+    }
+
+    .lang-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      padding: 0 2px;
+    }
+
+    .lang-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Cinzel', serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--crimson-royal);
+    }
+
+    .lang-label svg {
+      width: 17px;
+      height: 17px;
+      color: var(--crimson-royal);
+    }
+
+    .lang-switch-box {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(245, 234, 206, 0.85);
+      border: 1.5px solid rgba(155, 119, 56, 0.55);
+      box-shadow:
+        inset 0 2px 5px rgba(110, 70, 20, 0.22),
+        0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .lang-glider {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 7px;
+      background:
+        linear-gradient(180deg, #aa242b 0%, #83151b 50%, #5d090d 100%);
+      box-shadow:
+        0 3px 8px rgba(93, 9, 13, 0.45),
+        inset 0 1px 0 rgba(255, 195, 185, 0.45);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .lang-switch-box[data-active="hi"] .lang-glider {
+      transform: translateX(100%);
+    }
+
+    .lang-btn {
+      position: relative;
+      z-index: 2;
+      height: 38px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 7px;
+      font-family: 'Cinzel', 'Noto Serif Devanagari', serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      color: var(--ink-dark);
+      transition: color 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .lang-btn:hover {
+      color: var(--crimson-royal);
+    }
+
+    .lang-btn[aria-checked="true"] {
+      color: #fff4d2;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    .lang-btn:focus-visible {
+      outline: 2px solid var(--crimson-royal);
+      outline-offset: 2px;
+    }
+
+    .lang-helper-text {
+      font-size: 13.5px;
+      font-style: italic;
+      color: var(--ink-muted);
+      margin-top: 5px;
+      padding-left: 2px;
+    }
+
+    /* Form Fields */
+    .form-grid-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .field-group {
+      position: relative;
+    }
+
+    .field-label {
+      display: block;
+      font-family: 'Cinzel', serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--crimson-royal);
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
+    .input-container {
+      position: relative;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 19px;
+      height: 19px;
+      color: var(--crimson-royal);
+      pointer-events: none;
+      opacity: 0.85;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .royal-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px 0 44px;
+      font-family: 'Cormorant Garamond', 'Noto Serif Devanagari', serif;
+      font-weight: 600;
+      font-size: 18.5px;
+      color: var(--ink-dark);
+      background: rgba(255, 252, 240, 0.7);
+      border: 1.5px solid rgba(155, 119, 56, 0.65);
+      border-radius: 9px;
+      outline: none;
+      box-shadow:
+        inset 0 2px 4px rgba(110, 70, 20, 0.18),
+        0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s, transform 0.2s;
+    }
+
+    .royal-input::placeholder {
+      color: rgba(92, 45, 18, 0.45);
+      font-style: italic;
+      font-size: 16.5px;
+    }
+
+    .royal-input:focus {
+      border-color: var(--crimson-royal);
+      background: #ffffff;
+      box-shadow:
+        inset 0 2px 4px rgba(110, 70, 20, 0.12),
+        0 0 0 3px rgba(184, 31, 40, 0.2),
+        0 4px 12px rgba(184, 31, 40, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .royal-input:focus+.input-icon,
+    .input-container:focus-within .input-icon {
+      opacity: 1;
+      transform: translateY(-50%) scale(1.1);
+      color: var(--ruby-bright);
+    }
+
+    .error-feedback {
+      min-height: 18px;
+      margin: 4px 4px 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-style: italic;
+      color: #a71822;
+      transition: opacity 0.2s ease;
+    }
+
+    .field-group.has-error .royal-input {
+      border-color: #a71822;
+      background: #fff6f6;
+      box-shadow: 0 0 0 3px rgba(167, 24, 34, 0.22);
+    }
+
+    /* Submit Action Button */
+    .submit-container {
+      margin-top: 8px;
+    }
+
+    .royal-submit-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      height: 54px;
+      border: 1.5px solid #d4a037;
+      border-radius: 9px;
+      cursor: pointer;
+      overflow: hidden;
+      font-family: 'Cinzel', 'Noto Serif Devanagari', serif;
+      font-size: 17px;
+      letter-spacing: 0.18em;
+      color: #2b1202;
+      font-weight: 800;
+      text-transform: uppercase;
+      background:
+        repeating-linear-gradient(95deg, rgba(90, 50, 15, 0.08) 0 2px, transparent 2px 7px),
+        linear-gradient(180deg, #fbe39f 0%, #e6b359 45%, #c78f35 85%, #ad7626 100%);
+      box-shadow:
+        0 6px 18px rgba(60, 15, 5, 0.4),
+        0 0 20px rgba(228, 168, 55, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        inset 0 -2px 0 rgba(90, 50, 15, 0.4);
+      text-shadow: 0 1px 0 rgba(255, 245, 215, 0.8);
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s, filter 0.2s;
+    }
+
+    .royal-submit-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow:
+        0 10px 24px rgba(70, 15, 8, 0.5),
+        0 0 28px rgba(228, 168, 55, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .royal-submit-btn:active {
+      transform: translateY(1px);
+      box-shadow:
+        0 4px 10px rgba(60, 15, 5, 0.45),
+        inset 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Light sweep shimmer effect */
+    .royal-submit-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      transform: skewX(-25deg);
+      animation: buttonShine 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes buttonShine {
+
+      0%,
+      65% {
+        left: -100%;
+      }
+
+      100% {
+        left: 160%;
+      }
+    }
+
+    .btn-arrow-ico {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2.5;
+      transition: transform 0.25s ease;
+    }
+
+    .royal-submit-btn:hover .btn-arrow-ico {
+      transform: translateX(4px);
+    }
+
+    /* Button Click Ripple */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: rippleFx 0.65s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleFx {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Card Error Shake Animation */
+    .shake-anim {
+      animation: cardShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes cardShake {
+
+      10%,
+      90% {
+        transform: translate3d(-3px, 0, 0);
+      }
+
+      20%,
+      80% {
+        transform: translate3d(5px, 0, 0);
+      }
+
+      30%,
+      50%,
+      70% {
+        transform: translate3d(-6px, 0, 0);
+      }
+
+      40%,
+      60% {
+        transform: translate3d(6px, 0, 0);
+      }
+    }
+
+    /* ==========================================================================
+   4. SUCCESS PORTAL MODAL / OVERLAY
+   ========================================================================== */
+    .success-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-card);
+      background: rgba(24, 4, 8, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 30px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+      color: var(--ink-gold);
+    }
+
+    .success-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .success-crest {
+      font-size: 56px;
+      color: var(--gold-light);
+      text-shadow: 0 0 25px var(--gold-glow);
+      margin-bottom: 12px;
+      animation: pulseGold 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGold {
+      from {
+        transform: scale(0.95);
+        filter: drop-shadow(0 0 10px rgba(212, 160, 55, 0.4));
+      }
+
+      to {
+        transform: scale(1.08);
+        filter: drop-shadow(0 0 25px rgba(245, 217, 138, 0.9));
+      }
+    }
+
+    .success-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(24px, 4vw, 32px);
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      letter-spacing: 0.15em;
+    }
+
+    .success-student-msg {
+      font-size: 19px;
+      color: #faeed4;
+      margin-bottom: 22px;
+      max-width: 420px;
+      line-height: 1.4;
+    }
+
+    .success-loader-bar {
+      width: 220px;
+      height: 4px;
+      background: rgba(212, 160, 55, 0.25);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .success-loader-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-primary), var(--gold-light));
+      box-shadow: 0 0 10px var(--gold-bright);
+      transition: width 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* ==========================================================================
+   5. RESPONSIVE DESIGN (PERFECT ON ALL SCREENS)
+   ========================================================================== */
+    @media (max-width: 820px) {
+      body {
+        padding: 60px 14px 30px;
+      }
+
+      .royal-card {
+        padding: 48px 16px 20px;
+      }
+
+      .scroll-canvas {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        padding: 24px 18px 22px;
+      }
+
+      .heraldry-column {
+        flex-direction: row;
+        gap: 18px;
+        text-align: left;
+        padding: 16px;
+      }
+
+      .royal-seal-badge {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+
+      .seal-core {
+        width: 60px;
+        height: 60px;
+      }
+
+      .seal-icon {
+        font-size: 22px;
+      }
+
+      .seal-text-tiny {
+        font-size: 7px;
+      }
+
+      .heraldry-text-wrap {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .feature-pills {
+        display: none;
+      }
+
+      .form-grid-fields {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 50px 8px 20px;
+      }
+
+      .crest-plate {
+        padding: 8px 24px 9px;
+      }
+
+      .crest-title {
+        font-size: 16px;
+        letter-spacing: 0.16em;
+      }
+
+      .scroll-canvas {
+        padding: 18px 14px 18px;
+      }
+
+      .heraldry-column {
+        display: none;
+        /* Hide left column on very small phones to keep form front & center */
+      }
+
+      .portal-heading {
+        font-size: 20px;
+      }
+
+      .royal-submit-btn {
+        height: 50px;
+        font-size: 15px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      ::before,
+      ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ==========================================================================
+     1. PROCEDURAL ROYAL DARK BACKGROUND SYSTEM (NO VIDEO DEPENDENCY)
+     ========================================================================== -->
+  <div class="bg-canvas-wrap" aria-hidden="true">
+    <!-- Multi-tier royal dark crimson-obsidian atmospheric gradient -->
+    <div class="bg-gradient"></div>
+
+    <!-- Intricate Rajasthani / Mughal Stone Lattice (Jaali) texture in gold filigree -->
+    <div class="bg-lattice"></div>
+
+    <!-- Four Grand Royal Palace Corner Mandalas -->
+    <svg class="bg-corner-mandala tl" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+      <circle cx="0" cy="0" r="190" stroke-width="1.2" stroke-dasharray="4 6" />
+      <circle cx="0" cy="0" r="170" stroke-width="1.6" />
+      <circle cx="0" cy="0" r="145" stroke-width="1" stroke-dasharray="2 4" />
+      <circle cx="0" cy="0" r="118" stroke-width="1.4" />
+      <circle cx="0" cy="0" r="80" stroke-width="1.8" />
+      <circle cx="0" cy="0" r="45" stroke-width="1.4" />
+      <line x1="0" y1="0" x2="190" y2="0" stroke-width="1.5" />
+      <line x1="0" y1="0" x2="175" y2="72" stroke-width="1" />
+      <line x1="0" y1="0" x2="134" y2="134" stroke-width="1.4" />
+      <line x1="0" y1="0" x2="72" y2="175" stroke-width="1" />
+      <line x1="0" y1="0" x2="0" y2="190" stroke-width="1.5" />
+      <circle cx="56" cy="56" r="4.5" fill="currentColor" />
+      <circle cx="120" cy="32" r="3.5" fill="currentColor" />
+      <circle cx="32" cy="120" r="3.5" fill="currentColor" />
+    </svg>
+
+    <svg class="bg-corner-mandala tr" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+      <circle cx="0" cy="0" r="190" stroke-width="1.2" stroke-dasharray="4 6" />
+      <circle cx="0" cy="0" r="170" stroke-width="1.6" />
+      <circle cx="0" cy="0" r="145" stroke-width="1" stroke-dasharray="2 4" />
+      <circle cx="0" cy="0" r="118" stroke-width="1.4" />
+      <circle cx="0" cy="0" r="80" stroke-width="1.8" />
+      <circle cx="0" cy="0" r="45" stroke-width="1.4" />
+      <line x1="0" y1="0" x2="190" y2="0" stroke-width="1.5" />
+      <line x1="0" y1="0" x2="175" y2="72" stroke-width="1" />
+      <line x1="0" y1="0" x2="134" y2="134" stroke-width="1.4" />
+      <line x1="0" y1="0" x2="72" y2="175" stroke-width="1" />
+      <line x1="0" y1="0" x2="0" y2="190" stroke-width="1.5" />
+      <circle cx="56" cy="56" r="4.5" fill="currentColor" />
+      <circle cx="120" cy="32" r="3.5" fill="currentColor" />
+      <circle cx="32" cy="120" r="3.5" fill="currentColor" />
+    </svg>
+
+    <svg class="bg-corner-mandala bl" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+      <circle cx="0" cy="0" r="190" stroke-width="1.2" stroke-dasharray="4 6" />
+      <circle cx="0" cy="0" r="170" stroke-width="1.6" />
+      <circle cx="0" cy="0" r="145" stroke-width="1" stroke-dasharray="2 4" />
+      <circle cx="0" cy="0" r="118" stroke-width="1.4" />
+      <circle cx="0" cy="0" r="80" stroke-width="1.8" />
+      <circle cx="0" cy="0" r="45" stroke-width="1.4" />
+      <line x1="0" y1="0" x2="190" y2="0" stroke-width="1.5" />
+      <line x1="0" y1="0" x2="175" y2="72" stroke-width="1" />
+      <line x1="0" y1="0" x2="134" y2="134" stroke-width="1.4" />
+      <line x1="0" y1="0" x2="72" y2="175" stroke-width="1" />
+      <line x1="0" y1="0" x2="0" y2="190" stroke-width="1.5" />
+      <circle cx="56" cy="56" r="4.5" fill="currentColor" />
+      <circle cx="120" cy="32" r="3.5" fill="currentColor" />
+      <circle cx="32" cy="120" r="3.5" fill="currentColor" />
+    </svg>
+
+    <svg class="bg-corner-mandala br" viewBox="0 0 200 200" fill="none" stroke="currentColor">
+      <circle cx="0" cy="0" r="190" stroke-width="1.2" stroke-dasharray="4 6" />
+      <circle cx="0" cy="0" r="170" stroke-width="1.6" />
+      <circle cx="0" cy="0" r="145" stroke-width="1" stroke-dasharray="2 4" />
+      <circle cx="0" cy="0" r="118" stroke-width="1.4" />
+      <circle cx="0" cy="0" r="80" stroke-width="1.8" />
+      <circle cx="0" cy="0" r="45" stroke-width="1.4" />
+      <line x1="0" y1="0" x2="190" y2="0" stroke-width="1.5" />
+      <line x1="0" y1="0" x2="175" y2="72" stroke-width="1" />
+      <line x1="0" y1="0" x2="134" y2="134" stroke-width="1.4" />
+      <line x1="0" y1="0" x2="72" y2="175" stroke-width="1" />
+      <line x1="0" y1="0" x2="0" y2="190" stroke-width="1.5" />
+      <circle cx="56" cy="56" r="4.5" fill="currentColor" />
+      <circle cx="120" cy="32" r="3.5" fill="currentColor" />
+      <circle cx="32" cy="120" r="3.5" fill="currentColor" />
+    </svg>
+
+    <!-- Left and Right Vertical Filigree Ribbons -->
+    <div class="bg-side-ribbon left"></div>
+    <div class="bg-side-ribbon right"></div>
+
+    <!-- Ambient Golden Center Sun Aura -->
+    <div class="divine-aura"></div>
+
+    <!-- Concentric Ornamental Mandalas -->
+    <div class="mandala-system">
+      <svg class="mandala-outer" viewBox="-250 -250 500 500" fill="none" stroke="currentColor" stroke-width="0.9">
+        <circle r="240" stroke-dasharray="2 6" opacity="0.75" />
+        <circle r="225" opacity="0.9" />
+        <circle r="195" opacity="0.6" />
+        <g id="mandalaPetalsOuter"></g>
+        <circle r="150" stroke-dasharray="4 4" opacity="0.8" />
+      </svg>
+
+      <svg class="mandala-inner" viewBox="-200 -200 400 400" fill="none" stroke="currentColor" stroke-width="1">
+        <circle r="180" opacity="0.9" />
+        <circle r="160" stroke-dasharray="3 5" />
+        <g id="mandalaPetalsInner"></g>
+        <circle r="100" opacity="0.75" />
+        <circle r="50" stroke-dasharray="2 4" />
+        <circle r="12" fill="currentColor" opacity="0.5" />
+      </svg>
+    </div>
+
+    <!-- Interactive Floating Golden Sun-Dust -->
+    <canvas id="emberFx"></canvas>
+
+    <!-- Soft Warm Amber Perimeter Vignette -->
+    <div class="vignette-overlay"></div>
+  </div>
+
+  <!-- ==========================================================================
+     2. MAIN PORTAL CONTAINER
+     ========================================================================== -->
+  <main class="portal-card-container">
+    <div class="royal-card" id="royalCard">
+      <!-- Traditional Corner Flourishes -->
+      <svg class="corner-flourish tl" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M 4 36 L 4 10 C 4 6.7 6.7 4 10 4 L 36 4" />
+        <path d="M 10 30 L 10 12 C 10 10.9 10.9 10 12 10 L 30 10" />
+        <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner-flourish tr" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M 4 36 L 4 10 C 4 6.7 6.7 4 10 4 L 36 4" />
+        <path d="M 10 30 L 10 12 C 10 10.9 10.9 10 12 10 L 30 10" />
+        <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner-flourish bl" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M 4 36 L 4 10 C 4 6.7 6.7 4 10 4 L 36 4" />
+        <path d="M 10 30 L 10 12 C 10 10.9 10.9 10 12 10 L 30 10" />
+        <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner-flourish br" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M 4 36 L 4 10 C 4 6.7 6.7 4 10 4 L 36 4" />
+        <path d="M 10 30 L 10 12 C 10 10.9 10.9 10 12 10 L 30 10" />
+        <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+
+      <!-- Top Imperial Arch Crest Header -->
+      <div class="imperial-crest">
+        <div class="crest-plate">
+          <h1 class="crest-title" id="pageMainHeading">LOGIN PORTAL</h1>
+        </div>
+      </div>
+
+      <!-- Inner Parchment Scroll -->
+      <div class="scroll-canvas">
+        <span class="scroll-rib top"></span>
+        <span class="scroll-rib bottom"></span>
+
+        <!-- Left Column: Heraldry, Royal Seal & Details -->
+        <aside class="heraldry-column">
+          <div class="royal-seal-badge" aria-hidden="true">
+            <svg class="seal-ring-svg" viewBox="0 0 140 140" fill="none" stroke="#d4a037" stroke-width="1.4">
+              <circle cx="70" cy="70" r="66" stroke-dasharray="3 4" />
+              <circle cx="70" cy="70" r="60" />
+              <circle cx="70" cy="70" r="54" stroke-dasharray="2 3" />
+            </svg>
+            <div class="seal-core">
+              <span class="seal-icon">✦</span>
+              <span class="seal-text-tiny">DD TEAM</span>
+            </div>
+          </div>
+
+          <div class="heraldry-text-wrap">
+            <p class="motto-banner" id="mottoText">Astrakalpa</p>
+            <h2 class="academy-sub" id="subAcademy">DD Team</h2>
+            <p class="academy-term" id="sessionText">Academic Session 2026-27</p>
+          </div>
+
+          <div class="feature-pills">
+            <div class="feat-pill">
+              <span class="icon">❖</span>
+              <span id="feat1">Official Trial</span>
+            </div>
+            <div class="feat-pill">
+              <span class="icon">❖</span>
+              <span id="feat2">Bilingual Experience</span>
+            </div>
+            <div class="feat-pill">
+              <span class="icon">❖</span>
+              <span id="feat3">Secure Game Session</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Right Column: Registration / Login Form -->
+        <section class="form-column">
+          <div class="form-header">
+            <h2 class="portal-heading" id="formHeaderTitle">Candidate Verification</h2>
+            <p class="portal-desc" id="formHeaderDesc">Please enter your verified candidate details to begin the Trial
+              of Astrakalpa.</p>
+          </div>
+
+          <form id="candidateForm" novalidate autocomplete="off">
+            <!-- Language Selection -->
+            <div class="language-section">
+              <div class="lang-header">
+                <label class="lang-label">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="2" y1="12" x2="22" y2="12" />
+                    <path
+                      d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                  </svg>
+                  <span id="langHeaderLabel">Select Language</span>
+                </label>
+              </div>
+
+              <div class="lang-switch-box" id="langSwitchBox" role="radiogroup" aria-label="Choose Language"
+                data-active="en">
+                <span class="lang-glider" aria-hidden="true"></span>
+                <button type="button" class="lang-btn" id="btnLangEn" role="radio" aria-checked="true" data-lang="en">
+                  <span>English</span>
+                </button>
+                <button type="button" class="lang-btn" id="btnLangHi" role="radio" aria-checked="false" data-lang="hi">
+                  <span>हिन्दी</span>
+                </button>
+              </div>
+              <p class="lang-helper-text" id="langNote">Choose your preferred language. The entire game experience will
+                be presented in your selected language.</p>
+            </div>
+
+            <!-- Input Fields: Full Name & Class -->
+            <div class="form-grid-fields">
+              <!-- Full Name -->
+              <div class="field-group" id="groupName">
+                <label class="field-label" for="studentName" id="labelName">Full Name</label>
+                <div class="input-container">
+                  <input type="text" id="studentName" class="royal-input" placeholder="Enter your full name"
+                    maxlength="45" required />
+                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </div>
+                <div class="error-feedback" id="nameError"></div>
+              </div>
+
+              <!-- Class / Division -->
+              <div class="field-group" id="groupClass">
+                <label class="field-label" for="studentClass" id="labelClass">Class / Standard</label>
+                <div class="input-container">
+                  <input type="text" id="studentClass" class="royal-input" placeholder="e.g. BSC-IT" maxlength="25"
+                    required />
+                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                  </svg>
+                </div>
+                <div class="error-feedback" id="classError"></div>
+              </div>
+            </div>
+
+            <!-- Submit Action Button -->
+            <div class="submit-container">
+              <button type="submit" class="royal-submit-btn" id="submitBtn">
+                <span id="btnSubmitText">BEGIN THE SACRED TRIAL</span>
+                <svg class="btn-arrow-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Success Modal Transition -->
+      <div class="success-overlay" id="successModal" aria-hidden="true">
+        <div class="success-crest">✦</div>
+        <h2 class="success-title" id="successTitle">Welcome to Astrakalpa</h2>
+        <p class="success-student-msg" id="successStudentMsg">Verifying credentials and loading assessment paper...</p>
+        <div class="success-loader-bar">
+          <div class="success-loader-fill" id="successLoaderFill"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+     3. JAVASCRIPT LOGIC & ENGINE
+     ========================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* --------------------------------------------------------------------------
+         A. PROCEDURAL MANDALA GENERATOR
+         -------------------------------------------------------------------------- */
+      const NS = 'http://www.w3.org/2000/svg';
+
+      // Generate outer mandala petals
+      const petalsOuter = document.getElementById('mandalaPetalsOuter');
+      if (petalsOuter) {
+        const totalOuter = 24;
+        for (let i = 0; i < totalOuter; i++) {
+          const angle = (360 / totalOuter) * i;
+          const path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', 'M0 -150 C 25 -175, 25 -215, 0 -235 C -25 -215, -25 -175, 0 -150 Z');
+          path.setAttribute('transform', `rotate(${angle})`);
+          path.setAttribute('fill', 'rgba(245, 217, 138, 0.05)');
+          path.setAttribute('stroke', '#d4a037');
+          path.setAttribute('stroke-width', '0.7');
+          petalsOuter.appendChild(path);
+        }
+      }
+
+      // Generate inner mandala petals
+      const petalsInner = document.getElementById('mandalaPetalsInner');
+      if (petalsInner) {
+        const totalInner = 16;
+        for (let i = 0; i < totalInner; i++) {
+          const angle = (360 / totalInner) * i;
+          const path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', 'M0 -100 C 18 -118, 18 -148, 0 -160 C -18 -148, -18 -118, 0 -100 Z');
+          path.setAttribute('transform', `rotate(${angle})`);
+          path.setAttribute('fill', 'rgba(230, 126, 34, 0.06)');
+          path.setAttribute('stroke', '#fbe59d');
+          path.setAttribute('stroke-width', '0.8');
+          petalsInner.appendChild(path);
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+         B. FLOATING GOLDEN EMBERS FX (CANVAS ENGINE)
+         -------------------------------------------------------------------------- */
+      const canvas = document.getElementById('emberFx');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+        const emberCount = 55;
+        const embers = [];
+
+        const resizeCanvas = () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        };
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const createEmber = (initial) => ({
+          x: Math.random() * width,
+          y: initial ? Math.random() * height : height + 15,
+          radius: Math.random() * 2 + 0.6,
+          speedY: Math.random() * 0.7 + 0.25,
+          speedX: (Math.random() - 0.5) * 0.4,
+          hue: Math.random() * 32 + 35, // Golden / Amber hues (35 - 67)
+          lightness: Math.random() * 25 + 65,
+          alpha: Math.random() * 0.6 + 0.25,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: Math.random() * 0.025 + 0.01
+        });
+
+        for (let i = 0; i < emberCount; i++) {
+          embers.push(createEmber(true));
+        }
+
+        const animateEmbers = () => {
+          ctx.clearRect(0, 0, width, height);
+
+          for (let i = 0; i < embers.length; i++) {
+            const p = embers[i];
+            p.y -= p.speedY;
+            p.wobble += p.wobbleSpeed;
+            p.x += Math.sin(p.wobble) * 0.45 + p.speedX;
+
+            // Fade out near the top
+            const fadeRatio = Math.min(1, p.y / (height * 0.35));
+            const currentAlpha = p.alpha * Math.max(0, fadeRatio);
+
+            // Radial glow
+            const glowRadius = p.radius * 4;
+            const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowRadius);
+            gradient.addColorStop(0, `hsla(${p.hue}, 95%, ${p.lightness}%, ${currentAlpha})`);
+            gradient.addColorStop(0.35, `hsla(${p.hue}, 90%, 55%, ${currentAlpha * 0.4})`);
+            gradient.addColorStop(1, `hsla(${p.hue}, 90%, 40%, 0)`);
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, glowRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Core bright spark
+            ctx.fillStyle = `hsla(50, 100%, 92%, ${currentAlpha})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * 0.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (p.y < -20 || p.x < -30 || p.x > width + 30) {
+              embers[i] = createEmber(false);
+            }
+          }
+
+          requestAnimationFrame(animateEmbers);
+        };
+
+        animateEmbers();
+      }
+
+      /* --------------------------------------------------------------------------
+         C. CARD SUBTLE MOUSE PARALLAX TILT
+         -------------------------------------------------------------------------- */
+      const cardContainer = document.querySelector('.portal-card-container');
+      const cardEl = document.getElementById('royalCard');
+
+      if (cardContainer && cardEl && window.matchMedia('(pointer: fine)').matches) {
+        let targetX = 0;
+        let targetY = 0;
+        let currentX = 0;
+        let currentY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+          const halfW = window.innerWidth / 2;
+          const halfH = window.innerHeight / 2;
+          targetX = ((e.clientX - halfW) / halfW) * 4.5;
+          targetY = ((e.clientY - halfH) / halfH) * -4.5;
+        });
+
+        const updateTilt = () => {
+          currentX += (targetX - currentX) * 0.08;
+          currentY += (targetY - currentY) * 0.08;
+          cardEl.style.transform = `rotateY(${currentX.toFixed(2)}deg) rotateX(${currentY.toFixed(2)}deg)`;
+          requestAnimationFrame(updateTilt);
+        };
+        updateTilt();
+      }
+
+      /* --------------------------------------------------------------------------
+         D. BILINGUAL DICTIONARY & LANGUAGE ENGINE
+         -------------------------------------------------------------------------- */
+      const translations = {
+        en: {
+          pageMainHeading: "LOGIN PORTAL",
+          mottoText: "Astrakalpa",
+          subAcademy: "DD Team",
+          sessionText: "Academic Session 2026-27",
+          feat1: "Official Trial",
+          feat2: "Bilingual Experience",
+          feat3: "Secure Game Session",
+          formHeaderTitle: "Candidate Verification",
+          formHeaderDesc: "Please enter your verified candidate details to begin the Trial of Astrakalpa.",
+          langHeaderLabel: "Select Language",
+          langNote: "Choose your preferred language. The entire game experience will be presented in your selected language.",
+          labelName: "Full Name",
+          placeholderName: "Enter your full name",
+          labelClass: "Class / Standard",
+          placeholderClass: "e.g. 10th - A",
+          btnSubmitText: "BEGIN THE SACRED TRIAL",
+          errNameShort: "Please enter at least 2 characters",
+          errNameInvalid: "Name can only contain alphabetic characters",
+          errClassEmpty: "Please enter your class / standard",
+          successTitle: "Welcome to Astrakalpa",
+          successMsg: "Verifying credentials and loading assessment paper..."
+        },
+        hi: {
+          pageMainHeading: "प्रवेश द्वार",
+          mottoText: "अस्त्रकल्प",
+          subAcademy: "डीडी टीम",
+          sessionText: "शैक्षणिक सत्र २०२६-२७",
+          feat1: "आधिकारिक परीक्षण",
+          feat2: "द्विभाषी अनुभव",
+          feat3: "सुरक्षित गेम सत्र",
+          formHeaderTitle: "परीक्षार्थी सत्यापन",
+          formHeaderDesc: "कृपया अस्त्रकल्प की परीक्षा शुरू करने के लिए अपना सत्यापित विवरण दर्ज करें।",
+          langHeaderLabel: "भाषा का चयन करें",
+          langNote: "अपनी पसंदीदा भाषा चुनें। संपूर्ण गेम अनुभव आपकी चुनी हुई भाषा में प्रस्तुत किया जाएगा।",
+          labelName: "पूरा नाम",
+          placeholderName: "अपना पूरा नाम दर्ज करें",
+          labelClass: "कक्षा / वर्ग",
+          placeholderClass: "उदा. १०वीं - अ या १२वीं विज्ञान",
+          btnSubmitText: "पवित्र परीक्षा आरंभ करें",
+          errNameShort: "कृपया कम से कम २ अक्षर दर्ज करें",
+          errNameInvalid: "नाम में केवल अक्षर मान्य हैं",
+          errClassEmpty: "कृपया अपनी कक्षा दर्ज करें",
+          successTitle: "परीक्षा में आपका स्वागत है",
+          successMsg: "विवरण सत्यापित किया जा रहा है, कृपया प्रतीक्षा करें..."
+        }
+      };
+
+      const langSwitchBox = document.getElementById('langSwitchBox');
+      const btnLangEn = document.getElementById('btnLangEn');
+      const btnLangHi = document.getElementById('btnLangHi');
+
+      let currentLang = 'en';
+      const syncLanguageKeys = (langVal) => {
+        const l = (langVal === 'hi' || langVal === 'Hindi') ? 'hi' : 'en';
+        try {
+          localStorage.setItem('lang', l);
+          localStorage.setItem('dd-lang', l);
+          localStorage.setItem('preferredLanguage', l);
+          localStorage.setItem('story_language', l);
+          localStorage.setItem('language', l);
+          localStorage.setItem('astras_lang', l);
+        } catch (_) { }
+      };
+      try {
+        const saved = localStorage.getItem('lang')
+          || localStorage.getItem('dd-lang')
+          || localStorage.getItem('preferredLanguage')
+          || localStorage.getItem('story_language')
+          || localStorage.getItem('language')
+          || localStorage.getItem('astras_lang');
+        if (saved === 'hi' || saved === 'Hindi') currentLang = 'hi';
+      } catch (_) { }
+
+      const applyLanguage = (lang, save = true) => {
+        currentLang = (lang === 'hi' || lang === 'Hindi') ? 'hi' : 'en';
+        const t = translations[currentLang] || translations.en;
+
+        // Update DOM texts
+        document.getElementById('pageMainHeading').textContent = t.pageMainHeading;
+        document.getElementById('mottoText').textContent = t.mottoText;
+        document.getElementById('subAcademy').textContent = t.subAcademy;
+        document.getElementById('sessionText').textContent = t.sessionText;
+        document.getElementById('feat1').textContent = t.feat1;
+        document.getElementById('feat2').textContent = t.feat2;
+        document.getElementById('feat3').textContent = t.feat3;
+        document.getElementById('formHeaderTitle').textContent = t.formHeaderTitle;
+        document.getElementById('formHeaderDesc').textContent = t.formHeaderDesc;
+        document.getElementById('langHeaderLabel').textContent = t.langHeaderLabel;
+        document.getElementById('langNote').textContent = t.langNote;
+        document.getElementById('labelName').textContent = t.labelName;
+        document.getElementById('studentName').placeholder = t.placeholderName;
+        document.getElementById('labelClass').textContent = t.labelClass;
+        document.getElementById('studentClass').placeholder = t.placeholderClass;
+        document.getElementById('btnSubmitText').textContent = t.btnSubmitText;
+        document.getElementById('successTitle').textContent = t.successTitle;
+
+        // Toggle switch attributes
+        langSwitchBox.dataset.active = currentLang;
+        btnLangEn.setAttribute('aria-checked', currentLang === 'en');
+        btnLangHi.setAttribute('aria-checked', currentLang === 'hi');
+
+        if (save) {
+          syncLanguageKeys(currentLang);
+        }
+      };
+
+      btnLangEn.addEventListener('click', () => applyLanguage('en', true));
+      btnLangHi.addEventListener('click', () => applyLanguage('hi', true));
+
+      // Initialize language and synchronize all global language keys
+      applyLanguage(currentLang, true);
+
+      /* --------------------------------------------------------------------------
+         E. BUTTON RIPPLE EFFECT
+         -------------------------------------------------------------------------- */
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.addEventListener('click', function (e) {
+        const rect = submitBtn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        submitBtn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 700);
+      });
+
+      /* --------------------------------------------------------------------------
+         F. FORM VALIDATION & PERSISTENCE & NAVIGATION
+         -------------------------------------------------------------------------- */
+      const form = document.getElementById('candidateForm');
+      const studentNameInput = document.getElementById('studentName');
+      const studentClassInput = document.getElementById('studentClass');
+      const groupName = document.getElementById('groupName');
+      const groupClass = document.getElementById('groupClass');
+      const nameError = document.getElementById('nameError');
+      const classError = document.getElementById('classError');
+      const royalCard = document.getElementById('royalCard');
+      const successModal = document.getElementById('successModal');
+      const successStudentMsg = document.getElementById('successStudentMsg');
+      const successLoaderFill = document.getElementById('successLoaderFill');
+
+      // Pre-fill student data if exists
+      try {
+        const cached = JSON.parse(localStorage.getItem('student') || 'null');
+        if (cached) {
+          if (cached.name) studentNameInput.value = cached.name;
+          if (cached.class) studentClassInput.value = cached.class;
+        }
+      } catch (_) { }
+
+      // Helper error setters
+      const setError = (group, errorElement, msg) => {
+        if (msg) {
+          group.classList.add('has-error');
+          errorElement.textContent = msg;
+        } else {
+          group.classList.remove('has-error');
+          errorElement.textContent = '';
+        }
+      };
+
+      // Real-time error removal
+      studentNameInput.addEventListener('input', () => setError(groupName, nameError, ''));
+      studentClassInput.addEventListener('input', () => setError(groupClass, classError, ''));
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const t = translations[currentLang] || translations.en;
+        const nameVal = studentNameInput.value.trim();
+        const classVal = studentClassInput.value.trim();
+        let isValid = true;
+
+        // Validate Name
+        if (nameVal.length < 2) {
+          setError(groupName, nameError, t.errNameShort);
+          isValid = false;
+        } else if (!/^[\p{L}\p{M} .'-]+$/u.test(nameVal)) {
+          setError(groupName, nameError, t.errNameInvalid);
+          isValid = false;
+        } else {
+          setError(groupName, nameError, '');
+        }
+
+        // Validate Class
+        if (!classVal) {
+          setError(groupClass, classError, t.errClassEmpty);
+          isValid = false;
+        } else {
+          setError(groupClass, classError, '');
+        }
+
+        // Shake card on error
+        if (!isValid) {
+          royalCard.classList.remove('shake-anim');
+          void royalCard.offsetWidth; // Trigger reflow
+          royalCard.classList.add('shake-anim');
+          return;
+        }
+
+        // Option A Student Identity Reset: preserve progress & skip for same Name+Class;
+        // reset previous student's progress/save/diary/skip keys for a different student, keeping PC & language.
+        const normalizeStudentIdentity = (val) => String(val || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        const STUDENT_PROGRESS_RESET_KEYS = [
+          'student', 'studentName', 'studentClass', 'name', 'class',
+          'astras_completed', 'astrokalp_chapter_progress', 'astrokalp_chapter_completed',
+          'astrakalp_games_completed', 'astrakalp_games_played', 'astrakalp_visited_scenes',
+          'astrakalp_current_chapter', 'astrakalp_current_chapter_num', 'astrakalp_current_page',
+          'astrakalp_current_game', 'astrakalp_current_game_id', 'astrakalp_last_active_time',
+          'astrakalp_active_chapter', 'astrakalp_riddle_solved',
+          'astrakalp_has_skipped', 'astrakalp_games_skipped',
+          'astras_current', 'astras_seen', 'astras_diary', 'diary', 'adventureDiaryNotes',
+          'astrokalp_ch2_skip', 'astrokalp_chapter5_playtime_v2', 'astrokalp_chapter5_playtime_v3',
+          'chapter5_playtime', 'aakash_play_time',
+          'astrokalp_save', 'astrokalp_save_v1', 'astrokalp_session_active',
+          'astrokalp_session_completed', 'astrokalp_session_start', 'astrokalp_skip_expiry',
+          'the_lost_astras_chapter_2_completed', 'the_lost_astras_diary_c4_g1',
+          'the_lost_astras_playtime', 'the_lost_astras_run_save',
+          'vayu_astra_chp3_save', 'shifted_labyrinth_save'
+        ];
+        const STUDENT_SESSION_RESET_KEYS = [
+          'astras_view', 'astrokalp_ch5_tutorial_seen', 'the_lost_astras_playtime'
+        ];
+
+        try {
+          let prevStudent = null;
+          try {
+            prevStudent = JSON.parse(localStorage.getItem('student') || 'null');
+          } catch (_) { prevStudent = null; }
+          const prevName = (prevStudent && prevStudent.name) || localStorage.getItem('studentName') || localStorage.getItem('name') || '';
+          const prevClass = (prevStudent && prevStudent.class) || localStorage.getItem('studentClass') || localStorage.getItem('class') || '';
+          const prevNameNorm = normalizeStudentIdentity(prevName);
+          const prevClassNorm = normalizeStudentIdentity(prevClass);
+          const nextNameNorm = normalizeStudentIdentity(nameVal);
+          const nextClassNorm = normalizeStudentIdentity(classVal);
+          const isSameStudent = Boolean(prevNameNorm && prevClassNorm && prevNameNorm === nextNameNorm && prevClassNorm === nextClassNorm);
+
+          if (!isSameStudent) {
+            STUDENT_PROGRESS_RESET_KEYS.forEach((k) => {
+              try { localStorage.removeItem(k); } catch (_) { }
+            });
+            STUDENT_SESSION_RESET_KEYS.forEach((k) => {
+              try { sessionStorage.removeItem(k); } catch (_) { }
+            });
+          }
+
+          localStorage.setItem('student', JSON.stringify({
+            name: nameVal,
+            class: classVal
+          }));
+          syncLanguageKeys(currentLang);
+        } catch (_) { }
+
+        // Show celebratory success transition before redirecting to ../desclaimer/index.html
+        successStudentMsg.textContent = `${nameVal} (${classVal}) - ${t.successMsg}`;
+        successModal.classList.add('active');
+        setTimeout(() => {
+          successLoaderFill.style.width = '100%';
+        }, 50);
+
+        // Redirect to disclaimer page
+        setTimeout(() => {
+          window.location.href = '../desclaimer/index.html';
+        }, 1100);
+      });
+
+    })();
+  </script>
+</body>
+
+</html>

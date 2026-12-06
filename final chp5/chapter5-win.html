@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTRAKALPA: Awaken the Five Astras — Chapter 5 Victory</title>
+  
+  <!-- Cinematic Game Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cinzel+Decorative:wght@700;900&family=Outfit:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --theme-accent-primary: #a77bff;
+      --theme-accent-secondary: #7fd6ff;
+      --theme-glow: rgba(167, 123, 255, 0.5);
+      --theme-glow-strong: rgba(127, 214, 255, 0.9);
+      
+      --status-completed-gold: #c9b8ff;
+      --status-completed-glow: rgba(201, 184, 255, 0.65);
+
+      --gold-gradient: linear-gradient(135deg, #FFFFFF 0%, #C9B8FF 40%, #A77BFF 75%, #6B21A8 100%);
+      --btn-cosmic-gradient: linear-gradient(135deg, #E9D5FF 0%, #A77BFF 50%, #581C87 100%);
+
+      --font-title: 'Cinzel Decorative', 'Cinzel', serif;
+      --font-subtitle: 'Cinzel', serif;
+      --font-tech: 'Rajdhani', sans-serif;
+      --font-body: 'Outfit', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000;
+      color: #ede8de;
+      font-family: var(--font-body);
+    }
+
+    .video-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .hud-viewport {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4rem 5rem;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    .hud-left-panel {
+      flex: 1;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      text-align: left;
+      animation: fadeInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .game-main-title {
+      font-family: var(--font-title);
+      font-size: clamp(3rem, 5.2vw, 4.5rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 35px var(--theme-glow));
+      line-height: 1.05;
+      margin-bottom: 0.2rem;
+    }
+
+    .chapter-title {
+      font-family: var(--font-subtitle);
+      font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #FFF;
+      text-shadow: 0 0 20px var(--theme-glow-strong);
+      margin-bottom: 0.15rem;
+    }
+
+    .chapter-tagline {
+      font-family: var(--font-body);
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #cbd5e1;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .chapter-tagline::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--theme-accent-primary);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--theme-accent-primary);
+    }
+
+    .quote-box {
+      background: rgba(12, 10, 24, 0.75);
+      border-left: 3px solid var(--theme-accent-primary);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 1.2rem 1.6rem;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      margin-top: 0.5rem;
+      max-width: 650px;
+    }
+
+    .quote-text {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+
+    .bottom-navigation {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      margin-top: 2rem;
+      max-width: 650px;
+    }
+
+    .game-btn {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1.8rem;
+      border-radius: 6px;
+      font-family: var(--font-tech);
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .game-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px var(--theme-glow);
+    }
+
+    .btn-home {
+      background: rgba(18, 14, 34, 0.85);
+      color: #cbd5e1;
+      border-color: rgba(167, 123, 255, 0.4);
+    }
+
+    .btn-home:hover {
+      color: #fff;
+      border-color: var(--theme-accent-primary);
+    }
+
+    .btn-action {
+      flex: 1;
+      background: var(--btn-cosmic-gradient);
+      color: #000;
+      border-color: #fff;
+      box-shadow: 0 0 30px rgba(167, 123, 255, 0.6);
+    }
+
+    .btn-action:hover {
+      box-shadow: 0 0 45px rgba(167, 123, 255, 0.9);
+      color: #fff;
+    }
+
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <video class="video-background" autoplay loop muted playsinline preload="auto">
+    <source src="../Homepage/assets/bg-5.mp4" type="video/mp4">
+  </video>
+
+  <main class="hud-viewport">
+    <section class="hud-left-panel">
+      <h1 class="game-main-title">ASTRAKALPA</h1>
+      <h2 class="chapter-title" id="chapterTitle">CHAPTER 5: CELESTIAL SANCTUM</h2>
+      <p class="chapter-tagline" id="chapterTagline">Cosmic Astra Restored</p>
+
+      <div class="quote-box">
+        <p class="quote-text" id="quoteText">“The universe does not grant power to those who seek dominion, but to those who protect balance.”</p>
+      </div>
+
+      <nav class="bottom-navigation">
+        <a href="../Homepage/index.html" class="game-btn btn-home" aria-label="Home Sanctuary">
+          <span>🏠</span> <span class="btn-label">HOME</span>
+        </a>
+        <a href="../final chp 6/chp6-1.html" class="game-btn btn-action" aria-label="Proceed to Chapter 6">
+          <span>➔</span> <span class="btn-label">PROCEED TO CHAPTER 6</span>
+        </a>
+      </nav>
+    </section>
+  </main>
+
+  <script>
+    try {
+      const curDone = parseInt(localStorage.getItem('astras_completed') || '0', 10) || 0;
+      const curProg = parseInt(localStorage.getItem('astrokalp_chapter_progress') || '0', 10) || 0;
+      localStorage.setItem('astras_completed', String(Math.max(curDone, 5)));
+      localStorage.setItem('astrokalp_chapter_progress', String(Math.max(curProg, 5)));
+    } catch(e) {}
+
+    // Support saved language
+    try {
+      const savedLang = localStorage.getItem('lang') || localStorage.getItem('dd-lang') || 'en';
+      if (savedLang === 'hi') {
+        document.documentElement.lang = 'hi';
+        document.getElementById('chapterTitle').textContent = 'अध्याय 5: आकाशीय गर्भगृह';
+        document.getElementById('chapterTagline').textContent = 'पंचमहाभूत संतुलन पुनः स्थापित';
+        document.getElementById('quoteText').textContent = '“ब्रह्मांड की शक्ति उन पर कृपा करती है जो संतुलन की रक्षा करते हैं।”';
+      }
+    } catch(e) {}
+  </script>
+</body>
+</html>

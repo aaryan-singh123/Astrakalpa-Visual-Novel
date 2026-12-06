@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 6 — Scene 1 (5/143)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           FONTS & RESET
+        ========================================= */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            /* Dark Power Theme Colors */
+            --dark-void: #05020a;
+            --dark-base: rgba(8, 4, 14, 0.94);
+            --dark-purple: #8a2be2;
+            --dark-violet: #9d4edd;
+            --dark-crimson: #ff0055;
+            --dark-crimson-glow: rgba(255, 0, 85, 0.45);
+            --dark-violet-glow: rgba(157, 78, 221, 0.4);
+            --text-pure: #ffffff;
+            --text-combat: #f8f4ff;
+            --text-dim: #b8a9c9;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000000;
+            font-family: 'Crimson Text', 'Noto Serif Devanagari', serif;
+            color: var(--text-combat);
+        }
+
+        /* =========================================
+           BACKGROUND (100% Crisp & Clean — Zero Overlay on Image)
+        ========================================= */
+        #bg-layer {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            /* instant background */
+            z-index: 1;
+        }
+
+        #bg-layer.fade-out { opacity: 0; }
+
+        /* No fullscreen darkening overlay */
+        #overlay-layer {
+            display: none;
+        }
+
+        #ui-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 6vh;
+            pointer-events: none;
+        }
+
+        .interactive { pointer-events: auto; }
+
+        /* =====================================================================
+           DARK POWER DYNAMIC BORDER SYSTEM (Circulating Corrupted Energy)
+        ===================================================================== */
+        @property --dark-angle {
+            syntax: "<angle>";
+            inherits: true;
+            initial-value: 0deg;
+        }
+
+        @keyframes rotateDarkPower {
+            0% { --dark-angle: 0deg; }
+            100% { --dark-angle: 360deg; }
+        }
+
+        @keyframes pulseDarkEnergy {
+            0%, 100% {
+                filter: brightness(1) drop-shadow(0 0 10px rgba(157, 78, 221, 0.35));
+            }
+            50% {
+                filter: brightness(1.25) drop-shadow(0 0 18px rgba(255, 0, 85, 0.5));
+            }
+        }
+
+        .dark-power-border {
+            position: relative;
+            isolation: isolate;
+            --border-thick: 2px;
+            border: var(--border-thick) solid transparent !important;
+            background-clip: padding-box !important;
+        }
+
+        .dark-power-border::before {
+            content: "";
+            position: absolute;
+            inset: calc(var(--border-thick) * -1);
+            border-radius: inherit;
+            padding: var(--border-thick);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            background:
+                conic-gradient(
+                    from var(--dark-angle),
+                    rgba(255, 0, 85, 0.9) 0%,
+                    rgba(138, 43, 226, 0.8) 25%,
+                    rgba(20, 5, 30, 0.2) 45%,
+                    rgba(255, 0, 85, 0.95) 70%,
+                    rgba(157, 78, 221, 0.85) 90%,
+                    rgba(255, 0, 85, 0.9) 100%
+                ),
+                radial-gradient(circle at top left, rgba(255, 0, 85, 0.5), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(138, 43, 226, 0.5), transparent 30%);
+            animation: rotateDarkPower 5s linear infinite, pulseDarkEnergy 3.5s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+            transition: all 0.3s ease;
+        }
+
+        .interactive-border:hover::before {
+            animation-duration: 2.2s, 2s;
+            filter: brightness(1.4) drop-shadow(0 0 22px rgba(255, 0, 85, 0.7));
+        }
+
+        /* =========================================
+           TOP-RIGHT CONTROLS (Dark Power Theme)
+        ========================================= */
+        #top-left-controls {
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 50;
+        }
+
+        #top-right-controls {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 50;
+        }
+
+        #settings-btn, #home-btn {
+            width: 48px;
+            height: 48px;
+            background: var(--dark-base);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 0 16px rgba(0, 0, 0, 0.9), 0 0 12px var(--dark-crimson-glow);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        #settings-btn:hover, #home-btn:hover {
+            transform: rotate(45deg) scale(1.06);
+            box-shadow: 0 0 25px var(--dark-crimson-glow), 0 0 20px var(--dark-violet-glow);
+        }
+
+        #settings-btn svg, #home-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: #ffccd5;
+            transition: fill 0.3s;
+            z-index: 2;
+        }
+
+        #settings-btn:hover svg, #home-btn:hover svg {
+            fill: #ffffff;
+        }
+
+        /* =========================================
+           SETTINGS DROPDOWN & DIARY (Dark Power Theme)
+        ========================================= */
+        #settings-dropdown {
+            position: absolute;
+            top: 85px;
+            right: 25px;
+            background: rgba(8, 4, 14, 0.97);
+            border-radius: 12px;
+            padding: 12px;
+            min-width: 230px;
+            z-index: 60;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.98), 0 0 25px rgba(138, 43, 226, 0.25);
+            backdrop-filter: blur(12px);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: opacity 0.25s ease, visibility 0.25s, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        #settings-dropdown.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .settings-menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            background: rgba(255, 0, 85, 0.06);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: 'Cinzel', serif;
+            font-size: 13px;
+            color: #f0e6ff;
+        }
+
+        .settings-menu-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .settings-menu-item:hover {
+            background: rgba(255, 0, 85, 0.18);
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.35);
+        }
+
+        .lang-partition-wrapper {
+            display: flex;
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.6);
+            margin-bottom: 8px;
+        }
+
+        .lang-option {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            color: var(--text-dim);
+            border-right: 1px solid rgba(157, 78, 221, 0.25);
+            text-transform: uppercase;
+        }
+
+        .lang-option:last-child { border-right: none; }
+
+        .lang-option:hover {
+            color: #ffffff;
+            background: rgba(138, 43, 226, 0.2);
+        }
+
+        .lang-option.selected {
+            background: linear-gradient(135deg, rgba(255, 0, 85, 0.35) 0%, rgba(138, 43, 226, 0.35) 100%);
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: inset 0 0 10px rgba(255, 0, 85, 0.3);
+        }
+
+        /* =========================================
+           DIARY COMPONENT
+        ========================================= */
+        #diary-box {
+            position: fixed;
+            top: 85px;
+            right: 25px;
+            width: 380px;
+            height: 420px;
+            background: rgba(8, 4, 14, 0.97);
+            border-radius: 14px;
+            padding: 20px;
+            z-index: 80;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.98), 0 0 30px rgba(255, 0, 85, 0.3);
+            backdrop-filter: blur(14px);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.98);
+            transition: opacity 0.25s ease, visibility 0.25s, transform 0.25s ease;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #diary-box.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .diary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(157, 78, 221, 0.3);
+        }
+
+        .diary-header h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffccd5;
+            text-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+        }
+
+        #diary-close-btn {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease;
+        }
+
+        #diary-close-btn:hover { color: #ff0055; }
+
+        #diary-input {
+            flex: 1;
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(157, 78, 221, 0.3);
+            border-radius: 8px;
+            color: #f8f4ff;
+            font-family: 'Crimson Text', serif;
+            font-size: 16px;
+            line-height: 1.5;
+            outline: none;
+            resize: none;
+            transition: border-color 0.2s;
+            scrollbar-width: thin;
+            scrollbar-color: var(--dark-crimson) transparent;
+        }
+
+        #diary-input:focus {
+            border-color: var(--dark-crimson);
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.3);
+        }
+
+        .diary-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .diary-meta {
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            color: var(--text-dim);
+            display: flex;
+            gap: 10px;
+        }
+
+        #diary-save-status {
+            opacity: 0;
+            color: #55ff55;
+            transition: opacity 0.3s;
+        }
+
+        #diary-save-status.show { opacity: 1; }
+
+        .diary-actions { display: flex; gap: 8px; }
+
+        .diary-btn {
+            padding: 8px 16px;
+            background: rgba(255, 0, 85, 0.12);
+            border: 1px solid rgba(255, 0, 85, 0.35);
+            border-radius: 6px;
+            color: #ffffff;
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .diary-btn:hover {
+            background: rgba(255, 0, 85, 0.3);
+            box-shadow: 0 0 12px rgba(255, 0, 85, 0.5);
+        }
+
+        .diary-btn:active { transform: scale(0.95); }
+
+        /* =====================================================================
+           DIALOGUE CONTAINER & THE 2 SIDE BUTTONS (Prominently Restored)
+        ===================================================================== */
+        #dialogue-container {
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            width: 90%;
+            max-width: 1200px;
+            gap: 18px;
+            position: relative;
+        }
+
+        /* Confined Canvas: restricted strictly around the dialogue box & buttons (zero effect on image) */
+        #black-gas-canvas {
+            position: absolute;
+            left: -25px;
+            right: -25px;
+            top: -35px;
+            bottom: -20px;
+            width: calc(100% + 50px);
+            height: calc(100% + 55px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 
+           THE 2 SIDE BUTTONS (Previous & Next)
+           - Prominent 66px width by 102px min-height
+           - Flanking the dialogue box with animated Dark Power border
+           - Always clearly visible and styled with glowing chevron arrows!
+        */
+        .nav-btn {
+            width: 66px;
+            min-height: 102px;
+            flex-shrink: 0;
+            background: var(--dark-base);
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.28s ease;
+            backdrop-filter: blur(8px);
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.95), 0 0 15px rgba(255, 0, 85, 0.25);
+            outline: none;
+        }
+
+        .nav-btn svg {
+            width: 26px;
+            height: 26px;
+            fill: #ffccd5;
+            transition: all 0.25s ease;
+            z-index: 5;
+            position: relative;
+            filter: drop-shadow(0 0 6px rgba(255, 0, 85, 0.6));
+        }
+
+        .nav-btn:hover {
+            background: rgba(18, 6, 26, 0.98);
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.6), 0 0 30px rgba(138, 43, 226, 0.5);
+            transform: scale(1.05);
+        }
+
+        .nav-btn:hover svg {
+            fill: #ffffff;
+            transform: scale(1.15);
+            filter: drop-shadow(0 0 10px #ff0055);
+        }
+
+        #prev-btn:hover svg { transform: translateX(-4px) scale(1.15); }
+        #next-btn:hover svg { transform: translateX(4px) scale(1.15); }
+
+        .nav-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* DIALOGUE BOX (Centerpiece of Dark Power) */
+        #dialogue-box {
+            flex: 1;
+            min-height: 104px;
+            background: radial-gradient(ellipse at center, rgba(16, 8, 26, 0.96) 0%, rgba(5, 2, 10, 0.98) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 16px;
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.98),
+                0 0 30px rgba(138, 43, 226, 0.25),
+                inset 0 0 25px rgba(0, 0, 0, 0.9);
+            padding: 20px 38px;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #character-name {
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #ff3366;
+            margin-bottom: 8px;
+            text-shadow: 0 0 12px rgba(255, 0, 85, 0.7), 0 0 24px rgba(138, 43, 226, 0.4);
+            display: inline-block;
+            position: relative;
+            z-index: 5;
+        }
+
+        #character-name::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            width: 55px;
+            height: 2px;
+            background: linear-gradient(90deg, #ff0055, #8a2be2, transparent);
+            box-shadow: 0 0 8px #ff0055;
+        }
+
+        #dialogue-text {
+            font-size: 21px;
+            line-height: 1.55;
+            letter-spacing: 0.3px;
+            color: var(--text-combat);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95);
+            min-height: 28px;
+            position: relative;
+            z-index: 5;
+            word-wrap: break-word;
+        }
+
+        /* =========================================
+           RESPONSIVE ADJUSTMENTS
+        ========================================= */
+        @media (max-width: 768px) {
+            #dialogue-container {
+                width: 95%;
+                gap: 10px;
+            }
+
+            .nav-btn {
+                width: 48px;
+                min-height: 80px;
+            }
+
+            #dialogue-box {
+                padding: 16px 20px;
+                min-height: 90px;
+            }
+
+            #character-name {
+                font-size: 15px;
+                letter-spacing: 1.5px;
+            }
+
+            #dialogue-text {
+                font-size: 17px;
+                line-height: 1.45;
+            }
+
+            #diary-box {
+                width: 90vw;
+                right: 5vw;
+            }
+        }
+    
+        /* Top-Left Home Button Enhancements */
+        #home-btn {
+            text-decoration: none;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        #home-btn:hover {
+            transform: scale(1.08) !important;
+        }
+
+        #home-btn:hover svg {
+            transform: scale(1.12) !important;
+        }
+
+        #home-btn:active {
+            transform: scale(0.95) !important;
+        }
+</style>
+    <link rel="preload" as="image" href="assect/369.jpg">
+    <link rel="preload" as="image" href="assect/370.jpg">
+      <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list));
+      } catch(e) {}
+      applyHide();
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-modal', '#skipModal', '#skipScreen',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    if (hasAlreadySkipped()) {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    } else {
+      function hookSkipButtons() {
+        const allSkipElements = [
+          '#confirmSkipBtn', '#btn-confirm-skip', '#btnNextSkip',
+          '#skipBtn', '#btn-skip', '#btnSkip', '#skip-game-btn',
+          '#btn-skip-level', '#btn-skip-stage', '#skipQuestBtn',
+          '#btnSkipHud', '#btnSkipPause'
+        ];
+        allSkipElements.forEach(sel => {
+          document.querySelectorAll(sel).forEach(btn => {
+            if (!btn.dataset.singleSkipHooked) {
+              btn.dataset.singleSkipHooked = 'true';
+              btn.addEventListener('click', function() {
+                const modal = document.querySelector('#skipConfirmModal, #skip-modal, #skipScreen');
+                const isDirectAction = (sel.toLowerCase().includes('confirm') || sel.toLowerCase().includes('nextskip') || !modal);
+                if (isDirectAction) {
+                  const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+                  markSkipped(curId);
+                }
+              }, true);
+            }
+          });
+        });
+      }
+
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', hookSkipButtons);
+      } else {
+        hookSkipButtons();
+      }
+      setInterval(hookSkipButtons, 1000);
+    }
+  })();
+  </script>
+</head>
+
+<body>
+    <div id="bg-layer" style="background-image: url('assect/369.jpg');"></div>
+    <div id="overlay-layer"></div>
+
+    <div id="ui-layer">
+        <div id="top-left-controls" class="interactive">
+            <a href="../Homepage/index.html" id="home-btn" class="dark-power-border interactive-border" role="button" aria-label="Home" title="Home">
+            <svg viewBox="0 0 24 24">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            </a>
+        </div>
+        <div id="top-right-controls" class="interactive">
+            <div id="settings-btn" class="dark-power-border interactive-border" onclick="toggleSettings(event)" role="button" aria-label="Settings" tabindex="0">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                </svg>
+            </div>
+
+            <div id="settings-dropdown" class="interactive dark-power-border" role="menu">
+                <div class="lang-partition-wrapper" role="group" aria-label="Language Options">
+                    <div class="lang-option selected" data-lang="en" role="menuitemradio" tabindex="0" aria-checked="true" onclick="changeLanguage('en')">English</div>
+                    <div class="lang-option" data-lang="hi" role="menuitemradio" tabindex="0" aria-checked="false" onclick="changeLanguage('hi')">हिन्दी</div>
+                </div>
+                <div class="settings-menu-item" role="menuitem" tabindex="0" onclick="toggleDiary(event)">
+                    <span>Battle Log / Diary</span>
+                    <svg style="width: 16px; height: 16px; fill: currentColor;" viewBox="0 0 24 24">
+                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div id="dialogue-container" class="interactive">
+            <!-- Confined black smoke/gas canvas around the dialogue container -->
+            <canvas id="black-gas-canvas"></canvas>
+
+            <!-- 1. LEFT SIDE BUTTON (Previous Button) -->
+            <button class="nav-btn dark-power-border interactive-border interactive" id="prev-btn" onclick="goToPrevScene()" aria-label="Previous Scene">
+                <svg viewBox="0 0 24 24">
+                    <path d="M15.41,16.58L10.83,12l4.58-4.59L14,6l-6,6l6,6L15.41,16.58z" />
+                </svg>
+            </button>
+
+            <!-- 2. CENTER DIALOGUE BOX -->
+            <div id="dialogue-box" class="dark-power-border">
+                <div id="character-name"></div>
+                <div id="dialogue-text"></div>
+            </div>
+
+            <!-- 3. RIGHT SIDE BUTTON (Next Button) -->
+            <button class="nav-btn dark-power-border interactive-border interactive" id="next-btn" onclick="goToNextScene()" aria-label="Next Scene">
+                <svg viewBox="0 0 24 24">
+                    <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6l6,6l-6,6L8.59,16.58z" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- =====================================================================
+             FIXED BOTTOM-LEFT PREVIOUS BUTTON (Always accessible to return to chp6-4.html)
+             Prominently styled to allow returning to chp6-4.html at any time
+        ===================================================================== -->
+        <button id="fixed-bottom-prev-btn" class="fixed-bottom-prev-btn" onclick="goToPrevScene()" aria-label="Previous Scene (chp6-4.html)" title="Back to Scene 4 (chp6-4.html)">
+            <span class="fixed-prev-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M15.41 16.58L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.42z"/>
+                </svg>
+            </span>
+            <span class="fixed-prev-text" id="fixed-prev-text">PREVIOUS</span>
+        </button>
+
+<!-- LIPIKA INTERACTIVE INSCRIPTION PUZZLE PANEL (REVAMPED UI) -->
+<div id="inscription-puzzle-modal" class="puzzle-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="puzzle-title">
+    <div class="stone-tablet-panel">
+        <!-- Corner Runes -->
+        <div class="tablet-corner top-left"></div>
+        <div class="tablet-corner top-right"></div>
+        <div class="tablet-corner bottom-left"></div>
+        <div class="tablet-corner bottom-right"></div>
+
+        <!-- Header with Glowing Emblem -->
+        <div class="tablet-header">
+            <div class="tablet-badge">ASTRAKALPA TRIAL</div>
+            <div class="tablet-emblem">
+                <svg class="emblem-bolt" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
+                </svg>
+                <div class="emblem-crystal">
+                    <svg viewBox="0 0 24 24">
+                        <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                        <polygon points="12,5.5 18,9.5 18,14.5 12,18.5 6,14.5 6,9.5" fill="rgba(157, 78, 221, 0.45)" stroke="currentColor" stroke-width="1"/>
+                        <circle cx="12" cy="12" r="2.5" fill="#ffd700"/>
+                    </svg>
+                </div>
+                <svg class="emblem-bolt flip" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
+                </svg>
+            </div>
+            <h2 class="tablet-title" id="puzzle-title">ASTRAKALPA INSCRIPTION CHALLENGE</h2>
+            
+            <div class="tablet-divider">
+                <span class="divider-line"></span>
+                <span class="divider-gem">&#9670;</span>
+                <span class="divider-line"></span>
+            </div>
+        </div>
+        
+        <div class="tablet-instruction" id="puzzle-instruction">
+            Complete the missing inscription to continue the story.
+        </div>
+        
+        <div class="tablet-question" id="puzzle-question">
+            What did the unfinished inscription say?
+        </div>
+        
+        <div class="tablet-quote-box" id="puzzle-quote">
+            <span class="quote-mark">&ldquo;</span>
+            <span class="quote-prefix" id="quote-prefix">It said that if</span>
+            <span class="quote-blank" id="quote-blank">
+                <span class="blank-icon">&#10022;</span>
+                <span class="blank-text">[ . . . missing inscription . . . ]</span>
+            </span>
+            <span class="quote-mark">&rdquo;</span>
+        </div>
+        
+        <form id="inscription-form" onsubmit="handleInscriptionSubmit(event)">
+            <div class="input-wrapper">
+                <input type="text" id="inscription-input" autocomplete="off" spellcheck="false" placeholder="Enter the missing inscription..." />
+                <span class="input-rune-icon">✍</span>
+            </div>
+            <div id="puzzle-feedback" class="puzzle-feedback-msg"></div>
+            <div class="puzzle-actions">
+                <button type="submit" id="puzzle-submit-btn" class="tablet-btn">
+                    <span class="btn-text">RESTORE INSCRIPTION</span>
+                </button>
+            </div>
+        </form>
+
+        <div class="puzzle-modal-footer">
+            <button type="button" class="modal-prev-btn" onclick="goToPrevScene()" aria-label="Go to chp6-4.html">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M15.41 16.58L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.42z"/>
+                </svg>
+                <span id="puzzle-prev-link">Back to Scene 4 (chp6-4.html)</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ===================================================
+   FIXED BOTTOM-LEFT PREVIOUS BUTTON
+   (Always visible & accessible on top of modal to return to chp6-4.html)
+   =================================================== */
+.fixed-bottom-prev-btn {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    z-index: 1200; /* Above modal backdrop (z-index: 1000) */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 24px;
+    background: rgba(10, 4, 18, 0.94);
+    border: 1.5px solid rgba(255, 0, 85, 0.55);
+    border-radius: 30px;
+    color: #ffccd5;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.95), 0 0 18px rgba(255, 0, 85, 0.35);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    outline: none;
+    user-select: none;
+    pointer-events: auto;
+}
+
+.fixed-bottom-prev-btn:hover {
+    background: rgba(22, 8, 36, 0.98);
+    border-color: #ff0055;
+    color: #ffffff;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.98), 0 0 25px rgba(255, 0, 85, 0.7), 0 0 35px rgba(138, 43, 226, 0.5);
+    transform: translateY(-2px) scale(1.04);
+}
+
+.fixed-bottom-prev-btn:active {
+    transform: translateY(1px) scale(0.97);
+}
+
+.fixed-prev-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    transition: transform 0.25s ease;
+}
+
+.fixed-prev-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+    filter: drop-shadow(0 0 5px rgba(255, 0, 85, 0.6));
+}
+
+.fixed-bottom-prev-btn:hover .fixed-prev-icon {
+    transform: translateX(-4px);
+}
+
+/* ===================================================
+   LIPIKA INTERACTIVE INSCRIPTION PUZZLE STYLES (REVAMPED UI)
+   =================================================== */
+.puzzle-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(ellipse at center, rgba(16, 8, 28, 0.82) 0%, rgba(3, 1, 6, 0.94) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    transition: opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.puzzle-modal-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.stone-tablet-panel {
+    background: linear-gradient(165deg, rgba(24, 14, 38, 0.97) 0%, rgba(14, 8, 22, 0.98) 50%, rgba(8, 4, 14, 0.99) 100%);
+    border: 1.5px solid rgba(255, 215, 0, 0.45);
+    border-radius: 20px;
+    box-shadow: 
+        0 25px 70px rgba(0, 0, 0, 0.98),
+        0 0 35px rgba(255, 0, 85, 0.2),
+        0 0 50px rgba(157, 78, 221, 0.25),
+        0 0 40px rgba(212, 175, 55, 0.25),
+        inset 0 0 35px rgba(0, 0, 0, 0.9);
+    padding: 34px 40px 24px;
+    max-width: 660px;
+    width: 94%;
+    text-align: center;
+    transform: translateY(25px) scale(0.96);
+    transition: transform 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+    position: relative;
+    user-select: text;
+    box-sizing: border-box;
+}
+
+.puzzle-modal-backdrop.active .stone-tablet-panel {
+    transform: translateY(0) scale(1);
+}
+
+/* Corner Rune Accents */
+.tablet-corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-color: #ffd700;
+    border-style: solid;
+    pointer-events: none;
+    filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.6));
+    opacity: 0.85;
+}
+.tablet-corner.top-left {
+    top: 10px;
+    left: 10px;
+    border-width: 2px 0 0 2px;
+    border-top-left-radius: 8px;
+}
+.tablet-corner.top-right {
+    top: 10px;
+    right: 10px;
+    border-width: 2px 2px 0 0;
+    border-top-right-radius: 8px;
+}
+.tablet-corner.bottom-left {
+    bottom: 10px;
+    left: 10px;
+    border-width: 0 0 2px 2px;
+    border-bottom-left-radius: 8px;
+}
+.tablet-corner.bottom-right {
+    bottom: 10px;
+    right: 10px;
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: 8px;
+}
+
+/* Header & Badge */
+.tablet-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.tablet-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid rgba(255, 215, 0, 0.35);
+    border-radius: 20px;
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: #ffd700;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.2);
+}
+
+.tablet-emblem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.emblem-bolt {
+    width: 22px;
+    height: 22px;
+    color: #ffd700;
+    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.8));
+    animation: pulseEmblemBolt 2.5s infinite ease-in-out;
+}
+.emblem-bolt.flip {
+    transform: scaleX(-1);
+    animation-delay: 1.25s;
+}
+
+@keyframes pulseEmblemBolt {
+    0%, 100% { opacity: 0.8; filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.6)); }
+    50% { opacity: 1; filter: drop-shadow(0 0 14px rgba(255, 215, 0, 1)); }
+}
+
+.emblem-crystal {
+    width: 32px;
+    height: 32px;
+    color: #ffd700;
+    filter: drop-shadow(0 0 10px rgba(157, 78, 221, 0.8));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.emblem-crystal svg {
+    width: 100%;
+    height: 100%;
+}
+
+.tablet-title {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, #fff7d6 0%, #ffd700 45%, #e5a712 75%, #d4af37 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+    font-weight: 800;
+    filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.35));
+    margin: 0;
+}
+
+.tablet-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 80%;
+    margin: 12px auto 16px;
+}
+.divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.6), transparent);
+}
+.divider-gem {
+    color: #ffd700;
+    font-size: 11px;
+    filter: drop-shadow(0 0 6px #ffd700);
+}
+
+.tablet-instruction {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    color: #e5daf0;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.tablet-question {
+    font-family: 'Cinzel', serif;
+    font-size: 21px;
+    color: #ffffff;
+    font-weight: 700;
+    margin-bottom: 18px;
+    letter-spacing: 0.5px;
+    text-shadow: 0 0 14px rgba(255, 215, 0, 0.45);
+}
+
+.tablet-quote-box {
+    background: radial-gradient(ellipse at center, rgba(16, 9, 26, 0.9) 0%, rgba(6, 3, 10, 0.96) 100%);
+    border: 1.5px solid rgba(212, 175, 55, 0.35);
+    border-radius: 12px;
+    padding: 14px 22px;
+    margin-bottom: 20px;
+    font-family: 'Crimson Text', 'Noto Serif Devanagari', serif;
+    font-size: 18px;
+    color: #e8dcc4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 18px rgba(212, 175, 55, 0.12);
+}
+
+.quote-mark {
+    color: #ffd700;
+    font-size: 22px;
+    font-weight: bold;
+}
+.quote-prefix {
+    color: #ffd700;
+    font-weight: 600;
+    font-size: 19px;
+}
+.quote-blank {
+    color: #d6b870;
+    font-style: italic;
+    background: rgba(212, 175, 55, 0.12);
+    padding: 4px 14px;
+    border-radius: 6px;
+    border: 1px dashed rgba(212, 175, 55, 0.5);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    animation: blankPulse 2.8s infinite ease-in-out;
+}
+@keyframes blankPulse {
+    0%, 100% { border-color: rgba(212, 175, 55, 0.4); box-shadow: 0 0 8px rgba(212, 175, 55, 0.1); }
+    50% { border-color: rgba(255, 215, 0, 0.9); box-shadow: 0 0 16px rgba(255, 215, 0, 0.35); }
+}
+
+.blank-icon {
+    font-size: 13px;
+    color: #ffd700;
+}
+
+.input-wrapper {
+    position: relative;
+    margin-bottom: 12px;
+}
+
+#inscription-input {
+    width: 100%;
+    padding: 15px 45px 15px 22px;
+    background: rgba(10, 5, 16, 0.9);
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
+    border-radius: 12px;
+    font-family: 'Crimson Text', 'Noto Serif Devanagari', serif;
+    font-size: 18px;
+    color: #ffffff;
+    outline: none;
+    transition: all 0.28s ease;
+    box-sizing: border-box;
+    text-align: center;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.95);
+}
+
+#inscription-input::placeholder {
+    color: #8c7f99;
+    font-style: italic;
+}
+
+#inscription-input:focus {
+    border-color: #ffd700;
+    box-shadow: 0 0 24px rgba(255, 215, 0, 0.5), inset 0 0 10px rgba(0, 0, 0, 0.9);
+    background: rgba(18, 10, 28, 0.96);
+    color: #ffffff;
+}
+
+#inscription-input.input-error {
+    border-color: #ff0055 !important;
+    box-shadow: 0 0 20px rgba(255, 0, 85, 0.6) !important;
+    animation: tablet-shake 0.4s ease;
+}
+
+#inscription-input.input-success {
+    border-color: #2ed573 !important;
+    box-shadow: 0 0 24px rgba(46, 213, 115, 0.75) !important;
+}
+
+.input-rune-icon {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(212, 175, 55, 0.5);
+    font-size: 16px;
+    pointer-events: none;
+    transition: color 0.25s;
+}
+
+#inscription-input:focus ~ .input-rune-icon {
+    color: #ffd700;
+}
+
+.puzzle-feedback-msg {
+    min-height: 24px;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    transition: all 0.3s ease;
+}
+
+.puzzle-feedback-msg.error {
+    color: #ff3366;
+    text-shadow: 0 0 12px rgba(255, 51, 102, 0.7);
+}
+
+.puzzle-feedback-msg.success {
+    color: #2ed573;
+    text-shadow: 0 0 14px rgba(46, 213, 115, 0.85);
+}
+
+.puzzle-actions {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.tablet-btn {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ffd700 0%, #e6a817 50%, #b8860b 100%);
+    border: none;
+    border-radius: 10px;
+    padding: 14px 38px;
+    color: #120900;
+    font-family: 'Cinzel', serif;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 2.5px;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(212, 175, 55, 0.45), 0 0 15px rgba(255, 215, 0, 0.3);
+    transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    outline: none;
+}
+
+.tablet-btn:hover {
+    background: linear-gradient(135deg, #fff2a3 0%, #ffd700 50%, #d4af37 100%);
+    box-shadow: 0 8px 30px rgba(255, 215, 0, 0.7);
+    transform: translateY(-2px);
+}
+
+.tablet-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+}
+
+.puzzle-modal-footer {
+    display: flex;
+    justify-content: center;
+    padding-top: 6px;
+}
+
+.modal-prev-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 204, 213, 0.75);
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.modal-prev-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    transition: transform 0.2s ease;
+}
+
+.modal-prev-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 0, 85, 0.15);
+    text-shadow: 0 0 8px rgba(255, 0, 85, 0.6);
+}
+
+.modal-prev-btn:hover svg {
+    transform: translateX(-3px);
+}
+
+@keyframes tablet-shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+}
+
+@keyframes tablet-pulse-glow {
+    0% { box-shadow: 0 25px 70px rgba(0,0,0,0.98), 0 0 35px rgba(212,175,55,0.4); }
+    50% { box-shadow: 0 25px 70px rgba(0,0,0,0.98), 0 0 75px rgba(46,213,115,0.8), 0 0 110px rgba(255,215,0,0.6); }
+    100% { box-shadow: 0 25px 70px rgba(0,0,0,0.98), 0 0 35px rgba(212,175,55,0.4); }
+}
+
+.stone-tablet-panel.pulse-success {
+    animation: tablet-pulse-glow 1.2s ease;
+}
+
+@media (max-width: 768px) {
+    .fixed-bottom-prev-btn {
+        bottom: 16px;
+        left: 16px;
+        padding: 10px 16px;
+        font-size: 11px;
+        gap: 6px;
+    }
+    .fixed-prev-icon {
+        width: 18px;
+        height: 18px;
+    }
+    .stone-tablet-panel {
+        padding: 24px 18px 20px;
+        width: 96%;
+    }
+    .tablet-title {
+        font-size: 14px;
+        letter-spacing: 2px;
+    }
+    .tablet-question {
+        font-size: 17px;
+    }
+    .tablet-quote-box {
+        font-size: 15px;
+        padding: 10px 14px;
+    }
+    .quote-prefix {
+        font-size: 16px;
+    }
+    #inscription-input {
+        padding: 12px 35px 12px 14px;
+        font-size: 15px;
+    }
+    .tablet-btn {
+        padding: 12px 26px;
+        font-size: 12px;
+        letter-spacing: 1.5px;
+    }
+}
+
+        /* Top-Left Home Button Enhancements */
+        #home-btn {
+            text-decoration: none;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        #home-btn:hover {
+            transform: scale(1.08) !important;
+        }
+
+        #home-btn:hover svg {
+            transform: scale(1.12) !important;
+        }
+
+        #home-btn:active {
+            transform: scale(0.95) !important;
+        }
+</style>
+
+        <div id="diary-box" class="interactive dark-power-border" role="dialog" aria-labelledby="diary-title">
+            <div class="diary-header">
+                <h3 id="diary-title">Battle Chronicles</h3>
+                <button id="diary-close-btn" onclick="toggleDiary(event)" aria-label="Close Diary">&times;</button>
+            </div>
+            <textarea id="diary-input" placeholder="Inscribe your thoughts and tactical observations here..." maxlength="1000" oninput="handleDiaryInput()"></textarea>
+            <div class="diary-footer">
+                <div class="diary-meta">
+                    <span id="char-counter">0 / 1000</span>
+                    <span id="diary-save-status">Saved</span>
+                </div>
+                <div class="diary-actions">
+                    <button class="diary-btn" onclick="clearDiary()">Clear</button>
+                    <button class="diary-btn" onclick="closeDiary()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // SCENE NAVIGATION CONFIGURATION
+        // ==========================================
+        const PREV_SCENE_PATH = "chp6-4.html";
+        const NEXT_SCENE_PATH = "chp6-6.html";
+
+        // ==========================================
+        // SCENE DATA
+        // ==========================================
+        const sceneData = [
+    {
+        "id": 5,
+        "bg": "assect/369.jpg",
+        "character": "Lipika",
+        "characterEn": "Lipika",
+        "characterHi": "लिपिका",
+        "en": "I read an unfinished inscription on the tablet. It said that if Astras are forced together, their energies may clash with one another. But I don't know when or how it will show itself. I'll have to see it with my own eyes.",
+        "hi": "मैंने उस शिलालेख पर कुछ अधूरी पंक्तियाँ पढ़ी थीं। उसमें लिखा था कि अगर दिव्यास्त्रों को एक साथ अत्यधिक शक्ति के साथ इस्तेमाल किया जाए, तो उनकी ऊर्जाएँ आपस में टकरा सकती हैं। लेकिन यह कब और कैसे होगा, मैं नहीं जानती। मुझे अपनी आँखों से देखना होगा।"
+    }
+];
+
+        // ==========================================
+        // PUZZLE STATE & LOCALIZATION
+        // ==========================================
+        let puzzleSolved = false;
+        let initialTypingDone = false;
+
+        const PUZZLE_I18N = {
+            en: {
+                title: "ASTRAKALPA INSCRIPTION CHALLENGE",
+                instruction: "Complete the missing inscription to continue the story.",
+                question: "What did the unfinished inscription say?",
+                prefix: "It said that if",
+                blank: "[ . . . missing inscription . . . ]",
+                suffix: "”",
+                placeholder: "Enter the missing inscription...",
+                btn: "RESTORE INSCRIPTION",
+                error: "Incorrect inscription. Try again!",
+                success: "Inscription Restored!",
+                prevBtn: "PREVIOUS",
+                modalPrev: "Back to Scene 4 (chp6-4.html)"
+            },
+            hi: {
+                title: "अस्तकलप शिलालेख चुनौती",
+                instruction: "कहानी जारी रखने के लिए छूटे हुए शिलालेख को पूरा करें।",
+                question: "अधूरे शिलालेख में क्या लिखा था?",
+                prefix: "उसमें लिखा था कि अगर",
+                blank: "[ . . . छूटा हुआ शिलालेख . . . ]",
+                suffix: "”",
+                placeholder: "यहाँ छूटा हुआ शिलालेख लिखें...",
+                btn: "शिलालेख पुनर्स्थापित करें",
+                error: "गलत शिलालेख। पुनः प्रयास करें!",
+                success: "शिलालेख पुनर्स्थापित!",
+                prevBtn: "पिछला",
+                modalPrev: "दृश्य 4 पर वापस जाएँ (chp6-4.html)"
+            }
+        };
+
+        const initialDialogue = {
+            en: "I read an unfinished inscription on the tablet. It said that if",
+            hi: "मैंने उस शिलालेख पर कुछ अधूरी पंक्तियाँ पढ़ी थीं। उसमें लिखा था कि अगर"
+        };
+
+        const fullDialogue = {
+            en: "I read an unfinished inscription on the tablet. It said that if Astras are forced together, their energies may clash with one another. But I don't know when or how it will show itself. I'll have to see it with my own eyes.",
+            hi: "मैंने उस शिलालेख पर कुछ अधूरी पंक्तियाँ पढ़ी थीं। उसमें लिखा था कि अगर दिव्यास्त्रों को एक साथ अत्यधिक शक्ति के साथ इस्तेमाल किया जाए, तो उनकी ऊर्जाएँ आपस में टकरा सकती हैं। लेकिन यह कब और कैसे होगा, मैं नहीं जानती। मुझे अपनी आँखों से देखना होगा।"
+        };
+
+        // ==========================================
+        // STATE
+        // ==========================================
+        let currentSceneIndex = 0;
+        let currentLang = 'en';
+        let typingTimeout = null;
+        let isTyping = false;
+        let bgFadeTimeout = null;
+
+        const DIARY_KEY = 'adventureDiaryNotes';
+        const LANG_KEY = 'preferredLanguage';
+        let diarySaveDebounce = null;
+        let diaryStatusTimeout = null;
+
+        // DOM refs
+        const bgLayer = document.getElementById('bg-layer');
+        const characterNameEl = document.getElementById('character-name');
+        const dialogueTextEl = document.getElementById('dialogue-text');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsDropdown = document.getElementById('settings-dropdown');
+        const langOptions = document.querySelectorAll('.lang-option');
+
+        const diaryBox = document.getElementById('diary-box');
+        const diaryInput = document.getElementById('diary-input');
+        const charCounter = document.getElementById('char-counter');
+        const diarySaveStatus = document.getElementById('diary-save-status');
+
+        function getCurrentScene() {
+            return sceneData[currentSceneIndex];
+        }
+
+        function setNextButtonState(enabled) {
+            if (!nextBtn) return;
+            if (enabled && puzzleSolved && !isTyping && NEXT_SCENE_PATH && NEXT_SCENE_PATH.trim().length > 0) {
+                nextBtn.removeAttribute('disabled');
+                nextBtn.disabled = false;
+                nextBtn.style.opacity = '1';
+                nextBtn.style.filter = 'none';
+                nextBtn.style.pointerEvents = 'auto';
+                nextBtn.style.cursor = 'pointer';
+                nextBtn.setAttribute('aria-disabled', 'false');
+            } else {
+                nextBtn.setAttribute('disabled', 'true');
+                nextBtn.disabled = true;
+                nextBtn.style.opacity = '0.6';
+                nextBtn.style.filter = 'brightness(0.75)';
+                nextBtn.style.pointerEvents = 'none';
+                nextBtn.style.cursor = 'not-allowed';
+                nextBtn.setAttribute('aria-disabled', 'true');
+            }
+        }
+
+        function setPrevButtonState() {
+            const fixedPrev = document.getElementById('fixed-bottom-prev-btn');
+            if (prevBtn) {
+                if (PREV_SCENE_PATH && PREV_SCENE_PATH.trim().length > 0) {
+                    prevBtn.removeAttribute('disabled');
+                    prevBtn.disabled = false;
+                    prevBtn.style.opacity = '1';
+                    prevBtn.style.filter = 'none';
+                    prevBtn.style.pointerEvents = 'auto';
+                    prevBtn.style.cursor = 'pointer';
+                    prevBtn.setAttribute('aria-disabled', 'false');
+                } else {
+                    prevBtn.setAttribute('disabled', 'true');
+                    prevBtn.disabled = true;
+                    prevBtn.style.opacity = '0.6';
+                    prevBtn.style.filter = 'brightness(0.75)';
+                    prevBtn.style.pointerEvents = 'none';
+                    prevBtn.style.cursor = 'not-allowed';
+                    prevBtn.setAttribute('aria-disabled', 'true');
+                }
+            }
+            if (fixedPrev) {
+                if (PREV_SCENE_PATH && PREV_SCENE_PATH.trim().length > 0) {
+                    fixedPrev.style.display = 'flex';
+                } else {
+                    fixedPrev.style.display = 'none';
+                }
+            }
+        }
+
+        function goToNextScene() {
+            if (isTyping || !puzzleSolved) return;
+            if (NEXT_SCENE_PATH && NEXT_SCENE_PATH.trim().length > 0) {
+                window.location.href = NEXT_SCENE_PATH;
+            }
+        }
+
+        function goToPrevScene() {
+            if (PREV_SCENE_PATH && PREV_SCENE_PATH.trim().length > 0) {
+                window.location.href = PREV_SCENE_PATH;
+            }
+        }
+
+        const preloadedImages = new Map();
+        function preloadImage(url) {
+            if (preloadedImages.has(url)) return preloadedImages.get(url);
+            const p = new Promise(resolve => {
+                const cleanUrl = url.replace(/(^|\/)#/, '$1');
+                const encodedUrl = url.replace(/#/, '%23');
+                const candidates = Array.from(new Set([cleanUrl, encodedUrl, url]));
+                
+                function tryCandidate(idx) {
+                    if (idx >= candidates.length) {
+                        resolve(cleanUrl);
+                        return;
+                    }
+                    const testSrc = candidates[idx];
+                    const img = new Image();
+                    img.decoding = 'async';
+                    img.onload = () => resolve(testSrc);
+                    img.onerror = () => tryCandidate(idx + 1);
+                    img.src = testSrc;
+                }
+                tryCandidate(0);
+            });
+            preloadedImages.set(url, p);
+            return p;
+        }
+
+        function updatePuzzleTexts() {
+            const loc = PUZZLE_I18N[currentLang];
+            const pTitle = document.getElementById('puzzle-title');
+            const pInst = document.getElementById('puzzle-instruction');
+            const pQ = document.getElementById('puzzle-question');
+            const pPre = document.getElementById('quote-prefix');
+            const pBlank = document.getElementById('quote-blank');
+            const pInput = document.getElementById('inscription-input');
+            const pBtn = document.getElementById('puzzle-submit-btn');
+            const pModalPrev = document.getElementById('puzzle-prev-link');
+            const fixedPrevText = document.getElementById('fixed-prev-text');
+
+            if (pTitle) pTitle.textContent = loc.title;
+            if (pInst) pInst.textContent = loc.instruction;
+            if (pQ) pQ.textContent = loc.question;
+            if (pPre) pPre.textContent = loc.prefix;
+            if (pBlank) {
+                const blankTextSpan = pBlank.querySelector('.blank-text');
+                if (blankTextSpan) blankTextSpan.textContent = loc.blank;
+                else pBlank.textContent = loc.blank;
+            }
+            if (pInput) pInput.placeholder = loc.placeholder;
+            if (pBtn) {
+                const btnTextSpan = pBtn.querySelector('.btn-text');
+                if (btnTextSpan) btnTextSpan.textContent = loc.btn;
+                else pBtn.textContent = loc.btn;
+            }
+            if (pModalPrev) pModalPrev.textContent = loc.modalPrev;
+            if (fixedPrevText) fixedPrevText.textContent = loc.prevBtn;
+        }
+
+        function activatePuzzle() {
+            if (puzzleSolved) return;
+            // Step 2: Cinematic puzzle activation
+            // 1. Slightly blur and darken the background
+            bgLayer.style.transition = "filter 0.8s ease, transform 0.8s ease";
+            bgLayer.style.filter = "blur(8px) brightness(0.65)";
+
+            // 2 & 3. Display attractive interactive puzzle panel
+            updatePuzzleTexts();
+            const modal = document.getElementById('inscription-puzzle-modal');
+            modal.style.display = "flex";
+            setTimeout(() => {
+                modal.classList.add('active');
+                const input = document.getElementById('inscription-input');
+                if (input) input.focus();
+            }, 60);
+        }
+
+        // ==========================================
+        // ANSWER VALIDATION (Step 3 & Step 4)
+        // ==========================================
+        function normalizeAnswer(text) {
+            if (!text) return "";
+            return text
+                .trim()
+                .toLowerCase()
+                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()'"?।]/g, "")
+                .replace(/\s+/g, " ");
+        }
+
+        function handleInscriptionSubmit(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (puzzleSolved) return;
+
+            const inputEl = document.getElementById('inscription-input');
+            const feedbackEl = document.getElementById('puzzle-feedback');
+            const panelEl = document.querySelector('.stone-tablet-panel');
+            const rawVal = inputEl ? inputEl.value : "";
+            const norm = normalizeAnswer(rawVal);
+
+            const targetEn = normalizeAnswer("Astras are forced together, their energies may clash with one another");
+            const targetHi = normalizeAnswer("दिव्यास्त्रों को एक साथ अत्यधिक शक्ति के साथ इस्तेमाल किया जाए, तो उनकी ऊर्जाएँ आपस में टकरा सकती हैं");
+
+            const isCorrect = (
+                norm === targetEn ||
+                norm === targetHi ||
+                norm === normalizeAnswer("Astras are forced together their energies may clash with one another") ||
+                norm === normalizeAnswer("Astras are forced together, their energies may clash with each other") ||
+                norm === normalizeAnswer("Astras are forced together their energies may clash with each other") ||
+                norm === normalizeAnswer("It said that if Astras are forced together, their energies may clash with one another") ||
+                norm === normalizeAnswer("It said that if Astras are forced together, their energies may clash with each other") ||
+                norm === normalizeAnswer("उसमें लिखा था कि अगर दिव्यास्त्रों को एक साथ अत्यधिक शक्ति के साथ इस्तेमाल किया जाए, तो उनकी ऊर्जाएँ आपस में टकरा सकती हैं") ||
+                (norm.includes("astras are forced together") && (norm.includes("clash") || norm.includes("energies"))) ||
+                (norm.includes("दिव्यास्त्रों को एक साथ") && norm.includes("टकरा सकती हैं"))
+            );
+
+            if (!isCorrect) {
+                // Display attractive red error message
+                feedbackEl.className = "puzzle-feedback-msg error";
+                feedbackEl.textContent = PUZZLE_I18N[currentLang].error;
+                inputEl.classList.remove('input-error');
+                void inputEl.offsetWidth; // reflow to trigger animation
+                inputEl.classList.add('input-error');
+                inputEl.focus();
+                return;
+            }
+
+            // Correct answer
+            puzzleSolved = true;
+            if (typeof window.markGameCompleted === 'function') window.markGameCompleted('chp6-g1');
+            feedbackEl.className = "puzzle-feedback-msg success";
+            feedbackEl.textContent = PUZZLE_I18N[currentLang].success;
+            inputEl.classList.remove('input-error');
+            inputEl.classList.add('input-success');
+            if (panelEl) panelEl.classList.add('pulse-success');
+
+            // Remove blur effect
+            bgLayer.style.filter = "none";
+
+            setTimeout(() => {
+                const modal = document.getElementById('inscription-puzzle-modal');
+                if (modal) {
+                    modal.classList.remove('active');
+                    setTimeout(() => { modal.style.display = "none"; }, 500);
+                }
+
+                // Reveal complete original dialogue on the SAME HTML PAGE
+                startTyping(fullDialogue[currentLang]);
+            }, 1200);
+        }
+
+        // ==========================================
+        // RENDER
+        // ==========================================
+        function renderScene() {
+            const data = getCurrentScene();
+
+            if (bgFadeTimeout) {
+                clearTimeout(bgFadeTimeout);
+                bgFadeTimeout = null;
+            }
+
+            const finalSrc = data.bg.replace(/(^|\/)#/, '$1');
+            const cssSafeUrl = finalSrc.includes('#') ? finalSrc.replace(/#/g, '%23') : finalSrc;
+            bgLayer.style.backgroundImage = 'url("' + cssSafeUrl + '")';
+            bgLayer.classList.remove('fade-out');
+
+            if (characterNameEl) {
+                characterNameEl.textContent = currentLang === 'hi' ? "लिपिका" : "Lipika";
+                characterNameEl.style.display = 'block';
+            }
+
+            setPrevButtonState();
+            setNextButtonState(false);
+
+            if (puzzleSolved) {
+                startTyping(fullDialogue[currentLang]);
+            } else {
+                startTyping(initialDialogue[currentLang]);
+            }
+        }
+
+        // ==========================================
+        // TYPING ANIMATION (Normal speed, locked next)
+        // ==========================================
+        const TYPING_SPEED = 28;
+
+        function startTyping(text) {
+            if (typingTimeout) {
+                clearTimeout(typingTimeout);
+                typingTimeout = null;
+            }
+            isTyping = false;
+            dialogueTextEl.textContent = '';
+            setNextButtonState(false);
+
+            if (!text || text.trim().length === 0) {
+                if (puzzleSolved) setNextButtonState(true);
+                return;
+            }
+
+            const textNode = document.createTextNode('');
+            dialogueTextEl.appendChild(textNode);
+
+            let charIndex = 0;
+            const totalChars = text.length;
+            isTyping = true;
+
+            function typeNextChar() {
+                if (charIndex < totalChars) {
+                    textNode.nodeValue += text.charAt(charIndex);
+                    charIndex++;
+                    typingTimeout = setTimeout(typeNextChar, TYPING_SPEED);
+                } else {
+                    isTyping = false;
+                    typingTimeout = null;
+                    if (!puzzleSolved) {
+                        // Activate puzzle as soon as initial sentence finishes typing
+                        initialTypingDone = true;
+                        activatePuzzle();
+                    } else {
+                        // Enable Next only after complete dialogue finishes typing
+                        setNextButtonState(true);
+                    }
+                }
+            }
+
+            typeNextChar();
+        }
+
+        // ==========================================
+        // KEYBOARD NAVIGATION
+        // ==========================================
+        function isEditableElement(el) {
+            if (!el || el.nodeType !== 1) return false;
+            const tag = el.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+            if (el.isContentEditable) return true;
+            return false;
+        }
+
+        function handleKeyboardNavigation(event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Enter' && event.key !== ' ') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+            const active = document.activeElement;
+            if (isEditableElement(active) || isEditableElement(event.target)) return;
+            if (diaryBox && diaryBox.classList.contains('active') &&
+                (active === diaryInput || diaryBox.contains(active))) {
+                return;
+            }
+
+            event.preventDefault();
+
+            if (event.key === 'ArrowRight' || event.key === 'Enter' || event.key === ' ') {
+                goToNextScene();
+            } else if (event.key === 'ArrowLeft') {
+                goToPrevScene();
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyboardNavigation, true);
+        const dbBox = document.getElementById('dialogue-box');
+        if (dbBox) dbBox.addEventListener('click', () => { if (typeof fastCompleteTyping === 'function') fastCompleteTyping(); });
+
+        // ==========================================
+        // LANGUAGE PARTITION (Step 4)
+        // ==========================================
+        function changeLanguage(lang) {
+            if (lang !== 'en' && lang !== 'hi') lang = 'en';
+            currentLang = lang;
+
+            try { localStorage.setItem(LANG_KEY, lang); } catch (e) { }
+
+            langOptions.forEach(opt => {
+                const isSel = opt.dataset.lang === lang;
+                opt.classList.toggle('selected', isSel);
+                opt.setAttribute('aria-checked', isSel ? 'true' : 'false');
+            });
+
+            if (characterNameEl) {
+                characterNameEl.textContent = currentLang === 'hi' ? "लिपिका" : "Lipika";
+                characterNameEl.style.display = 'block';
+            }
+
+            updatePuzzleTexts();
+
+            if (puzzleSolved) {
+                startTyping(fullDialogue[currentLang]);
+            } else {
+                startTyping(initialDialogue[currentLang]);
+            }
+        }
+
+        function handleLangOptionKey(e, lang) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                changeLanguage(lang);
+            }
+        }
+
+        // ==========================================
+        // SETTINGS & DIARY
+        // ==========================================
+        function toggleSettings(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            const isActive = settingsDropdown.classList.toggle('active');
+            settingsBtn.setAttribute('aria-expanded', isActive ? 'true' : 'false');
+        }
+
+        function closeSettings() {
+            settingsDropdown.classList.remove('active');
+            settingsBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        function toggleDiary(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            closeSettings();
+            if (diaryBox.classList.contains('active')) closeDiaryBox();
+            else openDiaryBox();
+        }
+
+        function handleDiaryItemKey(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleDiary(e);
+            }
+        }
+
+        function openDiaryBox() {
+            try {
+                const saved = localStorage.getItem(DIARY_KEY) || '';
+                if (saved) diaryInput.value = saved;
+            } catch (err) { }
+            updateCharCounter();
+            diaryBox.classList.add('active');
+            setTimeout(() => { diaryInput.focus({ preventScroll: true }); }, 60);
+        }
+
+        function closeDiaryBox(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            if (diarySaveDebounce) {
+                clearTimeout(diarySaveDebounce);
+                diarySaveDebounce = null;
+                saveDiaryNow();
+            }
+            diaryBox.classList.remove('active');
+        }
+
+        function updateCharCounter() {
+            const len = diaryInput.value.length;
+            charCounter.textContent = len + (len === 1 ? ' character' : ' characters');
+        }
+
+        function showDiaryStatus(msg, color) {
+            diarySaveStatus.textContent = msg;
+            diarySaveStatus.style.color = color || '#00ff88';
+            diarySaveStatus.classList.add('show');
+            if (diaryStatusTimeout) clearTimeout(diaryStatusTimeout);
+            diaryStatusTimeout = setTimeout(() => { diarySaveStatus.classList.remove('show'); }, 1800);
+        }
+
+        function saveDiaryNow(showFeedback = false) {
+            try {
+                localStorage.setItem(DIARY_KEY, diaryInput.value);
+                if (showFeedback) showDiaryStatus('Notes saved.', '#00ff88');
+            } catch (err) { }
+        }
+
+        function clearDiary() {
+            if (!diaryInput.value.trim()) {
+                showDiaryStatus('Nothing to clear.', '#ffb347');
+                return;
+            }
+            if (!window.confirm('Clear all notes? This cannot be undone.')) return;
+            diaryInput.value = '';
+            updateCharCounter();
+            try { localStorage.removeItem(DIARY_KEY); } catch (err) { }
+            if (diarySaveDebounce) { clearTimeout(diarySaveDebounce); diarySaveDebounce = null; }
+            showDiaryStatus('Notes cleared.', '#ffb347');
+            diaryInput.focus({ preventScroll: true });
+        }
+
+        diaryInput.addEventListener('input', () => {
+            updateCharCounter();
+            showDiaryStatus('Saving...', '#ffb347');
+            if (diarySaveDebounce) clearTimeout(diarySaveDebounce);
+            diarySaveDebounce = setTimeout(() => { diarySaveDebounce = null; saveDiaryNow(true); }, 400);
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (diarySaveDebounce) { clearTimeout(diarySaveDebounce); diarySaveDebounce = null; }
+            try { localStorage.setItem(DIARY_KEY, diaryInput.value); } catch (err) { }
+        });
+
+        diaryBox.addEventListener('click', (e) => { e.stopPropagation(); });
+
+        document.addEventListener('click', (e) => {
+            if (diaryBox.contains(e.target)) return;
+            if (settingsDropdown && settingsDropdown.classList.contains('active')) {
+                if (!settingsDropdown.contains(e.target) && !settingsBtn.contains(e.target)) closeSettings();
+            }
+            if (diaryBox && diaryBox.classList.contains('active')) {
+                if (!settingsBtn.contains(e.target) && !settingsDropdown.contains(e.target)) closeDiaryBox();
+            }
+        });
+
+        if (settingsBtn) {
+            settingsBtn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSettings(e); }
+            });
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (settingsDropdown && settingsDropdown.classList.contains('active')) closeSettings();
+                else if (diaryBox && diaryBox.classList.contains('active')) closeDiaryBox();
+            }
+        });
+
+        let initialized = false;
+        function initApp() {
+            if (initialized) return;
+            initialized = true;
+
+            let savedLang = 'en';
+            try {
+                const stored = localStorage.getItem(LANG_KEY);
+                if (stored === 'en' || stored === 'hi') savedLang = stored;
+            } catch (e) { }
+            currentLang = savedLang;
+            langOptions.forEach(opt => {
+                const isSel = opt.dataset.lang === savedLang;
+                opt.classList.toggle('selected', isSel);
+                opt.setAttribute('aria-checked', isSel ? 'true' : 'false');
+            });
+
+            try {
+                const savedDiary = localStorage.getItem(DIARY_KEY);
+                if (savedDiary) diaryInput.value = savedDiary;
+                updateCharCounter();
+            } catch (e) { }
+
+            updatePuzzleTexts();
+            sceneData.forEach(scene => preloadImage(scene.bg));
+            renderScene();
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('load', initApp);
+    </script>
+
+    <script>
+        // ==========================================
+        // CONFINED BLACK SMOKE & DARK POWER WISPS
+        // (Confined to dialogue container perimeter, zero effect on image)
+        // ==========================================
+        (function() {
+            const canvas = document.getElementById('black-gas-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let W = 0, H = 0;
+            function resize() {
+                const rect = canvas.getBoundingClientRect();
+                W = canvas.width = rect.width;
+                H = canvas.height = rect.height;
+            }
+            window.addEventListener('resize', resize);
+            setTimeout(resize, 60);
+
+            const particles = [];
+            const PARTICLE_COUNT = 30;
+
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                particles.push(createGasParticle(true));
+            }
+
+            function createGasParticle(initial) {
+                const spawnX = Math.random() * (W || 1100);
+                const spawnY = (H || 160) * 0.45 + Math.random() * ((H || 160) * 0.5);
+                const isSpark = Math.random() < 0.25;
+                return {
+                    x: spawnX,
+                    y: initial ? Math.random() * (H || 160) : spawnY,
+                    vx: (Math.random() - 0.5) * (isSpark ? 1.0 : 0.4),
+                    vy: -(Math.random() * (isSpark ? 1.2 : 0.6) + 0.3),
+                    size: isSpark ? (Math.random() * 2 + 1) : (Math.random() * 12 + 6),
+                    maxSize: isSpark ? 2 : (Math.random() * 22 + 12),
+                    opacity: isSpark ? (Math.random() * 0.6 + 0.3) : (Math.random() * 0.4 + 0.2),
+                    isSpark: isSpark,
+                    color: isSpark ? (Math.random() < 0.5 ? '#ff0055' : '#9d4edd') : null,
+                    life: initial ? Math.random() * 60 : 0,
+                    maxLife: Math.random() * 50 + 40
+                };
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, W, H);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.life++;
+
+                    const progress = p.life / p.maxLife;
+                    let currentAlpha = 0;
+                    if (progress < 0.25) {
+                        currentAlpha = p.opacity * (progress / 0.25);
+                    } else {
+                        currentAlpha = p.opacity * (1 - (progress - 0.25) / 0.75);
+                    }
+
+                    if (currentAlpha > 0) {
+                        ctx.save();
+                        if (p.isSpark) {
+                            ctx.fillStyle = p.color;
+                            ctx.globalAlpha = currentAlpha;
+                            ctx.shadowBlur = 8;
+                            ctx.shadowColor = p.color;
+                            ctx.beginPath();
+                            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                            ctx.fill();
+                        } else {
+                            const curSize = p.size + (p.maxSize - p.size) * progress;
+                            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, curSize);
+                            grad.addColorStop(0, 'rgba(10, 4, 18, ' + (currentAlpha * 0.7) + ')');
+                            grad.addColorStop(0.5, 'rgba(5, 2, 10, ' + (currentAlpha * 0.3) + ')');
+                            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                            ctx.fillStyle = grad;
+                            ctx.beginPath();
+                            ctx.arc(p.x, p.y, curSize, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                        ctx.restore();
+                    }
+
+                    if (p.life >= p.maxLife || p.y < 0) {
+                        particles[i] = createGasParticle(false);
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        })();
+    </script>
+
+    <!-- 🚀 Instant Preloader for Upcoming Scenes -->
+    <script>
+        (function preloadUpcomingScenes() {
+            const upcomingImages = ["assect/370.jpg","assect/371.jpg","assect/372.jpg"];
+            function startPreload() {
+                upcomingImages.forEach(src => {
+                    if (!src) return;
+                    const img = new Image();
+                    img.decoding = 'async';
+                    img.src = encodeURI(src);
+                });
+            }
+            if (document.readyState === 'complete') {
+                startPreload();
+            } else {
+                window.addEventListener('load', startPreload);
+            }
+        })();
+    </script>
+
+    <!-- 📡 Real-time Telemetry Tracking -->
+    <script id="astrakalp-scene-tracker">
+        (function() {
+            try {
+                localStorage.setItem('astrakalp_current_chapter', 'Chapter 6');
+                localStorage.setItem('astrakalp_current_chapter_num', '6');
+                localStorage.setItem('astrakalp_current_page', 'chp6-5.html');
+                localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+                let visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+                if (!visited.includes('chp6-5.html')) {
+                    visited.push('chp6-5.html');
+                    localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+                }
+            } catch(e) {}
+        })();
+    </script>
+
+    <!-- 🎮 Astrakalpa Game Telemetry Tracker -->
+    <script id="astrakalp-game-telemetry">
+        (function() {
+            try {
+                const gameId = "chp6-g1";
+                const gameName = "Astrakalpa Inscription Challenge";
+                const chapNum = 6;
+
+                localStorage.setItem("astrakalp_current_game", gameName);
+                localStorage.setItem("astrakalp_current_game_id", gameId);
+                localStorage.setItem("astrakalp_current_chapter", "Chapter " + chapNum);
+                localStorage.setItem("astrakalp_current_chapter_num", String(chapNum));
+                localStorage.setItem("astrakalp_last_active_time", new Date().toLocaleString());
+
+                let played = JSON.parse(localStorage.getItem("astrakalp_games_played") || "[]");
+                if (!played.includes(gameId)) {
+                    played.push(gameId);
+                    localStorage.setItem("astrakalp_games_played", JSON.stringify(played));
+                }
+
+                window.markGameCompleted = function(id) {
+                    const gid = id || gameId;
+                    const p = JSON.parse(localStorage.getItem("astrakalp_games_played") || "[]");
+                    if (!p.includes(gid)) {
+                        p.push(gid);
+                        localStorage.setItem("astrakalp_games_played", JSON.stringify(p));
+                    }
+                    const c = JSON.parse(localStorage.getItem("astrakalp_games_completed") || "[]");
+                    if (!c.includes(gid)) {
+                        c.push(gid);
+                        localStorage.setItem("astrakalp_games_completed", JSON.stringify(c));
+                    }
+                    if (localStorage.getItem("astrakalp_current_game_id") === gid) {
+                        localStorage.removeItem("astrakalp_current_game");
+                        localStorage.removeItem("astrakalp_current_game_id");
+                    }
+                    localStorage.setItem("astrakalp_last_active_time", new Date().toLocaleString());
+                };
+            } catch(e) {}
+        })();
+    </script>
+</body>
+
+</html>

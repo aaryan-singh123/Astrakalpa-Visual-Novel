@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>TEEN PILLAR GATE - Jal Mandir ka Mahadwar | ASTROKALP</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list)); if (gameId && localStorage.getItem('astrakalp_current_game_id') === gameId) { localStorage.removeItem('astrakalp_current_game'); localStorage.removeItem('astrakalp_current_game_id'); }
+      } catch(e) {}
+      setTimeout(applyHide, 0);
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#btn-hud-skip', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-confirm-modal', '#skip-game-modal', '#skip-modal', '#skipModal',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn', '.skip-level-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    function enforceGlobalSkipLock() {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    }
+
+    if (hasAlreadySkipped()) {
+      enforceGlobalSkipLock();
+    } else {
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+      window.addEventListener('storage', function(e) {
+        if ((e.key === STORAGE_KEY_FLAG || e.key === STORAGE_KEY_LIST) && hasAlreadySkipped()) {
+          enforceGlobalSkipLock();
+        }
+      });
+    }
+  })();
+  </script>
+</head>
+
+<body>
+  <!-- Critical Self-Test Error Banner (Only shown if self-test fails) -->
+  <div id="criticalErrorBanner">
+    <h2>CRITICAL LOGIC SELF-TEST FAILURE</h2>
+    <p>Game halted due to an internal logic test discrepancy:</p>
+    <pre id="criticalErrorMsg"></pre>
+  </div>
+
+  <!-- Interactive 2D Canvas Game Layer -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HTML/CSS HUD & Overlay Layer -->
+  <div id="uiOverlay">
+    <!-- Top Header Group (Anchored strictly at Top Center / Top Mid) -->
+    <div class="top-header-group">
+      <!-- Top Header Bar -->
+      <header class="top-bar">
+        <div class="story-pill">
+          <span>✦ ASTROKALP CH.2</span>
+        </div>
+
+        <nav class="stage-tracker" aria-label="Progress Tracker">
+          <span id="lockNode-0" class="lock-node">1: Patience</span>
+          <span class="lock-sep">|</span>
+          <span id="lockNode-1" class="lock-node">2: Understanding</span>
+          <span class="lock-sep">|</span>
+          <span id="lockNode-2" class="lock-node">3: Mind</span>
+          <span class="lock-sep">|</span>
+          <span id="lockNode-3" class="lock-node">4: Wisdom</span>
+          <span class="lock-sep">|</span>
+          <span id="lockNode-4" class="lock-node">5: Will</span>
+        </nav>
+
+        <div class="top-actions">
+          <button id="rulesBtn" class="icon-btn interactive" title="Rules and How to Play" aria-label="Rules">?</button>
+        </div>
+      </header>
+
+      <!-- Target Box: Positioned at Top Mid -->
+      <div class="center-target-band">
+        <div class="target-tablet-banner">
+          <div class="target-title">Target Water Distribution</div>
+          <div id="targetChips" class="target-chips"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Toast Box -->
+    <div id="toastBox" class="toast-box"></div>
+
+    <!-- Bottom HUD (Status, Timer, Actions) -->
+    <footer class="bottom-hud">
+      <div class="stats-card">
+        <div class="stat-item">
+          <span class="stat-label">Current Lock</span>
+          <span id="hudStageName" class="stat-val">Lock 1: Patience</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Moves</span>
+          <span id="hudMovesVal" class="stat-val">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Time Remaining</span>
+          <span id="hudTimerVal" class="stat-val">02:00</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="resetBtn" class="hud-btn interactive" title="Reset Current Lock">↺ Reset</button>
+        <button id="skipBtn" class="hud-btn skip-btn interactive" title="Skip Trial (Unlocks after 15 min active play)"
+          disabled>⏩ Skip</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Rules & Tutorial Modal (Full-screen overlay, appears first on load) -->
+  <div id="rulesModal" class="modal-backdrop open">
+    <div class="modal-panel rules-modal-panel">
+      <!-- Header -->
+      <div class="rules-header">
+        <button id="rulesCloseX" class="modal-close-x interactive" aria-label="Close Rules"
+          style="display: none;">✕</button>
+        <div class="modal-sub">HOW TO PLAY</div>
+        <h2 class="modal-title">TEEN PILLAR GATE</h2>
+        <p class="rules-subtitle">The Great Gate of the Water Temple is sealed by five locks: Patience, Understanding,
+          Mind, Wisdom and Will.</p>
+      </div>
+
+      <!-- Scrollable Content -->
+      <div class="rules-scroll-content">
+        <!-- Goal -->
+        <div class="rules-section">
+          <div class="rules-sec-heading">GOAL</div>
+          <p class="rules-text">On every lock, pour the water between the vessels until each vessel holds exactly the
+            amount shown on the GATE TARGET plaque at the top of the screen.</p>
+        </div>
+
+        <!-- How to Pour -->
+        <div class="rules-section">
+          <div class="rules-sec-heading">HOW TO POUR</div>
+          <div class="how-to-grid">
+            <div class="step-card">
+              <div class="step-icon-wrap">
+                <span class="step-num">1</span>
+                <svg class="step-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M7 8h10l-1 11H8L7 8zM5 8h14M9 5h6" />
+                  <circle cx="12" cy="14" r="2" fill="currentColor" />
+                </svg>
+              </div>
+              <div class="step-desc">Tap a vessel. It lifts and glows - it is now the SOURCE.</div>
+            </div>
+            <div class="step-card">
+              <div class="step-icon-wrap">
+                <span class="step-num">2</span>
+                <svg class="step-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 10l5 5 5-5M10 4v11" />
+                  <path d="M14 18h6v-6" />
+                </svg>
+              </div>
+              <div class="step-desc">Tap another vessel. The water flows into it.</div>
+            </div>
+            <div class="step-card">
+              <div class="step-icon-wrap">
+                <span class="step-num">3</span>
+                <svg class="step-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 3v18M7 8h10M7 16h10" />
+                  <path d="M5 21h14" />
+                </svg>
+              </div>
+              <div class="step-desc">Water keeps pouring until the source is empty OR the destination is full.</div>
+            </div>
+            <div class="step-card">
+              <div class="step-icon-wrap">
+                <span class="step-num">4</span>
+                <svg class="step-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M7 11V7a5 5 0 0110 0v4" />
+                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                  <circle cx="12" cy="16" r="1" fill="currentColor" />
+                </svg>
+              </div>
+              <div class="step-desc">When every vessel matches the target, the lock opens.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated Demo -->
+        <div class="rules-section">
+          <div class="rules-sec-heading">ANIMATED DEMO</div>
+          <div class="demo-wrap">
+            <canvas id="demoCanvas" width="280" height="110"></canvas>
+            <div id="demoCapText" class="demo-cap">Only 3L moves - the destination became full.</div>
+          </div>
+        </div>
+
+        <!-- Rules Box -->
+        <div class="rules-section">
+          <div class="rules-sec-heading">RULES</div>
+          <div class="rules-info-box">
+            <ul>
+              <li>You cannot throw water away. The total amount of water never changes.</li>
+              <li>There is no Undo. If you get stuck, press Reset to restart the current lock.</li>
+              <li>Every lock has a countdown timer. If time runs out, you must start again from Lock 1.</li>
+              <li>The Skip button unlocks after 15 minutes of play, in case you cannot solve the puzzles.</li>
+              <li>Tip: pouring into a small vessel is a handy way to measure out an exact amount.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Time Limits Mini Table -->
+        <div class="rules-section">
+          <div class="rules-sec-heading">TIME LIMITS</div>
+          <div id="rulesTimeLimitsTable" class="time-limits-grid">
+            <!-- Dynamically populated from STAGES constants via JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Footer with Begin / Resume Button -->
+      <div class="rules-sticky-footer">
+        <button id="startGameBtn" class="btn-primary interactive btn-glow" tabindex="0">Begin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Clear Modal -->
+  <div id="levelClearModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-sub">Lock Seal Broken</div>
+        <h2 id="clearStageTitle" class="modal-title">Lock 1: Patience Unlocked!</h2>
+      </div>
+
+      <div class="story-quote">
+        The balance has been struck. The ancient waters illuminate the sacred sigil.
+      </div>
+
+      <div class="star-row">
+        <span id="cStar1" class="star-icon">★</span>
+        <span id="cStar2" class="star-icon">★</span>
+        <span id="cStar3" class="star-icon">★</span>
+      </div>
+
+      <div class="score-grid">
+        <div class="score-cell">
+          <div class="score-cell-lbl">Your Moves</div>
+          <div id="clearMovesVal" class="score-cell-val">3</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-cell-lbl">Optimal Par</div>
+          <div id="clearOptimalVal" class="score-cell-val">3</div>
+        </div>
+      </div>
+
+      <button id="nextStageBtn" class="btn-primary interactive">Next Lock ➔</button>
+    </div>
+  </div>
+
+  <!-- Time's Up Modal -->
+  <div id="timesUpModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-sub" style="color:var(--danger);">Trial Failed</div>
+        <h2 class="modal-title" style="color:var(--danger);">Time's Up!</h2>
+      </div>
+
+      <div class="story-quote">
+        The sacred waters receded as the countdown reached zero. The Mahadwar has resealed all locks.
+      </div>
+
+      <p style="font-size:0.85rem; color:var(--text-muted); text-align:center; margin-bottom:18px;">
+        To breach the temple, all five locks must be cleared with steady composure. Your skip timer progress remains
+        preserved.
+      </p>
+
+      <button id="restartFromL1Btn" class="btn-danger interactive">Restart from Lock 1</button>
+    </div>
+  </div>
+
+  <!-- Skip Confirmation Modal -->
+  <div id="skipConfirmModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-sub">Ancient Bypass</div>
+        <h2 class="modal-title">Bypass the Mahadwar?</h2>
+      </div>
+
+      <div class="story-quote">
+        You have persevered at the gate for over 15 minutes. The stone recognizes your steadfast devotion.
+      </div>
+
+      <p style="font-size:0.85rem; color:var(--text-muted); text-align:center; margin-bottom:18px;">
+        Skipping will open the great doors immediately and grant access to the inner sanctum of Chapter 3.
+      </p>
+
+      <button id="confirmSkipBtn" class="btn-primary interactive">Yes, Skip to Chapter 3</button>
+      <button id="cancelSkipBtn" class="btn-secondary interactive">Keep Playing</button>
+    </div>
+  </div>
+
+  <!-- Final Victory Modal -->
+  <div id="finalModal" class="modal-backdrop">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-sub">All 5 Locks Unsealed</div>
+        <h2 class="modal-title">The Mahadwar Opens!</h2>
+      </div>
+
+      <div class="story-quote">
+        The ancient waters flow into unison. The great stone gate groans open, revealing the legendary Jal Astra glowing
+        in the sanctum within.
+      </div>
+
+      <div class="star-row">
+        <span id="fStar1" class="star-icon">★</span>
+        <span id="fStar2" class="star-icon">★</span>
+        <span id="fStar3" class="star-icon">★</span>
+      </div>
+
+      <div id="finalRatingDesc"
+        style="text-align:center; font-family:var(--font-serif); color:var(--gold-primary); margin-bottom:12px; font-weight:bold; font-size:1.1rem;">
+        Master of Water
+      </div>
+
+      <div class="score-grid">
+        <div class="score-cell">
+          <div class="score-cell-lbl">Total Stars</div>
+          <div id="finalStarsVal" class="score-cell-val">15 / 15 ★</div>
+        </div>
+        <div class="score-cell">
+          <div class="score-cell-lbl">Total Moves</div>
+          <div id="finalMovesVal" class="score-cell-val">24</div>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-bottom:16px;">
+        <span class="stat-label">Total Completion Time: </span>
+        <strong id="finalTimeVal"
+          style="color:var(--aqua-primary); font-family:var(--font-serif); font-size:1.1rem;">04:12</strong>
+      </div>
+
+      <button id="continueBtn" class="btn-primary interactive">Claim Jal Astra (Continue) ➔</button>
+      <button id="playAgainBtn" class="btn-secondary interactive">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Logic and Game Scripts (Standard script tags for 100% offline file:// compatibility) -->
+  <script src="logic.js"></script>
+  <script src="game.js"></script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp2-g1";
+        const gameName = "Sacred Pot Balance Trial";
+        const chapNum = 2;
+        const pagePath = "001-A-chp2-pot/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASTROKALP — Awaken the Five Astras</title>
+
+  <!-- Modern & Ancient Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Master Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Three.js 3D Engine & Loaders -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list));
+      } catch(e) {}
+      applyHide();
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-modal', '#skipModal', '#skipScreen',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    if (hasAlreadySkipped()) {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    } else {
+      function hookSkipButtons() {
+        const allSkipElements = [
+          '#confirmSkipBtn', '#btn-confirm-skip', '#btnNextSkip',
+          '#skipBtn', '#btn-skip', '#btnSkip', '#skip-game-btn',
+          '#btn-skip-level', '#btn-skip-stage', '#skipQuestBtn',
+          '#btnSkipHud', '#btnSkipPause'
+        ];
+        allSkipElements.forEach(sel => {
+          document.querySelectorAll(sel).forEach(btn => {
+            if (!btn.dataset.singleSkipHooked) {
+              btn.dataset.singleSkipHooked = 'true';
+              btn.addEventListener('click', function() {
+                const modal = document.querySelector('#skipConfirmModal, #skip-modal, #skipScreen');
+                const isDirectAction = (sel.toLowerCase().includes('confirm') || sel.toLowerCase().includes('nextskip') || !modal);
+                if (isDirectAction) {
+                  const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+                  markSkipped(curId);
+                }
+              }, true);
+            }
+          });
+        });
+      }
+
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', hookSkipButtons);
+      } else {
+        hookSkipButtons();
+      }
+      setInterval(hookSkipButtons, 1000);
+    }
+  })();
+  </script>
+</head>
+
+<body>
+
+  <div id="game-container">
+    <!-- 3D WebGL Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 1. MAIN MENU SCREEN -->
+    <div id="main-menu-screen" class="screen-layer">
+      <div class="menu-brand">
+        <div class="menu-badge">Ancient Indian Fantasy Adventure</div>
+        <h1 class="menu-title">ASTROKALP</h1>
+        <div class="menu-subtitle">Awaken the Five Astras</div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-play" class="btn-ancient">Play</button>
+        <button id="btn-controls" class="btn-ancient">Controls</button>
+      </div>
+    </div>
+
+    <!-- 2. CINEMATIC OVERLAY & LETTERBOXING -->
+    <div id="cinematic-overlay" class="screen-layer hidden">
+      <div class="letterbox-bar">
+      </div>
+      <div class="letterbox-bar letterbox-bottom">
+        <!-- Subtitles appear here during cinematics -->
+      </div>
+    </div>
+
+    <!-- 3. IN-GAME HUD -->
+    <div id="hud-container" class="screen-layer hidden">
+      <div class="hud-objective">
+        <div class="objective-dot"></div>
+        <span id="hud-objective-text">Investigate the ancient pedestal tablet in the sanctuary corridor.</span>
+      </div>
+
+      <div class="hud-controls-hint">
+        WASD: Move &nbsp;|&nbsp; Shift: Run &nbsp;|&nbsp; E: Interact &nbsp;|&nbsp; Right-Click: Orbit Camera
+        &nbsp;|&nbsp; Esc: Pause
+      </div>
+
+      <!-- Distance Proximity Prompt -->
+      <div id="interaction-prompt" class="hidden">
+        <div class="key-badge">E</div>
+        <div id="prompt-action-text" class="prompt-text">INTERACT</div>
+      </div>
+
+      <!-- Dialogues / Subtitles -->
+      <div id="hud-subtitle" class="hidden">
+        <span id="subtitle-speaker">Aariv:</span>
+        <span id="subtitle-text">"..."</span>
+      </div>
+    </div>
+
+    <!-- 4. THE 100-PIECE JIGSAW PUZZLE OVERLAY -->
+    <div id="puzzle-overlay" class="screen-layer hidden">
+      <div class="puzzle-header">
+        <h2 class="puzzle-title">THE FIVE ASTRAS</h2>
+        <div class="puzzle-subtitle">Restore the Memory of Sacrifice</div>
+      </div>
+
+      <div class="puzzle-status-bar">
+        <div id="puzzle-counter" class="puzzle-counter">0/100 Pieces Completed</div>
+        <div class="puzzle-progress-track">
+          <div id="puzzle-progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="puzzle-arena">
+        <!-- Left Scrambled Pieces Tray -->
+        <div class="piece-tray">
+          <div class="tray-title">Left Pedestal Tray</div>
+          <div id="tray-left" class="tray-pieces"></div>
+        </div>
+
+        <!-- The Canonical Board -->
+        <div class="board-outer">
+          <div id="puzzle-board">
+            <canvas id="puzzle-reference-canvas"></canvas>
+            <div id="puzzle-grid-guide" class="board-grid-guide"></div>
+            <div id="puzzle-placed-layer"></div>
+          </div>
+        </div>
+
+        <!-- Right Scrambled Pieces Tray -->
+        <div class="piece-tray">
+          <div class="tray-title">Right Pedestal Tray</div>
+          <div id="tray-right" class="tray-pieces"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. PUZZLE VICTORY MODAL -->
+    <div id="puzzle-victory-modal" class="hidden">
+      <div class="victory-card">
+        <div class="menu-badge">Sacrifice Recorded</div>
+        <h2 class="victory-title">MEMORY RESTORED</h2>
+        <p class="victory-quote">"The power was never meant to be possessed forever."</p>
+        <button id="victory-continue-btn" class="btn-ancient">Continue</button>
+      </div>
+    </div>
+
+    <!-- 6. SETTINGS MODAL -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="modal-title">Settings</h3>
+          <button id="settings-close-btn" class="btn-tool">✕</button>
+        </div>
+        <div class="setting-row">
+          <span>Master Volume</span>
+          <input id="slider-master" type="range" min="0" max="100" value="80" />
+        </div>
+        <div class="setting-row">
+          <span>Music Volume</span>
+          <input id="slider-music" type="range" min="0" max="100" value="65" />
+        </div>
+        <div class="setting-row">
+          <span>Sound Effects</span>
+          <input id="slider-sfx" type="range" min="0" max="100" value="75" />
+        </div>
+        <div class="setting-row">
+          <span>Mouse Sensitivity</span>
+          <input id="slider-sensitivity" type="range" min="1" max="10" value="5" />
+        </div>
+        <div class="setting-row">
+          <span>Graphics Quality</span>
+          <select id="select-graphics">
+            <option value="high">High (Volumetric Godrays + Shadows)</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low (Performance Mode)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. CONTROLS MODAL -->
+    <div id="controls-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="modal-title">Controls Guide</h3>
+          <button id="controls-close-btn" class="btn-tool">✕</button>
+        </div>
+        <div class="setting-row">
+          <span>Move Aariv</span>
+          <strong>W, A, S, D / Arrows</strong>
+        </div>
+        <div class="setting-row">
+          <span>Sprint / Run</span>
+          <strong>Shift Key</strong>
+        </div>
+        <div class="setting-row">
+          <span>Interact (Tablet / Exit / Dadi)</span>
+          <strong>E Key</strong>
+        </div>
+        <div class="setting-row">
+          <span>Orbit Camera</span>
+          <strong>Right-Click & Drag / Touch</strong>
+        </div>
+        <div class="setting-row">
+          <span>Jigsaw Puzzle</span>
+          <strong>Click & Drag Pieces (Magnetic Snap)</strong>
+        </div>
+        <div class="setting-row">
+          <span>Pause Game</span>
+          <strong>Escape Key</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. PAUSE MODAL -->
+    <div id="pause-modal" class="modal-backdrop hidden">
+      <div class="modal-card" style="text-align: center;">
+        <h3 class="modal-title" style="margin-bottom: 24px;">Game Paused</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <button id="pause-btn-resume" class="btn-ancient">Resume Journey</button>
+          <button id="pause-btn-menu" class="btn-ancient">Return to Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. FINAL ENDING SCREEN -->
+    <div id="ending-screen" class="screen-layer hidden">
+      <div class="menu-badge">The Journey Concluded</div>
+      <p class="ending-quote">"True power is not what we possess, but the choices we make."</p>
+      <div class="ending-brand">
+        ASTROKALP<br />
+        <span style="font-size: 14px; letter-spacing: 4px; color: var(--gold-bright);">THE END</span>
+      </div>
+      <button id="ending-menu-btn" class="btn-ancient">Return to Main Menu</button>
+    </div>
+  </div>
+
+  <!-- Standalone Script Bundle (Works over HTTP and direct file:// double-click) -->
+  <script src="bundle.js"></script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp6-g4";
+        const gameName = "27-Piece Astral Jigsaw";
+        const chapNum = 6;
+        const pagePath = "chp6-game 4/astrokalp/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+
+</html>

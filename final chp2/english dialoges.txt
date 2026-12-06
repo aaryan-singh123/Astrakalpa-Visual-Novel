@@ -1,0 +1,109 @@
+
+Chp2-1  Lipika: Stop! Don't move!
+Chp2-2  Aariv:  Who's there?
+Chp2-3 Lipika: The symbols on that map you're holding are no ordinary markings. Don't keep it exposed like that. In this forest, even the stones have ears.
+Chp2-4 Aariv: Who are you? And how do you know about this map?
+Chp2-5 Lipika: My name is Lipika. I study ancient scripts and the history of the Shakti Peeths. These symbols belong to the ancient script of the Guardians. Very few people have been able to decipher them.
+Chp2-6 Aariv: Then can you tell me where this path leads?
+Chp2-7 Lipika: Perhaps. But first, tell me something. Why are you searching for the Water Astra?
+Chp2-8 Aariv: Earthquakes have struck my village. Houses have shaken, and cracks have appeared in the ground. My grandmother told me that the Earth Astra has been stolen. If it isn't recovered, the balance of nature could collapse even further.
+Chp2-9 Lipika: (her expression turning serious) The Astra has been stolen? That's terrible news. But how do you know the Water Astra will help you?
+Chp2-10 Aariv: I don't know everything. All I know is that I have five marks on my hand, and I believe they are connected to the Astras.
+Chp2-11 (Aariv opens his palm, revealing five faintly visible marks.)
+Chp2-12 Lipika: (examining the marks closely) These marks... They're the very same symbols mentioned in ancient records associated with the Guardian lineage.
+Chp2-13 Aariv: Do you know my family?
+Chp2-14 Lipika: No. But I recognize these marks. To understand what they mean, we'll have to go inside the temple.
+
+Chp2-15 Aariv: Will you help me?
+Chp2-16 Lipika: I will, but you must understand one thing. Strength alone won't be enough to overcome the challenges inside these temples. Every symbol holds a question, and every path leads to a trial.
+Chp2-17 Aariv: I'm not afraid of facing challenges.
+Chp2-18 Lipika: There is nothing wrong with being afraid, Aariv. What matters is having the courage to make the right decision despite your fear.
+Chp2-19 Aariv: Then let's go together.
+Chp2-20 Lipika: All right. I'll decipher the ancient scripts, and you take care of the paths and dangers. And if any ancient trap tries to catch us, I hope you're quick on your feet.
+Chp2-21 Aariv: Are you trying to encourage me or scare me?
+Chp2-22 Lipika: (smiling slightly) A little of both. Come on, we don't have much time.
+
+Chp2-23 Lipika: This is the outer entrance to the Temple of the Water Astra. Look, the streams of water are flowing through different channels.
+Chp2-24 Aariv: We need to solve this puzzle correctly to open the door. 
+Chp2-25 Aariv: But how do we know which wheel controls which channel?
+Chp2-26 Lipika: The symbols on the wall indicate that each channel must receive a specific amount of water. Not too little, not too much. Once the correct amounts are in place, the passage will open.
+Chp2-27 Aariv: And what happens if we turn the wrong wheel?
+Chp2-28 Lipika: Then we might end up getting soaked again. But we need to hurry. The water level is rising.
+Chp2-29 Aariv: So, you're saying we need to understand the flow of water rather than force it to change direction?
+Chp2-30 Lipika: Exactly. Water may encounter obstacles, but it always finds a way forward. Only those who understand it can guide it in the right direction.
+
+Chp2-31 Aariv: The door is open!
+Chp2-32 Lipika: Well done. Now let's see how challenging the temple is on the inside.
+Chp2-32 Aariv: As long as you're with me, I don't have much to worry about.
+Chp2-32 Lipika: You might want to start worrying. The real trial is only just beginning.
+
+Scene 3 — The Trial of the Water Astra
+Chp2-33 Background: Inside the temple is a circular chamber. At its centre lies a still pool of water. The Water Guardian stands on the opposite side of it.
+Chp2-34 (Aariv and Lipika step into the chamber. The echoes of their footsteps create ripples across the water.)
+Chp2-35 Water Guardian: Who dares to enter the sacred chamber of the Water Astra?
+Chp2-36 Aariv: (stepping forward) My name is Aariv. I have come to face the trial of the Water Astra.
+Chp2-37 Water Guardian: Why do you seek the Astra? To increase your own power, or to protect the world?
+Chp2-37 Aariv: I want to stop the one who stole the Earth Astra. Because of him, the balance of nature is falling apart.
+Chp2-38 Water Guardian: Do you know who this thief is?
+Chp2-38 Aariv: No. I don't even know his name yet. But I know that if the Astras fall into the wrong hands, it could lead to even greater destruction.
+Chp2-38 Water Guardian: Good intentions alone are not enough. When you gain this power, how will you use it? If anger takes hold of you, will you use that power to crush everyone who stands against you?
+Chp2-38 Aariv: I may feel anger, but I will never let it dictate my decisions.
+Chp2-38 Water Guardian: Water can change its course, but it never forgets its true nature. When you gain this power, will you remember your purpose?
+Chp2-38 Aariv: I will consider the Astra not a possession, but a responsibility.
+Chp2-38 Water Guardian: Then you must first complete your trial. The water will show you the way, but you must take the steps yourself.
+Chp2-38 Lipika: Aariv, the platforms aren't stable. The flow of the water is shifting them.
+Chp2-38 Aariv: Then I must move with the water, not against it.
+Game 2 [GAME 2 — Sameer  Game 5 ball ]
+
+
+Chp2-39  Water Guardian: You chose understanding over haste. You have also shown that you do not consider power your possession.
+Chp2-40 Aariv: There is still so much I don't know. But I am willing to learn.
+Chp2-40 Water Guardian: May the Water Astra guide and assist you. But remember, every power has its balance. Water can give life, but it can also bring destruction.
+Chp2-40 Aariv: I will use this power to protect, never to destroy.
+Chp2-41 Lipika: Aariv! The mark on your hand is glowing!
+Chp2-42 Aariv: I can feel the power of the Water Astra. It's as if every ripple in the water is trying to tell me something.
+Chp2-43 Water Guardian: Learn to understand this power with time. The Astra may show you the way, but the decisions you make must always be your own.
+Chp2-44 Lipika: (in a soft voice) The first Astra is now with you, Aariv. There's no turning back.
+Chp2-45 Aariv: Nor do I wish to turn back.
+Scene 4 — Attack of the Earth Soldiers
+Chp2-45 Background: An open courtyard outside the temple, surrounded by broken stones. Soldiers made of earth and stone begin emerging from the ground. Their eyes glow red.
+Chp2-46 Lipika: What's happening? The ground is shaking!
+Chp2-47 (One by one, stone soldiers emerge from the earth.)
+Chp2-48 Earth Soldier: Surrender the Water Astra to our master!
+Chp2-49 Aariv: I will never hand it over to someone who is destroying the balance of nature!
+Chp2-50 Earth Soldier: It is our master's command! Hand over the Astra and come with us!
+Chp2-51 Lipika: Aariv, their bodies are made of stone. A direct attack might not harm them!
+Chp2-51 Aariv: Then we'll have to find their weakness.
+Chp2-52 Lipika: Look closely! There are cracks in their armour. Those might be their weak points.
+Chp2-53 Aariv: Stay back, Lipika. I'll handle them!
+[GAME 3 — Aaryan's Game]
+First Battle Against the Earth Soldiers (fight against the stone soldiers).
+
+Chp2-54 Aariv: (breathing heavily) These soldiers didn't come here of their own free will. Someone has enslaved them and forced them to obey.
+Chp2-55 Lipika: Whoever is controlling the Earth Astra now knows about you.
+Chp2-56 Aariv: Then we must be even more careful. I will find out who stole the Astra, no matter what it takes.
+
+Cutaway Scene — Kaaldhar Receives the News
+Background: A dark stone chamber. The Earth Astra glows before Kaaldhar. One of the surviving soldiers kneels before him.
+Chp2-57 Earth Soldier: Master... we failed to stop the young man. He defeated us using the power of the Water Astra.
+Chp2-58 Kaaldhar: The Water Astra? So someone has managed to pass its trial.
+Chp2-59 Earth Soldier: He was accompanied by a girl. She discovered the weak points in our armour.
+Chp2-60 Kaaldhar: So, someone has finally appeared who is beginning to understand the power of the Astras.
+Chp2-61 Kaaldhar: Find out who he is. I want to know his every move before he gets anywhere near me.
+Chp2-62 Earth Soldier: As you command, Master.
+Chp2-63 Kaaldhar: My soldiers will not fail again.
+
+Ending Scene — The Next Journey
+Background: A riverbank near the ruins. Evening has fallen, and the sky is tinged with a soft reddish glow.
+Chp2-64 (Aariv sits beside the river, looking at the Water symbol on his hand. Lipika approaches him with the map unfolded.)
+Chp2-65 Lipika: A new symbol has appeared on the map. The moment you obtained the Water Astra, the next path revealed itself.
+Chp2-66 Aariv: So the path to each Astra will reveal itself one after another.
+Chp2-67 Lipika: Yes. But Kaaldhar has also learned about what you obtained today. He will be even more prepared to stop you now.
+Chp2-68 Aariv: Kaaldhar... So that's the name of the thief.
+Chp2-68 Lipika: The soldiers referred to him as their master. It seems he is the one behind the theft of the Earth Astra.
+Chp2-68 Aariv: Now my resolve is stronger than ever. I will stop him, no matter what happens.
+Chp2-65 Lipika: Remember what the Guardian told you. Never let anger dictate your decisions.
+Chp2-67  Aariv: I won't forget. And what about you? Are you still coming with me?
+Chp2-66Lipika: There's no question of turning back now. Come on, our next trial awaits us.
+— END OF CHAPTER 2 —
+

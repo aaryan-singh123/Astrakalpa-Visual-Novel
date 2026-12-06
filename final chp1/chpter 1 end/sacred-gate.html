@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Sacred Gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Marcellus&family=Eczar:wght@600;700;800&family=Tiro+Devanagari+Hindi&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #f0c46a;
+  --gold-light: #ffeaa8;
+  --gold-dark: #b87a22;
+  --text: #f4e6c3;
+  --ink: rgba(16, 22, 36, 0.93);
+  --error: #ffb199;
+  --page: #060910;
+  --q-font: 'Cinzel', 'Marcellus', 'Times New Roman', Georgia, serif;
+  --q-font-hi: 'Eczar', 'Tiro Devanagari Hindi', Georgia, serif;
+  --serif2: 'Cinzel', 'Tiro Devanagari Hindi', 'Noto Serif Devanagari', Georgia, serif;
+  --sans: 'Noto Sans', 'Noto Sans Devanagari', 'Segoe UI', system-ui, sans-serif;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--page);
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  position: relative;
+}
+
+/* ===== Intro Video Overlay ===== */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+.intro.done {
+  opacity: 0;
+  pointer-events: none;
+}
+.intro.gone {
+  display: none;
+}
+.intro video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ===== 1. Full Screen Background & Stage ===== */
+.stage {
+  position: relative;
+  flex: none;
+  width: max(100vw, calc(100dvh * 1600 / 890));
+  height: max(100dvh, calc(100vw * 890 / 1600));
+  aspect-ratio: 1600 / 890;
+  container-type: inline-size;
+  user-select: none;
+  overflow: hidden;
+}
+
+.stage > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+  display: block;
+}
+
+/* Atmospheric vignette to draw focus to sacred gate */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 38%, rgba(6, 9, 16, 0.45) 78%, rgba(4, 6, 12, 0.85) 100%);
+  z-index: 1;
+}
+
+/* ===== Mythological Atmospheric Glow & Floating Embers ===== */
+.sacred-glow {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  transform: translate(-50%, -50%);
+  width: min(65cqw, 85vw);
+  height: min(65cqw, 75vh);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 140, 0.16) 0%, rgba(240, 196, 106, 0.07) 42%, transparent 70%);
+  filter: blur(25px);
+  pointer-events: none;
+  z-index: 1;
+  animation: sacredPulse 7s ease-in-out infinite alternate;
+}
+@keyframes sacredPulse {
+  0% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.96); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+
+.embers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+.embers span {
+  position: absolute;
+  bottom: -15px;
+  border-radius: 50%;
+  background: #ffe394;
+  box-shadow: 0 0 8px #f0c46a, 0 0 16px rgba(240, 196, 106, 0.9);
+  animation: floatUp 12s infinite linear;
+  opacity: 0;
+}
+.embers span:nth-child(1) { left: 42%; width: 3.5px; height: 3.5px; animation-duration: 9.5s; animation-delay: 0s; }
+.embers span:nth-child(2) { left: 57%; width: 2.5px; height: 2.5px; animation-duration: 11s; animation-delay: 2.2s; }
+.embers span:nth-child(3) { left: 49%; width: 4px; height: 4px; animation-duration: 13.5s; animation-delay: 4.8s; }
+.embers span:nth-child(4) { left: 36%; width: 3px; height: 3px; animation-duration: 10s; animation-delay: 1.2s; }
+.embers span:nth-child(5) { left: 63%; width: 3px; height: 3px; animation-duration: 14s; animation-delay: 6.5s; }
+.embers span:nth-child(6) { left: 52%; width: 2px; height: 2px; animation-duration: 8.5s; animation-delay: 3.5s; }
+.embers span:nth-child(7) { left: 45%; width: 3.5px; height: 3.5px; animation-duration: 12.5s; animation-delay: 7.2s; }
+.embers span:nth-child(8) { left: 59%; width: 2.5px; height: 2.5px; animation-duration: 10.8s; animation-delay: 5.4s; }
+@keyframes floatUp {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  15% { opacity: 0.85; }
+  80% { opacity: 0.8; }
+  100% { transform: translateY(-110vh) translateX(30px); opacity: 0; }
+}
+
+/* ===== Unified Shrine Container (Harmonious Spacing) ===== */
+.shrine {
+  position: absolute;
+  left: 50%;
+  top: 50.5%;
+  transform: translate(-50%, -50%);
+  width: min(60cqw, 92vw);
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  pointer-events: none;
+}
+.shrine > * {
+  pointer-events: auto;
+}
+
+/* Question: Mythological Typography & Reduced Margins */
+.q {
+  width: 100%;
+  max-width: 700px;
+  margin: 0 0 clamp(20px, 3.2cqw, 36px) 0;
+  padding: 0;
+  text-align: center;
+  font-family: var(--q-font);
+  font-weight: 700;
+  font-size: clamp(17px, 2.3cqw, 31px);
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  text-wrap: balance;
+  color: #f3d792;
+  background: linear-gradient(180deg, #fffdf2 0%, #f7d98a 40%, #dfa53c 72%, #b5771f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 1.2cqw rgba(240, 196, 106, 0.65)) drop-shadow(0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.95));
+  z-index: 2;
+}
+html[lang='hi'] .q {
+  font-family: var(--q-font-hi);
+  font-weight: 700;
+  font-size: clamp(18px, 2.4cqw, 32px);
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  z-index: 2;
+}
+
+/* ===== 3. Transparent Input Field with Sacred Ornate Accents ===== */
+.field {
+  position: relative;
+  width: min(34cqw, 86vw);
+  max-width: 480px;
+  height: min(7.6cqw, 56px);
+  min-height: 48px;
+  margin-bottom: clamp(18px, 2.8cqw, 32px);
+  border-radius: 10px;
+  background: rgba(12, 16, 28, 0.48);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  border: 2px solid var(--gold);
+  box-shadow: 
+    0 0 18px rgba(240, 196, 106, 0.38),
+    inset 0 0 14px rgba(240, 196, 106, 0.16);
+  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  z-index: 2;
+}
+
+/* 4 Ornate Golden Corner Accents */
+.field .corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border-color: #ffd978;
+  border-style: solid;
+  z-index: 3;
+  transition: all 0.3s ease;
+  filter: drop-shadow(0 0 4px rgba(240, 196, 106, 0.85));
+}
+.field .corner.tl {
+  top: -3px;
+  left: -3px;
+  border-width: 2.5px 0 0 2.5px;
+  border-top-left-radius: 4px;
+}
+.field .corner.tr {
+  top: -3px;
+  right: -3px;
+  border-width: 2.5px 2.5px 0 0;
+  border-top-right-radius: 4px;
+}
+.field .corner.bl {
+  bottom: -3px;
+  left: -3px;
+  border-width: 0 0 2.5px 2.5px;
+  border-bottom-left-radius: 4px;
+}
+.field .corner.br {
+  bottom: -3px;
+  right: -3px;
+  border-width: 0 2.5px 2.5px 0;
+  border-bottom-right-radius: 4px;
+}
+
+/* Hover and Focus States */
+.field:hover {
+  border-color: #ffe699;
+  box-shadow: 
+    0 0 26px rgba(240, 196, 106, 0.6),
+    inset 0 0 18px rgba(240, 196, 106, 0.28);
+}
+.field:hover .corner {
+  border-color: #fff4d4;
+  filter: drop-shadow(0 0 6px rgba(255, 230, 150, 0.95));
+  transform: scale(1.15);
+}
+
+.field:focus-within {
+  border-color: #ffffff;
+  box-shadow: 
+    0 0 34px rgba(240, 196, 106, 0.8),
+    0 0 65px rgba(240, 196, 106, 0.35),
+    inset 0 0 22px rgba(240, 196, 106, 0.35);
+}
+.field:focus-within .corner {
+  border-color: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 240, 180, 1));
+  transform: scale(1.25);
+}
+
+input {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff6de;
+  caret-color: #ffd77a;
+  font-family: var(--serif2);
+  font-weight: 600;
+  font-size: clamp(15px, 1.8cqw, 22px);
+  text-align: center;
+  padding: 0 1.8cqw;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.95), 0 0 6px rgba(240, 196, 106, 0.5);
+  user-select: text;
+}
+input::placeholder {
+  color: rgba(255, 244, 214, 0.9);
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.85);
+  transition: opacity 0.2s ease;
+}
+.field:focus-within input::placeholder {
+  opacity: 0.72;
+}
+.field.shake {
+  animation: shake 0.45s;
+}
+
+/* ===== 2. Button: Perfectly Sized & Interactive ===== */
+.go-wrap {
+  width: min(26cqw, 70vw);
+  max-width: 360px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.go {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1187 / 254;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1), filter 0.25s ease;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 12px rgba(240, 196, 106, 0.3));
+}
+
+.go img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.go:hover {
+  transform: translateY(-2px) scale(1.028);
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 24px rgba(240, 196, 106, 0.75)) brightness(1.12);
+}
+
+.go:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 8px;
+  filter: drop-shadow(0 0 20px rgba(240, 196, 106, 0.8));
+}
+
+.go:active {
+  transform: translateY(1px) scale(0.98);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 10px rgba(240, 196, 106, 0.45)) brightness(0.95);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Feedback message */
+.msg {
+  margin-top: clamp(14px, 2cqw, 24px);
+  min-height: 24px;
+  text-align: center;
+  font-family: var(--serif2);
+  font-weight: 600;
+  font-size: clamp(14px, 1.8cqw, 23px);
+  letter-spacing: 0.05em;
+  color: var(--gold);
+  text-shadow: 0 0 14px rgba(0, 0, 0, 0.95), 0 0 10px rgba(240, 196, 106, 0.45);
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+.msg.show {
+  opacity: 1;
+}
+.msg.bad {
+  color: var(--error);
+  text-shadow: 0 0 14px rgba(0, 0, 0, 0.95), 0 0 10px rgba(255, 177, 153, 0.4);
+}
+
+/* Flash animation upon completion */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 230, 170, 0.95), rgba(240, 196, 106, 0.4) 45%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.open .flash {
+  animation: flash 1.6s ease-out forwards;
+}
+.open .shrine {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.shake {
+  animation: shake 0.45s;
+}
+@keyframes flash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0.25; }
+}
+@keyframes shake {
+  20% { transform: translateX(-0.8cqw); }
+  40% { transform: translateX(0.8cqw); }
+  60% { transform: translateX(-0.5cqw); }
+  80% { transform: translateX(0.5cqw); }
+  100% { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake, .open .flash, .sacred-glow, .embers span { animation: none; }
+  .open .flash { opacity: 0.3; }
+  .go, .field, .intro { transition: none; }
+}
+
+/* Home & Settings Buttons */
+.home-btn {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  left: 16px;
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(240, 196, 106, 0.75);
+  background: rgba(14, 20, 32, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--gold);
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 10px rgba(240, 196, 106, 0.2);
+  transition: box-shadow 0.25s, transform 0.25s ease;
+}
+.home-btn:hover {
+  box-shadow: 0 0 20px rgba(240, 196, 106, 0.65);
+  transform: scale(1.05);
+  border-color: #fff2c4;
+}
+.home-btn svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+}
+/* Settings Gear & Panels */
+.gear {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  right: 16px;
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(240, 196, 106, 0.75);
+  background: rgba(14, 20, 32, 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--gold);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 0 10px rgba(240, 196, 106, 0.2);
+  transition: box-shadow 0.25s, transform 0.4s ease;
+}
+.gear:hover {
+  box-shadow: 0 0 20px rgba(240, 196, 106, 0.65);
+  transform: rotate(60deg) scale(1.05);
+  border-color: #fff2c4;
+}
+.home-btn:focus-visible, .gear:focus-visible, .seg button:focus-visible, .diary-btn:focus-visible, .close:focus-visible, .intro-btn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+.gear svg {
+  width: 22px;
+  height: 22px;
+}
+.panel {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 68px);
+  right: 16px;
+  z-index: 20;
+  width: min(270px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 18px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(240, 196, 106, 0.65);
+  background: rgba(12, 17, 28, 0.96);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  font-family: 'Cinzel', 'Tiro Devanagari Hindi', Georgia, serif;
+  display: none;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65), 0 0 20px rgba(240, 196, 106, 0.2);
+}
+.panel.open {
+  display: block;
+  animation: panelIn 0.25s ease-out;
+}
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.panel h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+.panel .lbl {
+  margin: 0 0 8px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.seg {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.seg button, .diary-btn {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(240, 196, 106, 0.45);
+  background: rgba(240, 196, 106, 0.05);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.seg button {
+  flex: 1;
+}
+.diary-btn {
+  width: 100%;
+  text-align: left;
+}
+.seg button:hover, .diary-btn:hover {
+  background: rgba(240, 196, 106, 0.16);
+  border-color: var(--gold);
+}
+.seg button[aria-pressed='true'] {
+  background: rgba(240, 196, 106, 0.25);
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 10px rgba(240, 196, 106, 0.3);
+}
+.diary {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 6, 12, 0.82);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.diary.open {
+  display: flex;
+}
+.book {
+  width: min(560px, 100%);
+  max-height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(240, 196, 106, 0.65);
+  background: #121826;
+  color: var(--text);
+  font-family: 'Cinzel', 'Tiro Devanagari Hindi', Georgia, serif;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(240, 196, 106, 0.2);
+  animation: bookIn 0.3s ease-out;
+}
+@keyframes bookIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.book header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.book h3 {
+  margin: 0;
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.book textarea {
+  width: 100%;
+  min-height: 220px;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(240, 196, 106, 0.45);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text);
+  font: 16px/1.6 'Segoe UI', 'Tiro Devanagari Hindi', system-ui, sans-serif;
+  outline: 0;
+}
+.book textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(240, 196, 106, 0.25);
+}
+.close {
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 8px;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.close:hover {
+  transform: scale(1.15);
+  color: #fff2c4;
+}
+
+.next {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2em;
+  padding: 0 6vw;
+  text-align: center;
+  font-family: 'Cinzel', Georgia, serif;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s;
+  z-index: 40;
+}
+.next.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.next h2 {
+  margin: 0;
+  color: var(--gold);
+  font-weight: 600;
+  font-size: clamp(28px, 5vw, 64px);
+  text-shadow: 0 0 0.4em rgba(240, 196, 106, 0.45);
+}
+.next p {
+  margin: 0;
+  color: var(--text);
+  font-weight: 500;
+  font-size: clamp(14px, 1.8vw, 22px);
+  letter-spacing: 0.05em;
+}
+</style>
+</head>
+<body>
+<div class="intro" id="intro" aria-label="Intro video">
+  <video id="introVideo" src="intro.mp4" playsinline autoplay preload="auto"></video>
+</div>
+<a href="../../Homepage/index.html" id="home-btn" class="home-btn" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></a>
+<button class='gear' id='gear' type='button' aria-label='Settings' aria-expanded='false' aria-controls='panel'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/></svg></button>
+<div class='panel' id='panel' role='dialog' aria-labelledby='pTitle'>
+  <h3 id='pTitle' data-i18n='settings'>Settings</h3>
+  <p class='lbl' data-i18n='language'>Language</p>
+  <div class='seg'><button type='button' data-lang='en' aria-pressed='true'>English</button><button type='button' data-lang='hi' aria-pressed='false'>हिन्दी</button></div>
+  <button class='diary-btn' id='diaryOpen' type='button' data-i18n='diary'>Adventure Diary</button>
+</div>
+<div class='diary' id='diary' role='dialog' aria-modal='true' aria-labelledby='dTitle'>
+  <div class='book'>
+    <header><h3 id='dTitle' data-i18n='diary'>Adventure Diary</h3><button class='close' id='diaryClose' type='button' aria-label='Close'>×</button></header>
+    <textarea id='notes' placeholder='Write about your adventure…'></textarea>
+  </div>
+</div>
+<main class="stage" id="stage">
+  <img src="background.jpg" alt="Sacred Gate">
+  <div class="flash"></div>
+  <div class="sacred-glow"></div>
+  <div class="embers" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="shrine">
+    <h1 class="q">The servant warns that moving the Astra will break the what of nature?</h1>
+    <form id="gate" autocomplete="off">
+      <div class="field" id="field">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+        <input id="answer" type="text" placeholder="Type your answer" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="go-wrap">
+        <button class="go" type="submit">
+          <img src="submit-button.png" alt="" draggable="false">
+          <span class="sr" data-i18n="submit">Submit</span>
+        </button>
+      </div>
+    </form>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </div>
+</main> 
+<section class="next" id="next" aria-live="polite">
+</section>
+<script>
+// The correct answer, and the page to open after it.
+const ACCEPTED_ANSWERS = ['balance', 'santulan', 'संतुलन', 'बैलेंस'];
+const TEXT = {
+  en: { q: 'The servant warns that moving the Astra will break the what of nature?', answer: 'balance, Santulan', settings: 'Settings', language: 'Language', diary: 'Adventure Diary', notes: 'Write about your adventure…', placeholder: 'Type your answer', submit: 'Submit', empty: 'Speak a name, traveller.', wrong: 'That isn’t the right answer. Try again.' },
+  hi: { q: 'सेवक चेतावनी देता है कि अस्त्र को हिलाने से प्रकृति का क्या टूट जाएगा ?', answer: 'Santulan, balance', settings: 'सेटिंग्स', language: 'भाषा', diary: 'साहसिक डायरी', notes: 'अपने सफ़र के बारे में लिखो…', placeholder: 'अपना उत्तर लिखो', submit: 'जमा करो', empty: 'कोई नाम बोलो, यात्री।', wrong: 'यह सही उत्तर नहीं है। फिर कोशिश करो।' }
+};
+let lang = 'en';
+const NEXT_URL = "../chp1-winn/chapter1-win.html";
+
+const intro = document.getElementById("intro");
+const introVideo = document.getElementById("introVideo");
+const stage = document.getElementById("stage");
+const field = document.getElementById("field");
+const input = document.getElementById("answer");
+const msg = document.getElementById("msg");
+const nextView = document.getElementById("next");
+let done = false;
+let introFinished = false;
+
+function finishIntro(){
+  if(introFinished) return;
+  introFinished = true;
+  introVideo.pause();
+  intro.classList.add("done");
+  setTimeout(function(){
+    intro.classList.add("gone");
+    input.focus();
+  }, 800);
+}
+
+introVideo.addEventListener("ended", finishIntro);
+introVideo.addEventListener("error", finishIntro);
+intro.addEventListener("click", function(){
+  if(introVideo.muted){
+    introVideo.muted = false;
+    introVideo.play().catch(function(){});
+  }
+});
+
+function startIntro(){
+  const p = introVideo.play();
+  if(p && typeof p.then === "function"){
+    p.catch(function(){
+      introVideo.muted = true;
+      introVideo.play().catch(finishIntro);
+    });
+  }
+}
+startIntro();
+
+function showBlank(){ nextView.style.transition = "none"; nextView.classList.add("show"); }
+function openNext(){
+  window.location.href = NEXT_URL;
+}
+
+function say(text, bad){
+  msg.textContent = text;
+  msg.className = "msg show" + (bad ? " bad" : "");
+}
+
+document.getElementById("gate").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(done) return;
+  const value = input.value.trim().toLowerCase().normalize('NFC');
+  if(!value){ say(TEXT[lang].empty, true); return; }
+  const isMatch = ACCEPTED_ANSWERS.some(ans => ans.toLowerCase().trim().normalize('NFC') === value);
+  if(isMatch){
+    done = true;
+    try {
+      const curDone = parseInt(localStorage.getItem('astras_completed') || '0', 10) || 0;
+      const curProg = parseInt(localStorage.getItem('astrokalp_chapter_progress') || '0', 10) || 0;
+      localStorage.setItem('astras_completed', String(Math.max(curDone, 1)));
+      localStorage.setItem('astrokalp_chapter_progress', String(Math.max(curProg, 1)));
+    } catch(err) {}
+    stage.classList.add("open");
+    openNext();
+  } else {
+    say(TEXT[lang].wrong, true);
+    field.classList.remove("shake"); void field.offsetWidth; field.classList.add("shake");
+    input.select();
+  }
+});
+input.addEventListener("input", function(){ if(msg.classList.contains("bad")) msg.classList.remove("show"); });
+
+// Settings: language + adventure diary
+const gear = document.getElementById('gear');
+const panel = document.getElementById('panel');
+const diary = document.getElementById('diary');
+const notes = document.getElementById('notes');
+
+function setLang(l){
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelector('.q').textContent = TEXT[l].q;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = TEXT[l][el.dataset.i18n]; });
+  notes.placeholder = TEXT[l].notes;
+  input.placeholder = TEXT[l].placeholder;
+  document.querySelectorAll('[data-lang]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.lang === l)); });
+  msg.classList.remove('show');
+  try{ localStorage.setItem('lang', l); }catch(e){}
+}
+function closePanel(){ panel.classList.remove('open'); gear.setAttribute('aria-expanded', 'false'); }
+function closeDiary(){ diary.classList.remove('open'); }
+
+gear.addEventListener('click', function(){
+  const open = panel.classList.toggle('open');
+  gear.setAttribute('aria-expanded', String(open));
+});
+document.addEventListener('click', function(e){
+  if(!panel.contains(e.target) && !gear.contains(e.target)) closePanel();
+});
+document.querySelectorAll('[data-lang]').forEach(function(b){
+  b.addEventListener('click', function(){ setLang(b.dataset.lang); });
+});
+document.getElementById('diaryOpen').addEventListener('click', function(){ closePanel(); diary.classList.add('open'); notes.focus(); });
+document.getElementById('diaryClose').addEventListener('click', closeDiary);
+diary.addEventListener('click', function(e){ if(e.target === diary) closeDiary(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeDiary(); closePanel(); } });
+notes.addEventListener('input', function(){ try{ localStorage.setItem('diary', notes.value); }catch(e){} });
+
+try{
+  notes.value = localStorage.getItem('diary') || '';
+  const saved = localStorage.getItem('lang');
+  if(saved === 'hi' || saved === 'en') setLang(saved);
+}catch(e){}
+</script>
+</body>
+</html>

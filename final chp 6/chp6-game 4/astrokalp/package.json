@@ -1,0 +1,21 @@
+{
+  "name": "astrokalp-awaken-the-five-astras",
+  "version": "1.0.0",
+  "description": "Cinematic 3D Fantasy Adventure Game + 27-Piece Jigsaw Puzzle for Astrokalp",
+  "main": "src/main.js",
+  "type": "module",
+  "scripts": {
+    "start": "npx -y serve .",
+    "dev": "npx -y serve ."
+  },
+  "keywords": [
+    "astrokalp",
+    "game",
+    "threejs",
+    "jigsaw-puzzle",
+    "3d-adventure",
+    "ancient-fantasy"
+  ],
+  "author": "Astrokalp Team",
+  "license": "MIT"
+}

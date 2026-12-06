@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disclaimer | Astrakalpa - DD Team</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Noto+Serif+Devanagari:wght@500;600;700&family=Tiro+Devanagari+Hindi&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --gold-primary: #e2b053;
+      --gold-light: #fbe59d;
+      --gold-bright: #ffe682;
+      --gold-deep: #966b22;
+      --gold-glow: rgba(226, 176, 83, 0.35);
+
+      --obsidian-abyss: #050103;
+      --obsidian-dark: #0c0307;
+      --obsidian-mid: #15060d;
+
+      --crimson-regal: #4d0a11;
+      --crimson-dark: #2a0509;
+
+      --glass-panel: rgba(18, 6, 12, 0.78);
+      --glass-border: rgba(226, 176, 83, 0.35);
+
+      --text-bright: #fff7e0;
+      --text-gold: #fbe59d;
+      --text-ivory: #ece2c8;
+      --text-muted: #b89d74;
+
+      --radius-card: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', 'Noto Serif Devanagari', serif;
+      color: var(--text-ivory);
+      background: var(--obsidian-abyss);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       1. PROCEDURAL ROYAL DARK BACKGROUND SYSTEM (NO VIDEO)
+       ========================================================================== */
+    .bg-canvas-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-gradient {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(130, 20, 30, 0.28) 0%, rgba(60, 8, 14, 0.2) 42%, transparent 75%),
+        radial-gradient(circle at 50% 50%, rgba(40, 6, 10, 0.6) 0%, rgba(12, 3, 6, 0.95) 70%, #050103 100%),
+        linear-gradient(180deg, #0e0307 0%, #050103 100%);
+    }
+
+    /* Jaali Lattice Filigree Mask */
+    .bg-lattice {
+      position: absolute;
+      inset: 0;
+      opacity: 0.08;
+      background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0 L80 40 L40 80 L0 40 Z' fill='none' stroke='%23f5d98a' stroke-width='1' stroke-opacity='0.6'/%3E%3Crect x='15' y='15' width='50' height='50' fill='none' stroke='%23f5d98a' stroke-width='0.8' stroke-opacity='0.45' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='14' fill='none' stroke='%23f5d98a' stroke-width='0.9' stroke-opacity='0.6'/%3E%3Ccircle cx='40' cy='40' r='4' fill='%23f5d98a' fill-opacity='0.5'/%3E%3Ccircle cx='0' cy='0' r='10' fill='none' stroke='%23f5d98a' stroke-width='0.8' stroke-opacity='0.5'/%3E%3Ccircle cx='80' cy='0' r='10' fill='none' stroke='%23f5d98a' stroke-width='0.8' stroke-opacity='0.5'/%3E%3Ccircle cx='0' cy='80' r='10' fill='none' stroke='%23f5d98a' stroke-width='0.8' stroke-opacity='0.5'/%3E%3Ccircle cx='80' cy='80' r='10' fill='none' stroke='%23f5d98a' stroke-width='0.8' stroke-opacity='0.5'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.2) 85%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.2) 85%);
+    }
+
+    /* Four Corner Mandalas */
+    .bg-corner-mandala {
+      position: absolute;
+      width: min(32vmin, 260px);
+      height: min(32vmin, 260px);
+      pointer-events: none;
+      opacity: 0.22;
+      color: var(--gold-light);
+      filter: drop-shadow(0 0 10px rgba(226, 176, 83, 0.28));
+    }
+
+    .bg-corner-mandala.tl {
+      top: -20px;
+      left: -20px;
+    }
+
+    .bg-corner-mandala.tr {
+      top: -20px;
+      right: -20px;
+      transform: scaleX(-1);
+    }
+
+    .bg-corner-mandala.bl {
+      bottom: -20px;
+      left: -20px;
+      transform: scaleY(-1);
+    }
+
+    .bg-corner-mandala.br {
+      bottom: -20px;
+      right: -20px;
+      transform: scale(-1);
+    }
+
+    /* Concentric Sacred Mandalas */
+    .mandala-system {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(130vmin, 1050px);
+      aspect-ratio: 1;
+      pointer-events: none;
+      opacity: 0.22;
+    }
+
+    .mandala-outer {
+      position: absolute;
+      inset: 0;
+      animation: slowOrbit 160s linear infinite;
+      color: var(--gold-light);
+    }
+
+    .mandala-inner {
+      position: absolute;
+      inset: 15%;
+      animation: slowOrbit 100s linear infinite reverse;
+      color: var(--gold-primary);
+      opacity: 0.75;
+    }
+
+    @keyframes slowOrbit {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Pulsing Golden Aura */
+    .divine-aura {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      width: min(90vw, 750px);
+      height: min(90vw, 650px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 126, 34, 0.18) 0%, rgba(212, 160, 55, 0.09) 45%, transparent 72%);
+      filter: blur(45px);
+      animation: auraBreathe 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes auraBreathe {
+      0% {
+        transform: translate(-50%, -50%) scale(0.92);
+        opacity: 0.55;
+      }
+
+      100% {
+        transform: translate(-50%, -50%) scale(1.08);
+        opacity: 0.9;
+      }
+    }
+
+    /* Floating Golden Dust Particles */
+    canvas#emberFx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .vignette-overlay {
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 170px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       2. MAIN CONTENT WRAPPER
+       ========================================================================== */
+    .wrap {
+      position: relative;
+      z-index: 10;
+      width: min(94vw, 820px);
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      padding: 60px 16px 40px;
+      perspective: 1200px;
+    }
+
+    /* ==========================================================================
+       3. ROYAL DISCLAIMER CARD (ONLY THE PARAGRAPH)
+       ========================================================================== */
+    .royal-card {
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 235, 180, 0.14) 0%, transparent 60%),
+        radial-gradient(circle at 10% 20%, rgba(120, 18, 25, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 90% 80%, rgba(70, 10, 15, 0.35) 0%, transparent 50%),
+        linear-gradient(175deg, #33080e 0%, #1e0509 45%, #100205 100%);
+      border-radius: var(--radius-card);
+      padding: 56px 40px 40px;
+      border: 1.5px solid var(--gold-primary);
+      box-shadow:
+        0 35px 85px rgba(0, 0, 0, 0.9),
+        0 15px 35px rgba(0, 0, 0, 0.65),
+        0 0 55px rgba(226, 176, 83, 0.25),
+        inset 0 1px 0 rgba(255, 240, 190, 0.5),
+        inset 0 0 35px rgba(0, 0, 0, 0.7);
+      animation: entranceCard 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+    }
+
+    @keyframes entranceCard {
+      from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.96);
+        filter: blur(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .royal-card::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: calc(var(--radius-card) - 6px);
+      border: 1px solid rgba(245, 217, 138, 0.35);
+      box-shadow:
+        inset 0 0 0 2px rgba(20, 3, 6, 0.7),
+        0 0 12px rgba(226, 176, 83, 0.12);
+      pointer-events: none;
+    }
+
+    /* Corner Flourishes */
+    .corner-flourish {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      pointer-events: none;
+      color: var(--gold-light);
+      filter: drop-shadow(0 0 6px rgba(245, 217, 138, 0.6));
+    }
+
+    .corner-flourish.tl {
+      top: 12px;
+      left: 12px;
+    }
+
+    .corner-flourish.tr {
+      top: 12px;
+      right: 12px;
+      transform: scaleX(-1);
+    }
+
+    .corner-flourish.bl {
+      bottom: 12px;
+      left: 12px;
+      transform: scaleY(-1);
+    }
+
+    .corner-flourish.br {
+      bottom: 12px;
+      right: 12px;
+      transform: scale(-1);
+    }
+
+    /* Top Regal Arch Crest */
+    .imperial-crest {
+      position: absolute;
+      top: -34px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crest-plate {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 38px 11px;
+      background:
+        linear-gradient(180deg, #421f0c 0%, #291105 50%, #160802 100%);
+      border: 1.5px solid #e5bd5e;
+      border-radius: 40px;
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.85),
+        0 0 25px rgba(226, 176, 83, 0.35),
+        inset 0 1px 0 rgba(255, 235, 175, 0.65),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+      white-space: nowrap;
+    }
+
+    .crest-plate::before,
+    .crest-plate::after {
+      content: "✦";
+      font-size: 15px;
+      color: var(--gold-light);
+      text-shadow: 0 0 8px var(--gold-bright);
+    }
+
+    .crest-title {
+      font-family: 'Cinzel Decorative', 'Noto Serif Devanagari', serif;
+      font-weight: 700;
+      font-size: clamp(17px, 3.2vw, 24px);
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fff7dc 0%, #fae190 45%, #d4a037 80%, #aa741b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+      display: inline-block;
+    }
+
+    /* Inner Dark Glass Area */
+    .card-inner {
+      position: relative;
+      background: linear-gradient(160deg, rgba(24, 7, 16, 0.75) 0%, rgba(12, 4, 8, 0.85) 100%);
+      backdrop-filter: blur(14px) saturate(130%);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 0 45px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 240, 190, 0.2),
+        0 10px 30px rgba(0, 0, 0, 0.65);
+      padding: 30px 36px 32px;
+      text-align: center;
+    }
+
+    /* Top Row: Kicker & Language Switcher */
+    .card-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    .kicker {
+      font-family: 'Cinzel', 'Noto Serif Devanagari', serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      text-shadow: 0 0 8px rgba(226, 176, 83, 0.4);
+    }
+
+    /* Dark Glass Language Switcher */
+    .lang-switch-box {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 156px;
+      padding: 3px;
+      border-radius: 8px;
+      background: rgba(8, 2, 5, 0.85);
+      border: 1.5px solid rgba(226, 176, 83, 0.45);
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.6),
+        0 0 10px rgba(226, 176, 83, 0.15);
+      flex-shrink: 0;
+    }
+
+    .lang-glider {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      border-radius: 6px;
+      background:
+        linear-gradient(180deg, #8a1a23 0%, #5e0d14 50%, #3d050a 100%);
+      border: 1px solid rgba(251, 229, 157, 0.4);
+      box-shadow:
+        0 3px 8px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 200, 190, 0.35);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .lang-switch-box[data-active="hi"] .lang-glider {
+      transform: translateX(100%);
+    }
+
+    .lang-btn {
+      position: relative;
+      z-index: 2;
+      height: 30px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 6px;
+      font-family: 'Cinzel', 'Noto Serif Devanagari', serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      transition: color 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lang-btn:hover {
+      color: var(--gold-light);
+    }
+
+    .lang-btn[aria-checked="true"] {
+      color: #fff6db;
+      text-shadow: 0 0 8px rgba(255, 230, 130, 0.6);
+    }
+
+    .lang-btn:focus-visible {
+      outline: 2px solid var(--gold-primary);
+      outline-offset: 2px;
+    }
+
+    .sub {
+      font-family: 'Cinzel', 'Noto Serif Devanagari', serif;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+
+    /* Elegant Golden Divider */
+    .divider {
+      margin: 22px auto 26px;
+      width: 80%;
+      height: 18px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .divider::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(226, 176, 83, 0.7), transparent);
+    }
+
+    .divider span {
+      position: relative;
+      z-index: 2;
+      padding: 0 14px;
+      background: #110408;
+      color: var(--gold-light);
+      font-size: 14px;
+      text-shadow: 0 0 8px var(--gold-bright);
+    }
+
+    /* ==========================================================================
+       4. THE PARAGRAPH (FOCUSED & BEAUTIFULLY STYLED)
+       ========================================================================== */
+    .para-box {
+      background: rgba(8, 2, 5, 0.65);
+      border: 1px solid rgba(226, 176, 83, 0.28);
+      border-radius: 12px;
+      padding: 26px 32px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    p.text {
+      font-family: 'Cormorant Garamond', 'Noto Serif Devanagari', serif;
+      font-weight: 600;
+      font-size: clamp(18px, 2.3vw, 22px);
+      line-height: 1.95;
+      color: var(--text-ivory);
+      text-align: justify;
+      text-align-last: center;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      transition: opacity 0.25s ease;
+    }
+
+    p.text.hi {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-weight: 500;
+      line-height: 2.1;
+      font-size: clamp(17px, 2.2vw, 21px);
+    }
+
+    p.text.out {
+      opacity: 0;
+    }
+
+    p.text b {
+      color: var(--gold-bright);
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(255, 230, 130, 0.45);
+    }
+
+    .foot {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(226, 176, 83, 0.25);
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.35em;
+      font-size: 11px;
+      color: var(--gold-primary);
+      opacity: 0.85;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       5. ROYAL ACTION START BUTTON
+       ========================================================================== */
+    .royal-submit-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-width: 250px;
+      height: 54px;
+      padding: 0 46px;
+      border: 1.5px solid #d4a037;
+      border-radius: 9px;
+      cursor: pointer;
+      overflow: hidden;
+      font-family: 'Cinzel', 'Noto Serif Devanagari', serif;
+      font-size: 18px;
+      letter-spacing: 0.2em;
+      color: #2b1202;
+      font-weight: 800;
+      text-transform: uppercase;
+      background:
+        repeating-linear-gradient(95deg, rgba(90, 50, 15, 0.08) 0 2px, transparent 2px 7px),
+        linear-gradient(180deg, #fbe39f 0%, #e6b359 45%, #c78f35 85%, #ad7626 100%);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.65),
+        0 0 26px rgba(226, 176, 83, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        inset 0 -2px 0 rgba(90, 50, 15, 0.4);
+      text-shadow: 0 1px 0 rgba(255, 245, 215, 0.8);
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s, filter 0.2s;
+      animation: entranceCard 1.1s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .royal-submit-btn.hi {
+      font-family: 'Noto Serif Devanagari', serif;
+      letter-spacing: 0.08em;
+      font-size: 20px;
+    }
+
+    .royal-submit-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.8),
+        0 0 34px rgba(226, 176, 83, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .royal-submit-btn:active {
+      transform: translateY(1px);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.7),
+        inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .royal-submit-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+      transform: skewX(-25deg);
+      animation: buttonShine 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes buttonShine {
+
+      0%,
+      65% {
+        left: -100%;
+      }
+
+      100% {
+        left: 160%;
+      }
+    }
+
+    .btn-arrow-ico {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2.5;
+      transition: transform 0.25s ease;
+    }
+
+    .royal-submit-btn:hover .btn-arrow-ico {
+      transform: translateX(4px);
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transform: scale(0);
+      animation: rippleFx 0.65s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleFx {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Portal Outgoing Transition Overlay */
+    .portal-transit-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at center, rgba(60, 8, 14, 0.96) 0%, rgba(5, 1, 3, 0.99) 80%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .portal-transit-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .transit-crest {
+      font-size: 50px;
+      color: var(--gold-light);
+      filter: drop-shadow(0 0 16px var(--gold-bright));
+      animation: crestSpin 1.4s ease-in-out infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes crestSpin {
+      0% {
+        transform: scale(0.9) rotate(0deg);
+      }
+
+      50% {
+        transform: scale(1.15) rotate(180deg);
+      }
+
+      100% {
+        transform: scale(0.9) rotate(360deg);
+      }
+    }
+
+    .transit-text {
+      font-family: 'Cinzel Decorative', 'Noto Serif Devanagari', serif;
+      font-size: 22px;
+      color: var(--gold-bright);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8), 0 0 20px rgba(226, 176, 83, 0.4);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE ADAPTATIONS
+       ========================================================================== */
+    @media (max-width: 650px) {
+      .wrap {
+        padding: 50px 10px 30px;
+        gap: 24px;
+      }
+
+      .royal-card {
+        padding: 44px 14px 20px;
+      }
+
+      .card-inner {
+        padding: 22px 16px 20px;
+      }
+
+      .card-topbar {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .kicker {
+        letter-spacing: 0.2em;
+        text-align: center;
+      }
+
+      .crest-plate {
+        padding: 8px 24px;
+      }
+
+      .crest-title {
+        font-size: 15px;
+        letter-spacing: 0.14em;
+      }
+
+      .para-box {
+        padding: 18px 16px;
+      }
+
+      p.text {
+        text-align: center;
+        font-size: 16px;
+        line-height: 1.8;
+      }
+
+      .royal-submit-btn {
+        min-width: 210px;
+        padding: 0 32px;
+        height: 48px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ==========================================================================
+     1. PROCEDURAL ROYAL DARK BACKGROUND SYSTEM (NO VIDEO DEPENDENCY)
+     ========================================================================== -->
+  <div class="bg-canvas-wrap" aria-hidden="true">
+    <div class="bg-gradient"></div>
+    <div class="bg-lattice"></div>
+
+    <!-- Grand Corner Mandalas -->
+    <svg class="bg-corner-mandala tl" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+      <circle cx="0" cy="0" r="180" stroke-dasharray="3 5" />
+      <circle cx="0" cy="0" r="145" />
+      <circle cx="0" cy="0" r="115" stroke-dasharray="2 4" />
+      <circle cx="0" cy="0" r="85" />
+      <circle cx="0" cy="0" r="50" stroke-dasharray="4 4" />
+      <path d="M 0 0 L 170 170" stroke-width="0.8" opacity="0.6" />
+      <path d="M 0 0 L 180 90" stroke-width="0.6" opacity="0.4" />
+      <path d="M 0 0 L 90 180" stroke-width="0.6" opacity="0.4" />
+    </svg>
+    <svg class="bg-corner-mandala tr" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+      <circle cx="0" cy="0" r="180" stroke-dasharray="3 5" />
+      <circle cx="0" cy="0" r="145" />
+      <circle cx="0" cy="0" r="115" stroke-dasharray="2 4" />
+      <circle cx="0" cy="0" r="85" />
+      <circle cx="0" cy="0" r="50" stroke-dasharray="4 4" />
+      <path d="M 0 0 L 170 170" stroke-width="0.8" opacity="0.6" />
+      <path d="M 0 0 L 180 90" stroke-width="0.6" opacity="0.4" />
+      <path d="M 0 0 L 90 180" stroke-width="0.6" opacity="0.4" />
+    </svg>
+    <svg class="bg-corner-mandala bl" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+      <circle cx="0" cy="0" r="180" stroke-dasharray="3 5" />
+      <circle cx="0" cy="0" r="145" />
+      <circle cx="0" cy="0" r="115" stroke-dasharray="2 4" />
+      <circle cx="0" cy="0" r="85" />
+      <circle cx="0" cy="0" r="50" stroke-dasharray="4 4" />
+      <path d="M 0 0 L 170 170" stroke-width="0.8" opacity="0.6" />
+      <path d="M 0 0 L 180 90" stroke-width="0.6" opacity="0.4" />
+      <path d="M 0 0 L 90 180" stroke-width="0.6" opacity="0.4" />
+    </svg>
+    <svg class="bg-corner-mandala br" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.2">
+      <circle cx="0" cy="0" r="180" stroke-dasharray="3 5" />
+      <circle cx="0" cy="0" r="145" />
+      <circle cx="0" cy="0" r="115" stroke-dasharray="2 4" />
+      <circle cx="0" cy="0" r="85" />
+      <circle cx="0" cy="0" r="50" stroke-dasharray="4 4" />
+      <path d="M 0 0 L 170 170" stroke-width="0.8" opacity="0.6" />
+      <path d="M 0 0 L 180 90" stroke-width="0.6" opacity="0.4" />
+      <path d="M 0 0 L 90 180" stroke-width="0.6" opacity="0.4" />
+    </svg>
+
+    <div class="divine-aura"></div>
+
+    <!-- Sacred Rotating Mandalas -->
+    <div class="mandala-system">
+      <svg class="mandala-outer" viewBox="-260 -260 520 520" fill="none" stroke="currentColor" stroke-width="1">
+        <circle r="240" stroke-dasharray="2 6" opacity="0.75" />
+        <circle r="225" opacity="0.9" />
+        <circle r="195" opacity="0.6" />
+        <g id="mandalaPetalsOuter"></g>
+        <circle r="150" stroke-dasharray="4 4" opacity="0.8" />
+      </svg>
+
+      <svg class="mandala-inner" viewBox="-200 -200 400 400" fill="none" stroke="currentColor" stroke-width="1">
+        <circle r="180" opacity="0.9" />
+        <circle r="160" stroke-dasharray="3 5" />
+        <g id="mandalaPetalsInner"></g>
+        <circle r="100" opacity="0.75" />
+        <circle r="50" stroke-dasharray="2 4" />
+        <circle r="12" fill="currentColor" opacity="0.5" />
+      </svg>
+    </div>
+
+    <!-- Interactive Floating Golden Embers -->
+    <canvas id="emberFx"></canvas>
+
+    <div class="vignette-overlay"></div>
+  </div>
+
+  <!-- ==========================================================================
+     2. MAIN CONTENT AREA
+     ========================================================================== -->
+  <div class="wrap">
+    <main class="royal-card" id="royalCard">
+
+      <!-- Traditional Corner Flourishes -->
+      <svg class="corner-flourish tl" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M 4 36 L 4 10 C 4 6.7 6.7 4 10 4 L 36 4" />
+        <path d="M 10 30 L 10 12 C 10 10.9 10.9 10 12 10 L 30 10" />
+        <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner-flourish tr" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M 4 36 L 4 10 C 4 6.7 6.7 4 10 4 L 36 4" />
+        <path d="M 10 30 L 10 12 C 10 10.9 10.9 10 12 10 L 30 10" />
+        <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner-flourish bl" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M 4 36 L 4 10 C 4 6.7 6.7 4 10 4 L 36 4" />
+        <path d="M 10 30 L 10 12 C 10 10.9 10.9 10 12 10 L 30 10" />
+        <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+      <svg class="corner-flourish br" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M 4 36 L 4 10 C 4 6.7 6.7 4 10 4 L 36 4" />
+        <path d="M 10 30 L 10 12 C 10 10.9 10.9 10 12 10 L 30 10" />
+        <circle cx="16" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+
+      <!-- Top Regal Arch Crest Badge -->
+      <div class="imperial-crest">
+        <div class="crest-plate">
+          <h1 class="crest-title" id="crestTitle">DISCLAIMER</h1>
+        </div>
+      </div>
+
+      <!-- Inner Glass Container (Clean Paragraph Focus) -->
+      <div class="card-inner">
+        <!-- Top row: Kicker & Language Switcher -->
+        <div class="card-topbar">
+          <div class="kicker" id="kicker">DD TEAM PRESENTS</div>
+          
+          <div class="lang-switch-box" id="langSwitchBox" role="radiogroup" aria-label="Select Language" data-active="en">
+            <span class="lang-glider" aria-hidden="true"></span>
+            <button type="button" class="lang-btn" id="btnLangEn" role="radio" aria-checked="true" data-lang="en">English</button>
+            <button type="button" class="lang-btn" id="btnLangHi" role="radio" aria-checked="false" data-lang="hi">हिन्दी</button>
+          </div>
+        </div>
+
+        <div class="sub" id="sub">PLEASE READ BEFORE YOU PLAY</div>
+
+        <div class="divider" aria-hidden="true">
+          <span>✦</span>
+        </div>
+
+        <!-- THE PARAGRAPH -->
+        <div class="para-box">
+          <p class="text" id="para"></p>
+        </div>
+
+        <div class="foot">© DD TEAM</div>
+      </div>
+    </main>
+
+    <!-- Golden Action Start Button -->
+    <button type="button" class="royal-submit-btn" id="startBtn">
+      <span id="btnText">Aarambha</span>
+      <svg class="btn-arrow-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Portal Outgoing Transition -->
+  <div class="portal-transit-overlay" id="transitOverlay" aria-hidden="true">
+    <div class="transit-crest">✦</div>
+    <div class="transit-text" id="transitText">Entering Realm...</div>
+  </div>
+
+  <!-- ==========================================================================
+     3. JAVASCRIPT ANIMATIONS & APPLICATION LOGIC
+     ========================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* --------------------------------------------------------------------------
+         A. PROCEDURAL MANDALA GENERATOR
+         -------------------------------------------------------------------------- */
+      const NS = 'http://www.w3.org/2000/svg';
+
+      // Outer mandala petals
+      const petalsOuter = document.getElementById('mandalaPetalsOuter');
+      if (petalsOuter) {
+        const totalOuter = 24;
+        for (let i = 0; i < totalOuter; i++) {
+          const angle = (360 / totalOuter) * i;
+          const path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', 'M0 -150 C 25 -175, 25 -215, 0 -235 C -25 -215, -25 -175, 0 -150 Z');
+          path.setAttribute('transform', `rotate(${angle})`);
+          path.setAttribute('fill', 'rgba(226, 176, 83, 0.05)');
+          path.setAttribute('stroke', '#e2b053');
+          path.setAttribute('stroke-width', '0.7');
+          petalsOuter.appendChild(path);
+        }
+      }
+
+      // Inner mandala petals
+      const petalsInner = document.getElementById('mandalaPetalsInner');
+      if (petalsInner) {
+        const totalInner = 16;
+        for (let i = 0; i < totalInner; i++) {
+          const angle = (360 / totalInner) * i;
+          const path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', 'M0 -100 C 18 -118, 18 -148, 0 -160 C -18 -148, -18 -118, 0 -100 Z');
+          path.setAttribute('transform', `rotate(${angle})`);
+          path.setAttribute('fill', 'rgba(230, 126, 34, 0.06)');
+          path.setAttribute('stroke', '#fbe59d');
+          path.setAttribute('stroke-width', '0.8');
+          petalsInner.appendChild(path);
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+         B. FLOATING GOLDEN EMBERS FX (CANVAS ENGINE)
+         -------------------------------------------------------------------------- */
+      const canvas = document.getElementById('emberFx');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        let width = 0;
+        let height = 0;
+        const emberCount = 55;
+        const embers = [];
+
+        const resizeCanvas = () => {
+          width = canvas.width = window.innerWidth;
+          height = canvas.height = window.innerHeight;
+        };
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const createEmber = (initial) => ({
+          x: Math.random() * width,
+          y: initial ? Math.random() * height : height + 15,
+          radius: Math.random() * 2 + 0.6,
+          speedY: Math.random() * 0.7 + 0.25,
+          speedX: (Math.random() - 0.5) * 0.4,
+          hue: Math.random() * 32 + 35, // Golden / Amber hues (35 - 67)
+          lightness: Math.random() * 25 + 65,
+          alpha: Math.random() * 0.6 + 0.25,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: Math.random() * 0.025 + 0.01
+        });
+
+        for (let i = 0; i < emberCount; i++) {
+          embers.push(createEmber(true));
+        }
+
+        const animateEmbers = () => {
+          ctx.clearRect(0, 0, width, height);
+
+          for (let i = 0; i < embers.length; i++) {
+            const p = embers[i];
+            p.y -= p.speedY;
+            p.wobble += p.wobbleSpeed;
+            p.x += Math.sin(p.wobble) * 0.45 + p.speedX;
+
+            const fadeRatio = Math.min(1, p.y / (height * 0.35));
+            const currentAlpha = p.alpha * Math.max(0, fadeRatio);
+
+            const glowRadius = p.radius * 4;
+            const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowRadius);
+            gradient.addColorStop(0, `hsla(${p.hue}, 95%, ${p.lightness}%, ${currentAlpha})`);
+            gradient.addColorStop(0.35, `hsla(${p.hue}, 90%, 55%, ${currentAlpha * 0.4})`);
+            gradient.addColorStop(1, `hsla(${p.hue}, 90%, 40%, 0)`);
+
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, glowRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Core bright spark
+            ctx.fillStyle = `hsla(50, 100%, 92%, ${currentAlpha})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius * 0.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (p.y < -20 || p.x < -30 || p.x > width + 30) {
+              embers[i] = createEmber(false);
+            }
+          }
+
+          requestAnimationFrame(animateEmbers);
+        };
+
+        animateEmbers();
+      }
+
+      /* --------------------------------------------------------------------------
+         C. CARD SUBTLE MOUSE PARALLAX TILT
+         -------------------------------------------------------------------------- */
+      const cardEl = document.getElementById('royalCard');
+      if (cardEl && window.matchMedia('(pointer: fine)').matches) {
+        let targetX = 0;
+        let targetY = 0;
+        let currentX = 0;
+        let currentY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+          const halfW = window.innerWidth / 2;
+          const halfH = window.innerHeight / 2;
+          targetX = ((e.clientX - halfW) / halfW) * 3.5;
+          targetY = ((e.clientY - halfH) / halfH) * -3.5;
+        });
+
+        const updateTilt = () => {
+          currentX += (targetX - currentX) * 0.08;
+          currentY += (targetY - currentY) * 0.08;
+          cardEl.style.transform = `rotateY(${currentX.toFixed(2)}deg) rotateX(${currentY.toFixed(2)}deg)`;
+          requestAnimationFrame(updateTilt);
+        };
+        updateTilt();
+      }
+
+      /* --------------------------------------------------------------------------
+         D. BILINGUAL CONTENT & LANGUAGE SWITCHER
+         -------------------------------------------------------------------------- */
+      const TEXT_DATA = {
+        en: {
+          crest: 'DISCLAIMER',
+          kicker: 'DD TEAM PRESENTS',
+          sub: 'PLEASE READ BEFORE YOU PLAY',
+          para: 'Every story, event, character and dialogue shown in this game is <b>entirely fictional</b> and has been created by <b>DD Team</b>. Some characters or symbols may be inspired by real figures, but the storyline itself is not real and has no connection with any actual legend, history or event. Please do not treat it as true. We have no intention of hurting the sentiments of any religion, community, person or belief; this game is made purely for entertainment. If anyone feels uncomfortable unknowingly, we sincerely apologise.',
+          btn: 'Aarambha',
+          transit: 'Entering Realm...'
+        },
+        hi: {
+          crest: 'अस्वीकरण',
+          kicker: 'डीडी टीम प्रस्तुत करती है',
+          sub: 'खेलने से पहले अवश्य पढ़ें',
+          para: 'इस गेम में दिखाई गई सभी कहानियाँ, घटनाएँ, पात्र और संवाद <b>पूरी तरह काल्पनिक</b> हैं और इन्हें <b>DD Team</b> ने स्वयं बनाया है। कुछ पात्र या प्रतीक वास्तविक व्यक्तित्वों से प्रेरित हो सकते हैं, लेकिन उनकी कहानी वास्तविक नहीं है और इसका किसी भी असली कथा, इतिहास या घटना से कोई संबंध नहीं है। कृपया इसे सच न समझें। हमारा उद्देश्य किसी भी धर्म, समुदाय, व्यक्ति या मान्यता की भावनाओं को ठेस पहुँचाना नहीं है; यह गेम केवल मनोरंजन के लिए बनाया गया है। यदि अनजाने में किसी को कोई असुविधा हुई हो, तो हम क्षमा चाहते हैं।',
+          btn: 'आरंभ करें',
+          transit: 'आरंभ हो रहा है...'
+        }
+      };
+
+      const crestTitle = document.getElementById('crestTitle');
+      const kickerEl = document.getElementById('kicker');
+      const subEl = document.getElementById('sub');
+      const paraEl = document.getElementById('para');
+      const btnText = document.getElementById('btnText');
+      const startBtn = document.getElementById('startBtn');
+      const transitText = document.getElementById('transitText');
+      const langSwitchBox = document.getElementById('langSwitchBox');
+      const btnLangEn = document.getElementById('btnLangEn');
+      const btnLangHi = document.getElementById('btnLangHi');
+
+      let currentLang = 'en';
+      const syncLanguageKeys = (langVal) => {
+        const l = (langVal === 'hi' || langVal === 'Hindi') ? 'hi' : 'en';
+        try {
+          localStorage.setItem('lang', l);
+          localStorage.setItem('dd-lang', l);
+          localStorage.setItem('preferredLanguage', l);
+          localStorage.setItem('story_language', l);
+          localStorage.setItem('language', l);
+          localStorage.setItem('astras_lang', l);
+        } catch (_) { }
+      };
+      try {
+        const saved = localStorage.getItem('lang')
+          || localStorage.getItem('dd-lang')
+          || localStorage.getItem('preferredLanguage')
+          || localStorage.getItem('story_language')
+          || localStorage.getItem('language')
+          || localStorage.getItem('astras_lang');
+        if (saved === 'hi' || saved === 'Hindi') currentLang = 'hi';
+        else if (saved === 'en' || saved === 'English') currentLang = 'en';
+      } catch (_) { }
+
+      const applyLanguage = (lang, animate = false) => {
+        currentLang = (lang === 'hi' || lang === 'Hindi') ? 'hi' : 'en';
+        const d = TEXT_DATA[currentLang] || TEXT_DATA.en;
+
+        const updateContent = () => {
+          crestTitle.textContent = d.crest;
+          kickerEl.textContent = d.kicker;
+          subEl.textContent = d.sub;
+          paraEl.innerHTML = d.para;
+          btnText.textContent = d.btn;
+          transitText.textContent = d.transit;
+
+          paraEl.classList.toggle('hi', currentLang === 'hi');
+          startBtn.classList.toggle('hi', currentLang === 'hi');
+          kickerEl.style.fontFamily = currentLang === 'hi' ? "'Noto Serif Devanagari', serif" : '';
+          kickerEl.style.letterSpacing = currentLang === 'hi' ? '0.15em' : '';
+
+          langSwitchBox.dataset.active = currentLang;
+          btnLangEn.setAttribute('aria-checked', currentLang === 'en');
+          btnLangHi.setAttribute('aria-checked', currentLang === 'hi');
+          document.documentElement.lang = currentLang;
+
+          paraEl.classList.remove('out');
+        };
+
+        if (animate) {
+          paraEl.classList.add('out');
+          setTimeout(updateContent, 200);
+        } else {
+          updateContent();
+        }
+
+        syncLanguageKeys(currentLang);
+      };
+
+      btnLangEn.addEventListener('click', () => applyLanguage('en', true));
+      btnLangHi.addEventListener('click', () => applyLanguage('hi', true));
+      applyLanguage(currentLang, false);
+
+      /* --------------------------------------------------------------------------
+         E. BUTTON RIPPLE & NAVIGATION
+         -------------------------------------------------------------------------- */
+      const transitOverlay = document.getElementById('transitOverlay');
+      const START_URL = '../intro-video/index.html';
+      let transitioning = false;
+
+      const proceedToGame = () => {
+        if (transitioning) return;
+        transitioning = true;
+        syncLanguageKeys(currentLang);
+        transitOverlay.classList.add('active');
+
+        setTimeout(() => {
+          window.location.href = START_URL;
+        }, 900);
+      };
+
+      startBtn.addEventListener('click', function (e) {
+        const rect = startBtn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        startBtn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 700);
+
+        proceedToGame();
+      });
+
+      startBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        proceedToGame();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (['Enter', ' '].includes(e.key) && !['BUTTON', 'INPUT'].includes(document.activeElement?.tagName)) {
+          e.preventDefault();
+          proceedToGame();
+        }
+      });
+
+    })();
+  </script>
+</body>
+
+</html>

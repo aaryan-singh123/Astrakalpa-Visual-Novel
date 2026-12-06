@@ -1,0 +1,130 @@
+Chp1-bg1 Background: The sacred temple of the Earth Astra. A radiant Astra rests at the center, surrounded by ancient walls covered in thick roots. Kaaldhar sits in deep meditation.
+Chp1-1 Kaaldhar: What is this energy? I have never felt anything like it before.
+Chp1-2 Kaaldhar: What are you trying to show me?
+Chp1-3 Kaaldhar: These forests... The trees that have been the lungs of this Earth for centuries... Have they really been cut down like this?
+Chp1-4 Kaaldhar: The rivers that the Water Guardian once protected with their own hands... Now poison flows through them.
+Chp1-4 Kaaldhar: Even the air is no longer safe... Poison has contaminated the very air that Vayu once protected.
+Chp1-6 Kaaldhar: No... The forests, the rivers... Humanity is destroying its own world.
+Chp1-2 Kaaldhar: What is happening...? Is everything coming to an end?
+Chp2-7 Kaaldhar: I believed humans would learn from their mistakes. But every time, greed prevails.
+Chp1-8 Kaaldhar: Every time, their hunger for power blinds them even further.
+Chp1-9 Kaaldhar: If this future comes to pass, it won't be just a few people who perish... The entire human civilization will be wiped out.
+Chp1-10 Kaaldhar: For all these years, I have protected the Astra. But am I supposed to stand by and watch until everything is destroyed?
+Chp1-11 Kaaldhar: No. I cannot allow this destruction to happen.
+Chp1-12 Kaaldhar: I must speak with the other Guardians. They, too, are protectors of the Astras. Perhaps together, we can change this future.
+Chp1-13 Kaaldhar: But if they refuse to listen to me as well... then I will have to find another way.
+Chp1-bg2 Background: Kaaldhar meets each of the four Guardians one by one, but every time, he receives the same response: "Wait."
+Chp1-bg3 Background: The final meeting takes place in an ancient assembly hall, where the Guardians of Water, Wind, Fire, and Sky stand together.
+Chp1-14 Water Guardian: Kaaldhar, why have you summoned us here so urgently? The concern on your face is unmistakable.
+Chp1-15 Kaaldhar: It is not concern, Water Guardian. It is fear. A fear I have never experienced before.
+Chp1-15 Kaaldhar: Through the Earth Astra, I have witnessed a future. Driven by their greed, humans will destroy forests, rivers, and all of nature.
+Chp1-16 Wind Guardian: Visions of the future do not always reveal a single path, Kaaldhar. It is possible that what you saw is only one of many possible outcomes.
+Chp1-15 Kaaldhar: I have seen wars. I have seen pollution. I have seen humanity turn its own world into a place unfit for life.
+Chp1-17 Fire Guardian: Then what exactly do you want from us? Should we interfere in every decision humanity makes?
+Chp1-15 Kaaldhar: I want us to use our powers to stop them. We must place restrictions on their destructive decisions.
+Chp1-15 Kaaldhar: We must not allow them to do anything that could bring about the destruction of the Earth.
+Chp1-18 Sky Guardian: And who will decide what every human being is allowed to do? You?
+Chp1-15 Kaaldhar: If necessary, then yes. If stopping a few can save the entire world, I am willing to take on that responsibility.
+Chp1-14 Water Guardian: There is a difference between responsibility and control, Kaaldhar. Our duty is to protect the Astras, not to rule over the lives of every human being.
+Chp1-15 Kaaldhar: And what if, while fulfilling our duty, we stand by and watch the entire world perish?
+Chp1-16Wind Guardian: We must give humans the opportunity to learn from their mistakes. Taking away their freedom cannot be the answer to every mistake they make.
+Chp1-17Fire Guardian: You are holding all of humanity responsible for a future that may never come to pass.
+Chp1-15 Kaaldhar: May never come to pass? You haven't seen what I have seen!
+Chp1-15Kaaldhar: I have seen cities engulfed in flames! I have seen rivers run dry!
+Chp1-18Sky Guardian: We understand your fear. But decisions driven by fear are not always the right ones.
+Chp1-15Kaaldhar: So you will simply wait until it all happens?
+Chp1-14 Water Guardian: We cannot cross the boundaries of our duty.
+Chp1-15Kaaldhar: Duty... duty... That is all you ever talk about. And all the while, the Earth will continue to die.
+Chp1-15Kaaldhar: Very well. By the time you realize your mistake, it may already be too late.
+Chp1-16Wind Guardian: Kaaldhar, do not walk this path alone.
+Chp1-15Kaaldhar: You have chosen your path. Now I must choose mine.
+Chp1-19 (Kaaldhar walks out of the assembly hall. The Guardians exchange worried glances.)
+Chp1-20Fire Guardian: Are we making a mistake?
+Chp1-21Water Guardian: Perhaps... Only time will tell.
+Chp1-22Background: Night falls. Inside the Temple of the Earth Astra, a few attendants and disciples stand near the entrance, holding oil lamps. Kaaldhar approaches the Astra alone. This is the Astra entrusted to his protection.
+Chp1-23Attendant: Guardian! Why have you come so close to the Astra at this hour? We heard that the other Guardians refused to agree with you.
+Chp1-24Kaaldhar: They did. And that is why I will no longer wait for anyone's permission.
+Chp1-25Attendant: What are you planning to do? If the Astra is removed from its place, the balance of nature will be destroyed!
+Chp1-26Kaaldhar: The balance has already begun to collapse. I have seen how humans are destroying it.
+Chp1-27Attendant: The future is a warning, Guardian, not a certainty. You were the one who taught us that.
+Chp1-28Kaaldhar: And I still believe that warnings must be heeded. But listening to a warning does not mean sitting idle and doing nothing.
+Chp1-29Attendant: We cannot raise our hands against you. You are our Guardian. But we cannot simply stand by and watch you do this either!
+Chp1-30Kaaldhar: Do not try to stop me. I have not come here to fight you.
+Chp1-31Disciple: Guardian, please stop! You taught us that protecting the Astra is our sacred duty!
+Chp1-32Kaaldhar: And that is exactly why I am doing this. Step aside.
+Chp1-33Background: The attendants move out of Kaaldhar's way, and he enters the Temple of the Earth Astra.
+
+chp1-G1 >>> KAALDHAR GAME <<<
+(The Kaaldhar game sequence will take place here.)
+
+Chp1-34 (Kaaldhar approaches the Astra. As its Guardian, he takes possession of the Earth Astra. The temple begins to tremble. Cracks spread across its walls. The attendants step back in panic.)
+Chp1-35 Attendant: The Astra has been removed from its place... The ground is shaking!
+Chp1-36 Disciple: The temple is going to collapse! Run!
+Chp1-37 Kaaldhar: (Holding the Astra in his hands) I will restore the balance. But first, I must stop humanity.
+Chp1-38 Attendant: Guardian, stop! This path leads only to destruction!
+Chp1-39 Kaaldhar: Perhaps it does. But I can see no other way.
+Chp1-40 (Kaaldhar leaves the temple. Deep cracks begin to spread across the ground.)
+
+Chp1-41 Background: A remote village. Aariv is working near his house when the ground suddenly begins to shake. Utensils fall to the floor, and people rush out of their homes.
+Chp1-42 Villager: Earthquake! Earthquake! Everyone, get out of your houses!
+Chp1-43 Village Woman: Look at the ground! It's cracking! Grab the children!
+Chp1-44 Villager: Get back! The walls could collapse!
+Chp1-45 (Aariv places his hand on the ground, trying to steady himself. Suddenly, one of the five symbols on his hand begins to glow.)
+Chp1-46 Aariv: Ahh! This mark on my hand... Why has it suddenly started burning?
+Chp1-47 (A vision appears before his eyes: a mysterious man standing in the darkness, holding a glowing Astra in his hand, while the Earth around him slowly withers away.)
+Chp1-47Aariv: Who is that shadowy figure? What is he holding?
+Chp1-48Aariv: These trees... this land... Why is everything withering away?
+Chp1-49(The vision suddenly fades. Aariv collapses to his knees. His grandmother rushes to his side.)
+Chp1-49Grandmother: Aariv! What happened, child? Why have you gone so pale?
+Chp1-49Aariv: I don't know, Grandmother. I saw a dark figure... and then it felt as though the Earth itself was dying.
+Chp1-50Grandmother: The mark on your hand... Has it ever glowed like this before?
+Chp1-51Aariv: No. These marks have been on my hand since childhood, but this is the first time I've felt such intense pain from them.
+Chp1-52Grandmother: So, the day I have been trying to protect you from has finally arrived...
+Chp1-53Aariv: What day, Grandmother? What do you know?
+Chp1-54Grandmother: The time has come for you to learn the truth. Come inside.
+Chp1-bg55 Background: Inside the house, an oil lamp flickers. Grandmother opens an old wooden chest. Inside are clothes, ancient letters, and an old piece of cloth bearing five symbols.  
+Chp1-56 Aariv: Grandmother, what have you been hiding from me? Why are there five marks on my hand?
+Chp1-64Aariv: And this cloth? It has the same five symbols on it.
+
+Chp1-66 Aariv: Its Looking good on Me 
+Chp1-57Grandmother: You belong to an ancient lineage of Guardians, 
+Chp1-67 Aariv. Your ancestors knew the secrets of the Astras and their Guardians.
+Chp1-58Aariv: A lineage of Guardians? But no one in our family has ever spoken about anything like this.
+Chp1-67Grandmother: That's because your parents and ancestors devoted their lives to protecting these secrets. They never wanted the knowledge of the Astras to fall into the wrong hands.
+Chp1-60Aariv: So my parents... they knew about all this too?
+Chp1-61Grandmother: Yes, child. Your family's history was kept hidden from you because we wanted you to live an ordinary life, just like any other child.
+Chp1-62Aariv: And what about these five marks?
+Chp1-63Grandmother: They are part of an ancient bond connected to the five Astras. You must discover their true meaning on your journey.
+Chp1-64Grandmother: This is an ancient map passed down through the Guardian lineage. It bears the symbols of all five Shakti Peeths.
+Chp1-68 Aariv: Grandmother, what kind of map is this?
+Chp1-69 Grandmother: It is a map of the five powers.
+Chp1-70 Aariv: I don't understand any of this.
+Chp1-71 Grandmother: You are the one who must understand it.
+
+>>> MAP GAME <<<
+(Yahan aapka Map wala game aayega.)
+
+Chp1-72 Aariv: I understand, Grandmother.
+Chp1-73 Aariv: Grandmother, why is the Earth trembling today? Could these marks have something to do with it?
+Chp1-74 Grandmother: The Earth Astra has been stolen from its sacred resting place. The moment it was removed, the balance of nature began to collapse.
+Chp1-75 Aariv: Who stole it?
+Chp1-76 Grandmother: I don't know, Aariv. I have no idea who took the Astra.
+Chp1-77 Grandmother: And there is something else you must remember. The ancient legends speak of another power — the Divya Astra.
+Chp1-78 Grandmother: It is said that when all five Astras awaken together, a power greater than any individual Astra comes into existence. That is why the Guardians have always kept the five Astras separate.
+Chp1-75 Aariv: So, if too many Astras fall into the same hands, the danger will become even greater.
+Chp1-74 Grandmother: Exactly. That is what makes this situation so serious.
+Chp1-73 Aariv: Then we can find it. We must bring the Astra back.
+Chp1-72 Grandmother: It won't be that easy. You will face mysteries and dangers unlike anything you have ever encountered.
+Chp1-73 Aariv: If I do nothing, our village and the entire world will remain in danger.
+Chp1-79 Grandmother: The marks on your hand may guide you towards your path. But remember, possessing power and being worthy of it are two very different things.
+Chp1-77 Aariv: I don't know what powers lie within me. But I do know one thing: I cannot stand by and watch my world fall apart.
+Chp1-75 Grandmother: Your ancestors were brave. But their greatest strength was their restraint.
+Chp1-72 Aariv: I promise, Grandmother. I will uncover the truth. I will find out what happened to the Earth Astra and do everything I can to restore the balance of nature.
+Chp1-80 Grandmother: Then go, Aariv. Find the answers you seek. But never forget what you are fighting for.
+Chp1-81 (Aariv gathers his belongings, takes the map with him, and steps out of the house. Grandmother stands at the doorway, watching him as he walks away.)
+Chp1-82 Aariv: I'll be back soon, Grandmother.
+Chp1-82 Grandmother: May God protect you, my child.
+Chp1-83 (Outside the village, in the soft light of dawn. Aariv stands with the map unfolded before him. The five marks on his hand begin to glow faintly.)
+Chp1-84 Aariv: Five Astras... five paths... and a shadow that may be seeking to claim them all.
+Chp1-85 Aariv: I don't know where this journey will lead me. But I have to take the first step.
+Chp1-85 Aariv: The Water symbol... that's where I'll begin.

@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASTRAKALP | The Unveiled Celestial Paheli</title>
+
+  <!-- Google Fonts: Cinzel Decorative, Cinzel, and Rajdhani for Ancient Carved Stone Aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list)); if (gameId && localStorage.getItem('astrakalp_current_game_id') === gameId) { localStorage.removeItem('astrakalp_current_game'); localStorage.removeItem('astrakalp_current_game_id'); }
+      } catch(e) {}
+      setTimeout(applyHide, 0);
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#btn-hud-skip', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-confirm-modal', '#skip-game-modal', '#skip-modal', '#skipModal',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn', '.skip-level-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    function enforceGlobalSkipLock() {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    }
+
+    if (hasAlreadySkipped()) {
+      enforceGlobalSkipLock();
+    } else {
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+      window.addEventListener('storage', function(e) {
+        if ((e.key === STORAGE_KEY_FLAG || e.key === STORAGE_KEY_LIST) && hasAlreadySkipped()) {
+          enforceGlobalSkipLock();
+        }
+      });
+    }
+  })();
+  </script>
+</head>
+
+<body class="astrakalp-body">
+
+  <!-- Reusable SVG Filters, Gradients & Carved Relief Symbols -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Subtle Weathered Granite Noise Texture -->
+      <filter id="granite-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" seed="11" result="noise" />
+        <feColorMatrix type="matrix" values="0 0 0 0 0.55  0 0 0 0 0.65  0 0 0 0 0.78  0 0 0 0.14 0" in="noise"
+          result="tinted" />
+        <feComposite in="tinted" in2="SourceGraphic" operator="in" />
+      </filter>
+
+      <!-- Glowing Cyan Rune Bloom Filter -->
+      <filter id="rune-bloom" x="-45%" y="-45%" width="190%" height="190%">
+        <feGaussianBlur stdDeviation="2.6" result="blur1" />
+        <feGaussianBlur stdDeviation="5.5" result="blur2" />
+        <feMerge>
+          <feMergeNode in="blur2" />
+          <feMergeNode in="blur1" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+
+      <!-- Soft Mist Blur -->
+      <filter id="mist-blur" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="26" />
+      </filter>
+
+      <!-- Stone Relief Gradients -->
+      <linearGradient id="stone-metal-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#a8b8c8" />
+        <stop offset="35%" stop-color="#64748b" />
+        <stop offset="75%" stop-color="#334155" />
+        <stop offset="100%" stop-color="#1e293b" />
+      </linearGradient>
+
+      <linearGradient id="bronze-shield-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#d6a360" />
+        <stop offset="45%" stop-color="#8b5a2b" />
+        <stop offset="100%" stop-color="#3f2612" />
+      </linearGradient>
+
+      <linearGradient id="gold-bevel-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a" />
+        <stop offset="28%" stop-color="#e5b34c" />
+        <stop offset="65%" stop-color="#9e6d1c" />
+        <stop offset="100%" stop-color="#f3c65f" />
+      </linearGradient>
+
+      <linearGradient id="ice-crystal-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#e0f7ff" stop-opacity="0.92" />
+        <stop offset="55%" stop-color="#7dd3fc" stop-opacity="0.68" />
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.12" />
+      </linearGradient>
+
+      <linearGradient id="iron-chain-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#94a3b8" />
+        <stop offset="35%" stop-color="#475569" />
+        <stop offset="70%" stop-color="#1e293b" />
+        <stop offset="100%" stop-color="#64748b" />
+      </linearGradient>
+
+      <!-- Sacred Tree of Life (Yggdrasil) Relief Symbol -->
+      <g id="yggdrasil-relief">
+        <circle cx="50" cy="50" r="46" fill="#232c37" stroke="#64748b" stroke-width="2.5" />
+        <circle cx="50" cy="50" r="41" fill="#141a23" stroke="#94a3b8" stroke-width="1.2" stroke-opacity="0.65" />
+        <circle cx="50" cy="50" r="37" fill="none" stroke="#0b0f16" stroke-width="2" />
+        <!-- Canopy foliage aura -->
+        <circle cx="50" cy="36" r="24" fill="#283545" opacity="0.45" />
+        <!-- Trunk & Intertwined Roots -->
+        <path d="M47 75 C46 62, 46 50, 46 39 C46 34, 42 29, 36 25
+                 M53 75 C54 62, 54 50, 54 39 C54 34, 58 29, 64 25
+                 M50 76 L50 22
+                 M48 67 C41 72, 34 78, 25 79
+                 M52 67 C59 72, 66 78, 75 79
+                 M47 72 C42 78, 39 83, 33 85
+                 M53 72 C58 78, 61 83, 67 85
+                 M49 74 C49 80, 46 84, 44 87
+                 M51 74 C51 80, 54 84, 56 87" fill="none" stroke="url(#stone-metal-grad)" stroke-width="2.6"
+          stroke-linecap="round" />
+        <!-- Spreading Branches -->
+        <path d="M50 44 C41 42, 30 39, 21 32
+                 M50 44 C59 42, 70 39, 79 32
+                 M50 37 C40 34, 30 28, 25 22
+                 M50 37 C60 34, 70 28, 75 22
+                 M50 30 C44 25, 39 19, 36 15
+                 M50 30 C56 25, 61 19, 64 15
+                 M40 38 C34 42, 27 46, 22 44
+                 M60 38 C66 42, 73 46, 78 44
+                 M44 28 C37 26, 31 28, 28 33
+                 M56 28 C63 26, 69 28, 72 33" fill="none" stroke="#94a3b8" stroke-width="1.9" stroke-linecap="round" />
+        <!-- Subtle carved leaf clusters -->
+        <g fill="#7c8ea3" opacity="0.85">
+          <circle cx="24" cy="31" r="2.2" />
+          <circle cx="31" cy="24" r="2" />
+          <circle cx="38" cy="18" r="2.1" />
+          <circle cx="50" cy="17" r="2.3" />
+          <circle cx="62" cy="18" r="2.1" />
+          <circle cx="69" cy="24" r="2" />
+          <circle cx="76" cy="31" r="2.2" />
+          <circle cx="22" cy="43" r="1.9" />
+          <circle cx="78" cy="43" r="1.9" />
+          <circle cx="43" cy="24" r="1.8" />
+          <circle cx="57" cy="24" r="1.8" />
+          <circle cx="33" cy="37" r="1.8" />
+          <circle cx="67" cy="37" r="1.8" />
+        </g>
+      </g>
+
+      <!-- Carved Norse Knotwork Segment -->
+      <g id="knotwork-strip">
+        <rect x="0" y="0" width="90" height="24" rx="2" fill="#171f29" stroke="#334155" stroke-width="1.2" />
+        <path d="M6 12 Q14 3 22 12 T38 12 T54 12 T70 12 T84 12" fill="none" stroke="#64748b" stroke-width="3.2"
+          stroke-linecap="round" />
+        <path d="M6 12 Q14 21 22 12 T38 12 T54 12 T70 12 T84 12" fill="none" stroke="#94a3b8" stroke-width="2.2"
+          stroke-linecap="round" />
+        <path d="M14 5 L22 19 M30 5 L38 19 M46 5 L54 19 M62 5 L70 19 M78 5 L84 14" stroke="#0f172a"
+          stroke-width="1.5" />
+      </g>
+
+      <!-- Heater / Kite Corner Shield -->
+      <g id="corner-shield">
+        <!-- Outer Iron Rim -->
+        <path d="M12 6 Q38 2 64 6 L64 40 Q64 68 38 86 Q12 68 12 40 Z" fill="#222a34" stroke="#94a3b8"
+          stroke-width="2.8" />
+        <!-- Left Wood/Slate Half -->
+        <path d="M15 9 Q26 7 38 7 L38 82 Q15 65 15 40 Z" fill="#5a4332" />
+        <!-- Right Steel/Charcoal Half -->
+        <path d="M38 7 Q50 7 61 9 L61 40 Q61 65 38 82 Z" fill="#3a4552" />
+        <!-- Center Iron Spine & Boss -->
+        <line x1="38" y1="7" x2="38" y2="82" stroke="#1e293b" stroke-width="2.5" />
+        <circle cx="38" cy="36" r="7" fill="url(#stone-metal-grad)" stroke="#cbd5e1" stroke-width="1.3" />
+        <circle cx="38" cy="36" r="3" fill="#475569" />
+        <!-- Rim Rivets -->
+        <g fill="#cbd5e1">
+          <circle cx="19" cy="14" r="1.4" />
+          <circle cx="57" cy="14" r="1.4" />
+          <circle cx="18" cy="40" r="1.4" />
+          <circle cx="58" cy="40" r="1.4" />
+          <circle cx="25" cy="64" r="1.4" />
+          <circle cx="51" cy="64" r="1.4" />
+        </g>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- Background Canvas for Atmospheric Particles and Drifting Frost Motes -->
+  <canvas id="ambient-canvas" class="ambient-canvas"></canvas>
+  <canvas id="celebration-canvas" class="celebration-canvas"></canvas>
+
+  <!-- Snowy Nordic Twilight Forest & Standing Runestones Environment -->
+  <div class="temple-environment" id="temple-env">
+    <div class="cosmic-temple-bg" id="temple-bg">
+      <svg class="forest-scene-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky-twilight" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#07131f" />
+            <stop offset="38%" stop-color="#132b42" />
+            <stop offset="72%" stop-color="#1b3a54" />
+            <stop offset="100%" stop-color="#08131e" />
+          </linearGradient>
+
+          <radialGradient id="mist-glow-left" cx="15%" cy="48%" r="36%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+            <stop offset="55%" stop-color="#1e496b" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#07131f" stop-opacity="0" />
+          </radialGradient>
+
+          <radialGradient id="mist-glow-right" cx="85%" cy="48%" r="36%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+            <stop offset="55%" stop-color="#1e496b" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="#07131f" stop-opacity="0" />
+          </radialGradient>
+
+          <radialGradient id="runestone-core-aura" cx="50%" cy="62%" r="48%">
+            <stop offset="0%" stop-color="#d946ef" stop-opacity="0.34" />
+            <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.18" />
+            <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+          </radialGradient>
+
+          <linearGradient id="snow-ground-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2c4962" stop-opacity="0.7" />
+            <stop offset="50%" stop-color="#1a2f43" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#09131d" stop-opacity="1" />
+          </linearGradient>
+
+          <linearGradient id="runestone-rock" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3a4c5e" />
+            <stop offset="45%" stop-color="#22303e" />
+            <stop offset="100%" stop-color="#101822" />
+          </linearGradient>
+        </defs>
+
+        <!-- Base Twilight Sky -->
+        <rect width="1920" height="1080" fill="url(#sky-twilight)" />
+        <rect width="1920" height="1080" fill="url(#mist-glow-left)" />
+        <rect width="1920" height="1080" fill="url(#mist-glow-right)" />
+
+        <!-- Distant Misty Pine Ridges -->
+        <g fill="#102538" opacity="0.65">
+          <path
+            d="M0 680 L40 420 L80 680 M50 680 L105 350 L160 680 M120 680 L175 400 L230 680 M190 680 L250 300 L310 680 M260 680 L325 430 L390 680" />
+          <path
+            d="M1530 680 L1595 410 L1660 680 M1610 680 L1670 310 L1730 680 M1690 680 L1745 390 L1800 680 M1760 680 L1825 340 L1890 680 M1830 680 L1890 420 L1950 680" />
+        </g>
+
+        <!-- Midground Cold Blue Fog Layer -->
+        <ellipse cx="260" cy="590" rx="460" ry="180" fill="#3b7197" opacity="0.22" filter="url(#mist-blur)" />
+        <ellipse cx="1660" cy="590" rx="460" ry="180" fill="#3b7197" opacity="0.22" filter="url(#mist-blur)" />
+
+        <!-- Midground Layered Pine Trees (Left Side) -->
+        <g>
+          <!-- Tall Pine 1 (Layered Evergreen Boughs with Snow Tips) -->
+          <path d="M36 960 L38 145 L52 145 L56 960 Z" fill="#091520" />
+          <path
+            d="M45 120 Q28 165 6 196 Q24 196 36 188 Q12 242 -18 282 Q12 280 28 268 Q0 326 -36 376 Q4 374 26 356 Q-6 420 -46 476 Q4 470 30 448 Q-8 520 -52 590 Q14 584 44 556 Q72 584 134 590 Q94 520 62 448 Q88 470 132 476 Q96 420 66 356 Q90 374 126 376 Q92 326 62 268 Q82 280 112 282 Q82 242 56 188 Q72 196 92 196 Q68 165 45 120 Z"
+            fill="#0c1b29" />
+          <path
+            d="M45 125 Q30 165 12 190 Q28 188 45 172 Q62 188 80 190 Q62 165 45 125 Z M38 205 Q12 248 -10 274 Q14 270 38 250 Z M54 205 Q80 248 102 274 Q78 270 54 250 Z M34 290 Q4 338 -24 366 Q6 360 34 336 Z M58 290 Q88 338 114 366 Q84 360 58 336 Z"
+            fill="#507696" opacity="0.28" />
+
+          <!-- Tall Pine 2 -->
+          <path d="M240 880 L242 205 L254 205 L256 880 Z" fill="#0d1e2d" />
+          <path
+            d="M248 182 Q232 222 206 254 Q224 254 238 245 Q212 298 180 344 Q212 340 232 326 Q202 388 166 442 Q208 438 232 418 Q196 488 158 552 Q212 546 248 518 Q284 546 338 552 Q298 488 264 418 Q290 438 330 442 Q294 388 264 326 Q286 340 316 344 Q284 298 258 245 Q272 254 290 254 Q264 222 248 182 Z"
+            fill="#102334" opacity="0.9" />
+          <path
+            d="M248 188 Q232 224 212 248 Q230 244 248 228 Q266 244 282 248 Q264 224 248 188 Z M238 265 Q212 308 188 336 Q214 330 238 310 Z M258 265 Q284 308 308 336 Q282 330 258 310 Z"
+            fill="#6089aa" opacity="0.24" />
+
+          <!-- Background Pine 3 -->
+          <path d="M368 820 L372 280 L382 280 L385 820 Z" fill="#122739" opacity="0.7" />
+          <path
+            d="M377 265 Q358 315 326 358 Q352 356 377 338 Q402 356 428 358 Q396 315 377 265 Z M377 335 Q346 392 310 442 Q348 438 377 416 Q406 438 444 442 Q408 392 377 335 Z"
+            fill="#132a3e" opacity="0.72" />
+        </g>
+
+        <!-- Midground Layered Pine Trees (Right Side) -->
+        <g>
+          <!-- Tall Pine 1 (Layered Evergreen Boughs with Snow Tips) -->
+          <path d="M1864 960 L1868 145 L1882 145 L1884 960 Z" fill="#091520" />
+          <path
+            d="M1875 120 Q1858 165 1836 196 Q1854 196 1866 188 Q1842 242 1812 282 Q1842 280 1858 268 Q1830 326 1794 376 Q1834 374 1856 356 Q1824 420 1784 476 Q1834 470 1860 448 Q1822 520 1778 590 Q1844 584 1874 556 Q1902 584 1964 590 Q1924 520 1892 448 Q1918 470 1962 476 Q1926 420 1896 356 Q1920 374 1956 376 Q1922 326 1892 268 Q1912 280 1942 282 Q1912 242 1886 188 Q1902 196 1922 196 Q1898 165 1875 120 Z"
+            fill="#0c1b29" />
+          <path
+            d="M1875 125 Q1860 165 1842 190 Q1858 188 1875 172 Q1892 188 1910 190 Q1892 165 1875 125 Z M1868 205 Q1842 248 1820 274 Q1844 270 1868 250 Z M1884 205 Q1910 248 1932 274 Q1908 270 1884 250 Z M1864 290 Q1834 338 1806 366 Q1836 360 1864 336 Z M1888 290 Q1918 338 1944 366 Q1914 360 1888 336 Z"
+            fill="#507696" opacity="0.28" />
+
+          <!-- Tall Pine 2 -->
+          <path d="M1664 880 L1666 205 L1678 205 L1680 880 Z" fill="#0d1e2d" />
+          <path
+            d="M1672 182 Q1656 222 1630 254 Q1648 254 1662 245 Q1636 298 1604 344 Q1636 340 1656 326 Q1626 388 1590 442 Q1632 438 1656 418 Q1620 488 1582 552 Q1636 546 1672 518 Q1708 546 1762 552 Q1722 488 1688 418 Q1714 438 1754 442 Q1718 388 1688 326 Q1710 340 1740 344 Q1708 298 1682 245 Q1696 254 1714 254 Q1688 222 1672 182 Z"
+            fill="#102334" opacity="0.9" />
+          <path
+            d="M1672 188 Q1656 224 1636 248 Q1654 244 1672 228 Q1690 244 1706 248 Q1688 224 1672 188 Z M1662 265 Q1636 308 1612 336 Q1638 330 1662 310 Z M1682 265 Q1708 308 1732 336 Q1706 330 1682 310 Z"
+            fill="#6089aa" opacity="0.24" />
+
+          <!-- Background Pine 3 -->
+          <path d="M1535 820 L1538 280 L1548 280 L1552 820 Z" fill="#122739" opacity="0.7" />
+          <path
+            d="M1543 265 Q1524 315 1492 358 Q1518 356 1543 338 Q1568 356 1594 358 Q1562 315 1543 265 Z M1543 335 Q1512 392 1476 442 Q1514 438 1543 416 Q1572 438 1610 442 Q1574 392 1543 335 Z"
+            fill="#132a3e" opacity="0.72" />
+        </g>
+
+        <!-- Gentle Forest Snowfall Flakes -->
+        <g fill="#e0f2fe" opacity="0.52">
+          <circle cx="95" cy="180" r="1.8" />
+          <circle cx="170" cy="310" r="1.4" />
+          <circle cx="290" cy="215" r="2" />
+          <circle cx="135" cy="485" r="1.6" />
+          <circle cx="65" cy="640" r="1.9" />
+          <circle cx="315" cy="430" r="1.5" />
+          <circle cx="1585" cy="240" r="1.7" />
+          <circle cx="1720" cy="175" r="2" />
+          <circle cx="1810" cy="340" r="1.5" />
+          <circle cx="1635" cy="460" r="1.6" />
+          <circle cx="1775" cy="620" r="1.9" />
+          <circle cx="1870" cy="495" r="1.4" />
+        </g>
+
+        <!-- Left Standing Runestone Monolith -->
+        <g transform="translate(155, 535)">
+          <ellipse cx="62" cy="145" rx="95" ry="125" fill="url(#runestone-core-aura)" />
+          <!-- Stone Body -->
+          <path d="M38 18 L84 8 L112 42 L118 228 L8 228 L14 68 Z" fill="url(#runestone-rock)" stroke="#475e73"
+            stroke-width="1.5" />
+          <!-- Snow Cap on Top -->
+          <path d="M38 18 Q62 6 84 8 L108 35 Q80 28 58 32 Q36 35 26 48 Z" fill="#89aec9" opacity="0.72" />
+          <!-- Inner Shadow Fissure -->
+          <path d="M46 115 Q68 128 74 178 Q56 185 40 164 Z" fill="#1b1426" opacity="0.75" />
+          <ellipse cx="58" cy="148" rx="18" ry="26" fill="#c026d3" opacity="0.22" filter="url(#rune-bloom)" />
+          <!-- Glowing Cyan Runes on Left Monolith -->
+          <g fill="none" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round" filter="url(#rune-bloom)">
+            <path d="M52 52 L52 72 M52 58 L64 52 M52 65 L62 62" />
+            <path d="M74 56 L74 74 M74 56 L84 65 L74 71" />
+            <path d="M48 84 L58 96 M58 84 L48 96" />
+            <path d="M72 86 L72 104 M72 86 L82 93 L72 98 L83 105" />
+            <path d="M56 128 L56 156 M48 138 L56 130 L64 138" />
+          </g>
+        </g>
+
+        <!-- Right Standing Runestone Monolith -->
+        <g transform="translate(1640, 540)">
+          <ellipse cx="64" cy="145" rx="95" ry="125" fill="url(#runestone-core-aura)" />
+          <!-- Stone Body -->
+          <path d="M36 10 L86 20 L110 72 L114 228 L6 228 L12 46 Z" fill="url(#runestone-rock)" stroke="#475e73"
+            stroke-width="1.5" />
+          <!-- Snow Cap on Top -->
+          <path d="M36 10 Q64 8 86 20 L102 52 Q76 34 50 36 Q28 38 18 46 Z" fill="#89aec9" opacity="0.72" />
+          <!-- Inner Shadow Fissure -->
+          <path d="M45 118 Q72 132 76 178 Q54 186 38 160 Z" fill="#1b1426" opacity="0.75" />
+          <ellipse cx="58" cy="148" rx="18" ry="26" fill="#c026d3" opacity="0.22" filter="url(#rune-bloom)" />
+          <!-- Glowing Cyan Runes on Right Monolith -->
+          <g fill="none" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round" filter="url(#rune-bloom)">
+            <path d="M50 52 L50 72 M50 56 L62 64 L50 72" />
+            <path d="M72 54 L72 74 M72 59 L84 54 M72 66 L82 62" />
+            <path d="M50 86 L62 98 M62 86 L50 98" />
+            <path d="M76 86 L76 106 M68 92 L76 86 L84 92" />
+            <path d="M58 130 L58 158 M50 140 L58 132 L66 140" />
+          </g>
+        </g>
+
+        <!-- Snowy Forest Floor & Snow-Dusted Foreground Boulders -->
+        <path d="M0 785 Q240 740 480 800 L1440 800 Q1680 740 1920 785 L1920 1080 L0 1080 Z"
+          fill="url(#snow-ground-grad)" />
+
+        <!-- Left Foreground Snow Boulders -->
+        <g>
+          <path d="M-20 820 L75 745 L185 780 L235 890 L165 1040 L-20 1040 Z" fill="#182736" />
+          <path d="M-15 820 L75 745 L185 780 L125 815 L35 810 Z" fill="#6b8fad" opacity="0.65" />
+          <path d="M120 925 L255 880 L345 935 L330 1080 L70 1080 Z" fill="#13212e" />
+          <path d="M120 925 L255 880 L345 935 L270 955 L175 942 Z" fill="#7aa0be" opacity="0.58" />
+        </g>
+
+        <!-- Right Foreground Snow Boulders -->
+        <g>
+          <path d="M1940 820 L1845 742 L1735 782 L1685 895 L1755 1040 L1940 1040 Z" fill="#182736" />
+          <path d="M1935 820 L1845 742 L1735 782 L1795 815 L1885 810 Z" fill="#6b8fad" opacity="0.65" />
+          <path d="M1800 920 L1665 878 L1575 935 L1590 1080 L1850 1080 Z" fill="#13212e" />
+          <path d="M1800 920 L1665 878 L1575 935 L1650 955 L1745 940 Z" fill="#7aa0be" opacity="0.58" />
+        </g>
+
+        <!-- Low Drifting Snow Mist -->
+        <ellipse cx="960" cy="980" rx="980" ry="130" fill="#38bdf8" opacity="0.14" filter="url(#mist-blur)" />
+      </svg>
+    </div>
+
+    <!-- Vignette Framing for Depth & Focus -->
+    <div class="cinematic-portal-vignette"></div>
+  </div>
+
+  <!-- Top Utilities Header -->
+  <header class="astrakalp-top-bar">
+    <div class="brand-badge">
+      <span class="game-logo-symbol" aria-hidden="true">
+        <svg viewBox="0 0 60 68" class="crest-shield-svg">
+          <defs>
+            <radialGradient id="sun-mandala-glow" cx="50%" cy="45%" r="50%">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="42%" stop-color="#ea580c" />
+              <stop offset="85%" stop-color="#991b1b" />
+              <stop offset="100%" stop-color="#450a0a" />
+            </radialGradient>
+          </defs>
+          <!-- Bronze Shield Outline -->
+          <path d="M30 2 L56 12 L53 41 L30 60 L7 41 L4 12 Z" fill="#2c1810" stroke="url(#gold-bevel-grad)"
+            stroke-width="2.5" />
+          <circle cx="30" cy="28" r="18" fill="url(#sun-mandala-glow)" stroke="#f59e0b" stroke-width="1.4" />
+          <!-- Sacred Mandala Spokes -->
+          <g stroke="#fef08a" stroke-width="1.1" opacity="0.9">
+            <circle cx="30" cy="28" r="11" fill="none" />
+            <circle cx="30" cy="28" r="4.5" fill="#fef08a" />
+            <line x1="30" y1="11" x2="30" y2="45" />
+            <line x1="13" y1="28" x2="47" y2="28" />
+            <line x1="18" y1="16" x2="42" y2="40" />
+            <line x1="42" y1="16" x2="18" y2="40" />
+          </g>
+          <!-- Rank 5 Diamond Sub-Badge -->
+          <path d="M30 48 L39 55 L30 65 L21 55 Z" fill="#1e1b18" stroke="url(#gold-bevel-grad)" stroke-width="1.8" />
+          <text x="30" y="59.5" text-anchor="middle" fill="#fde68a" font-family="Cinzel, serif" font-size="9.5"
+            font-weight="800">5</text>
+        </svg>
+      </span>
+      <div class="brand-text-stack">
+        <span class="game-title">ASTRAKALP</span>
+        <span class="chapter-tag">TRIAL OF THE SAGES</span>
+      </div>
+    </div>
+
+    <div class="audio-controls">
+      <button id="sound-toggle-btn" class="icon-btn atmosphere-control" title="Toggle Celestial Soundscape"
+        aria-label="Toggle Sound">
+        <span class="atmosphere-top-row">
+          <span class="btn-text">ATMOSPHERE</span>
+          <span class="atmosphere-pill" aria-hidden="true">
+            <span class="atmosphere-thumb"></span>
+          </span>
+        </span>
+        <span class="atmosphere-meter-row" aria-hidden="true">
+          <svg id="sound-icon-on" class="sound-icon" viewBox="0 0 24 24" width="14" height="14">
+            <path fill="currentColor"
+              d="M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zm-2.5 9.77l-4.5-4.5H3v6h4l4.5 4.5v-6zM14 8.83v6.34c1.24-.58 2-1.82 2-3.17s-.76-2.59-2-3.17z" />
+          </svg>
+          <svg id="sound-icon-off" class="sound-icon hidden" viewBox="0 0 24 24" width="14" height="14">
+            <path fill="currentColor"
+              d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+          </svg>
+          <span class="meter-track">
+            <span class="meter-fill"></span>
+            <span class="meter-knob"></span>
+          </span>
+          <svg class="sound-waves-icon" viewBox="0 0 24 24" width="13" height="13">
+            <path fill="currentColor"
+              d="M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zm-2.5 9.77l-4.5-4.5H3v6h4l4.5 4.5v-6z" />
+          </svg>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Quest Container -->
+  <main class="page-container" id="main-content">
+
+    <!-- Carved Nordic Frosted Stone Portal Frame -->
+    <div class="sanctum-frame" id="sanctum-frame">
+      <!-- Weathered Granite Grain Overlay -->
+      <svg class="granite-overlay" aria-hidden="true">
+        <rect width="100%" height="100%" fill="#64748b" filter="url(#granite-grain)" />
+      </svg>
+      <!-- Frost Glow Wisps Behind Top Corners -->
+      <div class="corner-frost-aura aura-tl" aria-hidden="true"></div>
+      <div class="corner-frost-aura aura-tr" aria-hidden="true"></div>
+
+      <!-- Top Carved Stone Lintel & Central Tree-of-Life Medallion -->
+      <div class="portal-lintel" aria-hidden="true">
+        <!-- Top-Left Corner Shield -->
+        <svg class="corner-shield shield-left" viewBox="0 0 76 92">
+          <use href="#corner-shield" />
+        </svg>
+
+        <!-- Left Lintel Carved Runes & Knotwork -->
+        <div class="lintel-wing lintel-left">
+          <svg class="lintel-rune-strip" viewBox="0 0 185 32">
+            <rect x="2" y="4" width="181" height="24" rx="2" fill="#131922" stroke="#334155" stroke-width="1.2" />
+            <g fill="none" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+              filter="url(#rune-bloom)">
+              <!-- Fehu -->
+              <path d="M22 24 L22 8 M22 14 L32 8 M22 20 L30 16" />
+              <!-- Nauthiz -->
+              <path d="M51 8 L51 24 M45 12 L57 20" />
+              <!-- Thurisaz -->
+              <path d="M77 8 L77 24 M77 12 L86 16 L77 20" />
+              <!-- Ansuz -->
+              <path d="M106 24 L106 8 M106 10 L115 15 M106 16 L115 21" />
+              <!-- Raido -->
+              <path d="M134 24 L134 8 M134 8 L143 13 L134 17 L144 24" />
+              <!-- Kenaz -->
+              <path d="M167 9 L158 16 L167 23" />
+            </g>
+          </svg>
+          <div class="lintel-boss-group">
+            <svg class="lintel-boss" viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="17" fill="#222b36" stroke="#64748b" stroke-width="2" />
+              <circle cx="20" cy="20" r="10" fill="#151c24" stroke="#94a3b8" stroke-width="1.2" />
+              <circle cx="20" cy="20" r="4" fill="#475569" />
+            </svg>
+            <svg class="lintel-knot" viewBox="0 0 90 24">
+              <use href="#knotwork-strip" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Central Sacred Tree-of-Life Medallion -->
+        <div class="sanctum-crest">
+          <div class="crest-sigil">
+            <svg viewBox="0 0 100 100" class="sigil-icon">
+              <use href="#yggdrasil-relief" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Lintel Carved Knotwork & Runes -->
+        <div class="lintel-wing lintel-right">
+          <div class="lintel-boss-group">
+            <svg class="lintel-knot" viewBox="0 0 90 24">
+              <use href="#knotwork-strip" />
+            </svg>
+            <svg class="lintel-boss" viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="17" fill="#222b36" stroke="#64748b" stroke-width="2" />
+              <circle cx="20" cy="20" r="10" fill="#151c24" stroke="#94a3b8" stroke-width="1.2" />
+              <circle cx="20" cy="20" r="4" fill="#475569" />
+            </svg>
+          </div>
+          <svg class="lintel-rune-strip" viewBox="0 0 185 32">
+            <rect x="2" y="4" width="181" height="24" rx="2" fill="#131922" stroke="#334155" stroke-width="1.2" />
+            <g fill="none" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+              filter="url(#rune-bloom)">
+              <!-- Fehu -->
+              <path d="M22 24 L22 8 M22 14 L32 8 M22 20 L30 16" />
+              <!-- Uruz -->
+              <path d="M47 24 L47 8 L58 14 L58 24" />
+              <!-- Thurisaz -->
+              <path d="M77 8 L77 24 M77 12 L86 16 L77 20" />
+              <!-- Dagaz -->
+              <path d="M104 9 L104 23 L116 9 L116 23 Z" />
+              <!-- Mannaz -->
+              <path d="M132 24 L132 8 L144 17 M144 24 L144 8 L132 17" />
+              <!-- Othala -->
+              <path d="M161 24 L171 14 L165 8 L159 14 L169 24" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Top-Right Corner Shield -->
+        <svg class="corner-shield shield-right" viewBox="0 0 76 92">
+          <use href="#corner-shield" />
+        </svg>
+
+        <!-- Hanging Frost Icicle Fringe Under Lintel -->
+        <svg class="lintel-icicles" viewBox="0 0 900 22" preserveAspectRatio="none">
+          <path d="M20 0 L28 16 L35 0 M55 0 L61 11 L66 0 M88 0 L95 18 L101 0 M145 0 L150 9 L155 0
+                   M220 0 L226 14 L232 0 M280 0 L284 8 L288 0 M335 0 L341 12 L346 0
+                   M545 0 L551 11 L556 0 M615 0 L621 15 L627 0 M690 0 L695 10 L700 0
+                   M755 0 L762 17 L769 0 M812 0 L818 12 L824 0 M855 0 L862 16 L869 0" fill="url(#ice-crystal-grad)" />
+        </svg>
+      </div>
+
+      <!-- Portal Body: Flanking Carved Rune Pillars + Central Tablet -->
+      <div class="portal-body">
+        <!-- Left Vertical Stone Pillar -->
+        <aside class="stone-pillar pillar-left" aria-hidden="true">
+          <div class="pillar-knot-cap">
+            <svg viewBox="0 0 46 86" class="pillar-cap-svg">
+              <rect x="2" y="2" width="42" height="82" rx="3" fill="#18202b" stroke="#475569" stroke-width="1.5" />
+              <path d="M12 12 Q34 22 12 34 T12 56 T12 76" fill="none" stroke="#64748b" stroke-width="3.5"
+                stroke-linecap="round" />
+              <path d="M34 12 Q12 22 34 34 T34 56 T34 76" fill="none" stroke="#94a3b8" stroke-width="2.4"
+                stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="pillar-rune-channel">
+            <svg viewBox="0 0 44 330" class="pillar-runes-svg" preserveAspectRatio="xMidYMid meet">
+              <rect x="7" y="4" width="30" height="322" rx="3" fill="#0d131c" stroke="#283546" stroke-width="1.4" />
+              <g fill="none" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+                filter="url(#rune-bloom)">
+                <path d="M18 16 L18 34 M18 22 L27 17 M18 27 L26 24" />
+                <path d="M22 44 L22 62 M15 48 L29 58" />
+                <path d="M18 72 L18 90 M18 76 L27 81 L18 86" />
+                <path d="M17 100 L17 118 M17 102 L27 107 M17 109 L27 114" />
+                <path d="M18 128 L18 146 M18 128 L27 133 L18 138 L27 146" />
+                <path d="M16 158 L28 172 M28 158 L16 172" />
+                <path d="M22 184 L22 202 M15 190 L22 184 L29 190" />
+                <path d="M17 214 L17 232 M27 214 L27 232 M17 220 L27 226" />
+                <path d="M22 242 L22 260" />
+                <path d="M17 272 L27 272 L17 288 L27 288" />
+                <path d="M22 298 L22 318 M15 304 L22 298 L29 304" />
+              </g>
+            </svg>
+          </div>
+          <div class="pillar-foot-medallion">
+            <svg viewBox="0 0 60 60" class="foot-tree-svg">
+              <use href="#yggdrasil-relief" transform="scale(0.6)" />
+            </svg>
+          </div>
+          <div class="pillar-ice-drift"></div>
+        </aside>
+
+        <!-- Central Carved Stone Tablet Surface -->
+        <div class="tablet-inner-surface">
+          <!-- 2. PAGE HEADING -->
+          <header class="section-header">
+            <div class="heading-kicker">ANCIENT INSCRIPTION ARCHIVE</div>
+            <h1 class="main-title">THE UNVEILED CELESTIAL PAHELI</h1>
+            <p class="subtitle">
+              "The ancient wisdom has been revealed. Decode the message to prove your understanding."
+            </p>
+          </header>
+
+          <!-- 3. RIDDLE SECTION -->
+          <section class="riddle-section" aria-labelledby="riddle-title">
+            <h2 id="riddle-title" class="sr-only">Decoded Riddle Inscription</h2>
+
+            <!-- Celestial Cosmic Magic Circle Behind Cipher -->
+            <div class="astrolabe-backdrop" aria-hidden="true">
+              <svg viewBox="0 0 560 220" class="astrolabe-svg">
+                <defs>
+                  <radialGradient id="cipher-nebula" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34" />
+                    <stop offset="48%" stop-color="#0284c7" stop-opacity="0.14" />
+                    <stop offset="100%" stop-color="#0b111a" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <ellipse cx="280" cy="110" rx="270" ry="105" fill="url(#cipher-nebula)" />
+                <g fill="none" stroke="#7dd3fc" stroke-opacity="0.28">
+                  <circle cx="280" cy="110" r="102" stroke-width="1" stroke-dasharray="4 6" />
+                  <circle cx="280" cy="110" r="88" stroke-width="0.9" />
+                  <circle cx="280" cy="110" r="68" stroke-width="0.7" stroke-dasharray="2 5" />
+                  <ellipse cx="280" cy="110" rx="190" ry="74" stroke-width="0.8" stroke-dasharray="3 8" />
+                </g>
+                <g fill="#bae6fd" opacity="0.65">
+                  <circle cx="115" cy="45" r="1.4" />
+                  <circle cx="165" cy="24" r="1.8" />
+                  <circle cx="408" cy="28" r="1.6" />
+                  <circle cx="448" cy="58" r="1.4" />
+                  <circle cx="92" cy="148" r="1.5" />
+                  <circle cx="468" cy="152" r="1.5" />
+                  <circle cx="205" cy="186" r="1.7" />
+                  <circle cx="356" cy="184" r="1.7" />
+                </g>
+              </svg>
+            </div>
+
+            <div class="inscription-tablet">
+              <div class="tablet-carvings top-carving">
+                <span class="rune-glyph">&gt;</span>
+                <span class="tablet-label">CELESTIAL CARVING</span>
+                <span class="rune-glyph">&lt;</span>
+              </div>
+
+              <div class="riddle-content-box">
+                <!-- 1 to 26 Celestial Numeric Cipher (Every numeral in its own hexagonal stone tile) -->
+                <div class="riddle-cipher-display" id="riddle-cipher-display">
+                  <div class="cipher-row">
+                    <span class="cipher-word">
+                      <span class="cipher-tile">9</span><span class="cipher-tile">6</span>
+                    </span>
+                    <span class="cipher-dot">&bull;</span>
+                    <span class="cipher-word">
+                      <span class="cipher-tile">1</span><span class="cipher-tile">19</span><span
+                        class="cipher-tile">20</span><span class="cipher-tile">18</span><span
+                        class="cipher-tile">1</span><span class="cipher-tile">19</span>
+                    </span>
+                    <span class="cipher-dot">&bull;</span>
+                    <span class="cipher-word">
+                      <span class="cipher-tile">1</span><span class="cipher-tile">18</span><span
+                        class="cipher-tile">5</span>
+                    </span>
+                    <span class="cipher-dot">&bull;</span>
+                    <span class="cipher-word">
+                      <span class="cipher-tile">6</span><span class="cipher-tile">15</span><span
+                        class="cipher-tile">18</span><span class="cipher-tile">3</span><span
+                        class="cipher-tile">5</span><span class="cipher-tile">4</span>
+                    </span>
+                    <span class="cipher-dot">&bull;</span>
+                    <span class="cipher-word">
+                      <span class="cipher-tile">20</span><span class="cipher-tile">15</span><span
+                        class="cipher-tile">7</span><span class="cipher-tile">5</span><span
+                        class="cipher-tile">20</span><span class="cipher-tile">8</span><span
+                        class="cipher-tile">5</span><span class="cipher-tile">18</span><span
+                        class="cipher-punct">,</span>
+                    </span>
+                  </div>
+
+                  <div class="cipher-row">
+                    <span class="cipher-word">
+                      <span class="cipher-tile">20</span><span class="cipher-tile">8</span><span
+                        class="cipher-tile">5</span><span class="cipher-tile">9</span><span
+                        class="cipher-tile">18</span>
+                    </span>
+                    <span class="cipher-dot">&bull;</span>
+                    <span class="cipher-word">
+                      <span class="cipher-tile">5</span><span class="cipher-tile">14</span><span
+                        class="cipher-tile">5</span><span class="cipher-tile">18</span><span
+                        class="cipher-tile">7</span><span class="cipher-tile">9</span><span
+                        class="cipher-tile">5</span><span class="cipher-tile">19</span>
+                    </span>
+                    <span class="cipher-dot">&bull;</span>
+                    <span class="cipher-word">
+                      <span class="cipher-tile">13</span><span class="cipher-tile">1</span><span
+                        class="cipher-tile">25</span>
+                    </span>
+                    <span class="cipher-dot">&bull;</span>
+                    <span class="cipher-word">
+                      <span class="cipher-tile">3</span><span class="cipher-tile">12</span><span
+                        class="cipher-tile">1</span><span class="cipher-tile">19</span><span
+                        class="cipher-tile">8</span>
+                    </span>
+                  </div>
+
+                  <div class="cipher-row">
+                    <span class="cipher-word">
+                      <span class="cipher-tile">23</span><span class="cipher-tile">9</span><span
+                        class="cipher-tile">20</span><span class="cipher-tile">8</span>
+                    </span>
+                    <span class="cipher-dot">&bull;</span>
+                    <span class="cipher-word">
+                      <span class="cipher-tile">15</span><span class="cipher-tile">14</span><span
+                        class="cipher-tile">5</span>
+                    </span>
+                    <span class="cipher-dot">&bull;</span>
+                    <span class="cipher-word">
+                      <span class="cipher-tile">1</span><span class="cipher-tile">14</span><span
+                        class="cipher-tile">15</span><span class="cipher-tile">20</span><span
+                        class="cipher-tile">8</span><span class="cipher-tile">5</span><span
+                        class="cipher-tile">18</span><span class="cipher-punct">.</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. ANSWER INPUT AREA -->
+          <section class="answer-section">
+            <div class="answer-header">
+              <label for="player-answer-input" class="answer-title">WHAT IS THE MESSAGE?</label>
+              <button type="button" id="clear-btn" class="clear-action-btn" title="Clear your transcription">
+                CLEAR INSCRIPTION
+              </button>
+            </div>
+
+            <div class="input-glow-wrapper" id="input-wrapper">
+              <div class="input-focus-border"></div>
+              <!-- Frost & Icicle Corner Fringes -->
+              <svg class="input-frost-fringe frost-top-left" viewBox="0 0 60 28" aria-hidden="true">
+                <path d="M0 0 L58 0 L42 3 L37 14 L32 3 L24 4 L19 19 L14 4 L6 8 L3 25 L0 25 Z"
+                  fill="url(#ice-crystal-grad)" />
+              </svg>
+              <svg class="input-frost-fringe frost-top-right" viewBox="0 0 60 28" aria-hidden="true">
+                <path d="M60 0 L2 0 L18 3 L23 14 L28 3 L36 4 L41 19 L46 4 L54 8 L57 25 L60 25 Z"
+                  fill="url(#ice-crystal-grad)" />
+              </svg>
+
+              <textarea id="player-answer-input" class="answer-textarea" rows="3"
+                placeholder="ENTER THE HIDDEN MESSAGE HERE..." spellcheck="false" autocomplete="off"
+                aria-describedby="status-announcement"></textarea>
+
+              <!-- Runic corner frost highlights -->
+              <div class="textarea-corner tl"></div>
+              <div class="textarea-corner tr"></div>
+              <div class="textarea-corner bl"></div>
+              <div class="textarea-corner br"></div>
+            </div>
+
+            <div class="input-hint-row">
+              <span class="hint-text">Transcribe the sacred revelation into the temple seal</span>
+              <span class="char-count" id="char-counter">0 runes entered</span>
+            </div>
+          </section>
+
+          <!-- FEEDBACK NOTIFICATION / VALIDATION BANNER -->
+          <div id="status-announcement" class="feedback-banner hidden" role="alert" aria-live="assertive">
+            <div class="feedback-pulse-ring"></div>
+            <div class="feedback-icon" id="feedback-icon">❖</div>
+            <div class="feedback-texts">
+              <div class="feedback-title" id="feedback-title">ANCIENT WISDOM RESTORED!</div>
+              <div class="feedback-subtext" id="feedback-subtext">You have successfully decoded the celestial message.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Vertical Stone Pillar -->
+        <aside class="stone-pillar pillar-right" aria-hidden="true">
+          <div class="pillar-knot-cap">
+            <svg viewBox="0 0 46 86" class="pillar-cap-svg">
+              <rect x="2" y="2" width="42" height="82" rx="3" fill="#18202b" stroke="#475569" stroke-width="1.5" />
+              <path d="M12 12 Q34 22 12 34 T12 56 T12 76" fill="none" stroke="#64748b" stroke-width="3.5"
+                stroke-linecap="round" />
+              <path d="M34 12 Q12 22 34 34 T34 56 T34 76" fill="none" stroke="#94a3b8" stroke-width="2.4"
+                stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="pillar-rune-channel">
+            <svg viewBox="0 0 44 330" class="pillar-runes-svg" preserveAspectRatio="xMidYMid meet">
+              <rect x="7" y="4" width="30" height="322" rx="3" fill="#0d131c" stroke="#283546" stroke-width="1.4" />
+              <g fill="none" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"
+                filter="url(#rune-bloom)">
+                <path d="M16 16 L16 34 L27 25 L27 34 M16 25 L27 16" />
+                <path d="M17 44 L17 62 L27 49 L27 62" />
+                <path d="M22 72 L22 90 M15 79 L29 79" />
+                <path d="M17 100 L17 118 M17 102 L27 107 L17 112" />
+                <path d="M18 128 L27 128 L18 145 L27 145" />
+                <path d="M17 156 L17 174 M17 160 L27 165 L17 170" />
+                <path d="M22 184 L22 202 M16 184 L28 184" />
+                <path d="M16 214 L16 232 M16 218 L27 214 M16 225 L26 222" />
+                <path d="M16 242 L16 260 L28 248 L28 260" />
+                <path d="M22 270 L28 278 L22 288 L16 278 Z" />
+                <path d="M17 298 L17 316 M17 302 L27 307 L17 312" />
+              </g>
+            </svg>
+          </div>
+          <div class="pillar-foot-medallion">
+            <svg viewBox="0 0 60 60" class="foot-tree-svg">
+              <use href="#yggdrasil-relief" transform="scale(0.6)" />
+            </svg>
+          </div>
+          <div class="pillar-ice-drift"></div>
+        </aside>
+      </div>
+
+      <!-- 5. STONE PEDESTAL & ACTION BUTTONS -->
+      <div class="portal-pedestal">
+        <div class="pedestal-frost left" aria-hidden="true"></div>
+        <div class="pedestal-frost right" aria-hidden="true"></div>
+
+        <footer class="action-footer" id="action-footer">
+          <!-- Secondary Button: Back to Game -->
+          <button type="button" id="back-to-game-btn" class="btn btn-secondary">
+            <span class="btn-border-effect"></span>
+            <span class="btn-content">
+              <span class="btn-arrow">←</span>
+              <span>BACK TO GAME</span>
+            </span>
+          </button>
+
+          <!-- Primary Button: Submit Answer (Hero Gold & Cyan Runic Plaque) -->
+          <div class="submit-runic-cradle">
+            <div class="submit-arcane-flare" aria-hidden="true"></div>
+            <svg class="submit-sparkles-svg" viewBox="0 0 280 90" aria-hidden="true">
+              <g fill="#fde047" opacity="0.9">
+                <circle cx="38" cy="18" r="1.4" />
+                <circle cx="66" cy="11" r="1.8" />
+                <circle cx="110" cy="8" r="1.3" />
+                <circle cx="176" cy="9" r="1.6" />
+                <circle cx="220" cy="15" r="1.5" />
+                <circle cx="246" cy="22" r="1.3" />
+                <circle cx="48" cy="72" r="1.5" />
+                <circle cx="88" cy="79" r="1.7" />
+                <circle cx="144" cy="81" r="1.4" />
+                <circle cx="198" cy="77" r="1.8" />
+                <circle cx="234" cy="69" r="1.4" />
+                <circle cx="22" cy="45" r="1.3" />
+                <circle cx="260" cy="46" r="1.3" />
+              </g>
+              <g fill="#7dd3fc" opacity="0.85">
+                <circle cx="52" cy="24" r="1.2" />
+                <circle cx="132" cy="14" r="1.4" />
+                <circle cx="204" cy="22" r="1.2" />
+                <circle cx="72" cy="67" r="1.3" />
+                <circle cx="166" cy="75" r="1.2" />
+                <circle cx="218" cy="64" r="1.3" />
+              </g>
+            </svg>
+            <svg class="side-rune-arc arc-left" viewBox="0 0 36 64" aria-hidden="true">
+              <path d="M34 4 A28 28 0 0 0 34 60" fill="#0d131c" stroke="#475569" stroke-width="2" />
+              <g fill="none" stroke="#67e8f9" stroke-width="1.9" stroke-linecap="round" filter="url(#rune-bloom)">
+                <path d="M16 14 L16 24 M16 17 L23 14 M16 21 L22 19" />
+                <path d="M14 29 L14 39 M14 31 L22 36" />
+                <path d="M16 44 L16 54 M16 44 L23 48 L16 51 L23 54" />
+              </g>
+            </svg>
+
+            <button type="button" id="submit-answer-btn" class="btn btn-primary">
+              <span class="btn-glow-aura"></span>
+              <span class="btn-border-effect"></span>
+              <span class="btn-content">
+                <span>SUBMIT ANSWER</span>
+                <span class="sparkle-symbol" aria-hidden="true">
+                  <svg viewBox="0 0 20 24" width="14" height="17">
+                    <rect x="2" y="2" width="16" height="20" rx="2" fill="#422006" stroke="#fde047"
+                      stroke-width="1.6" />
+                    <line x1="6" y1="8" x2="14" y2="8" stroke="#fef08a" stroke-width="1.5" />
+                    <line x1="6" y1="12" x2="14" y2="12" stroke="#fef08a" stroke-width="1.5" />
+                    <line x1="6" y1="16" x2="11" y2="16" stroke="#fef08a" stroke-width="1.5" />
+                  </svg>
+                </span>
+              </span>
+            </button>
+
+            <svg class="side-rune-arc arc-right" viewBox="0 0 36 64" aria-hidden="true">
+              <path d="M2 4 A28 28 0 0 1 2 60" fill="#0d131c" stroke="#475569" stroke-width="2" />
+              <g fill="none" stroke="#67e8f9" stroke-width="1.9" stroke-linecap="round" filter="url(#rune-bloom)">
+                <path d="M16 14 L16 24 M16 17 L22 19 L16 21" />
+                <path d="M15 29 L15 39 M22 29 L22 39 M15 33 L22 36" />
+                <path d="M18 44 L18 54 M13 48 L18 44 L23 48" />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Next Chapter Unlock Button (Chained Iron Lock until solved) -->
+          <button type="button" id="next-chapter-btn" class="btn btn-next-chapter locked" disabled aria-disabled="true"
+            title="Locked: Decode the Celestial Paheli to unlock Chapter IV">
+            <span class="destiny-aura"></span>
+            <span class="btn-content">
+              <span class="destiny-lock-badge" id="destiny-lock-icon">🔒</span>
+              <span class="destiny-text">CONTINUE YOUR DESTINY</span>
+              <span class="destiny-arrow">→</span>
+            </span>
+            <!-- Crossed Forged Iron Chains Overlay (visible only when locked) -->
+            <svg class="destiny-chains-overlay" viewBox="0 0 260 60" preserveAspectRatio="none" aria-hidden="true">
+              <g stroke="url(#iron-chain-grad)" stroke-width="3.2" fill="none">
+                <!-- Diagonal Chain Top-Left to Bottom-Right -->
+                <g transform="translate(8,4) rotate(11.5)">
+                  <rect x="0" y="0" width="18" height="8" rx="4" />
+                  <rect x="14" y="0" width="18" height="8" rx="4" />
+                  <rect x="28" y="0" width="18" height="8" rx="4" />
+                  <rect x="42" y="0" width="18" height="8" rx="4" />
+                  <rect x="56" y="0" width="18" height="8" rx="4" />
+                  <rect x="70" y="0" width="18" height="8" rx="4" />
+                  <rect x="84" y="0" width="18" height="8" rx="4" />
+                  <rect x="98" y="0" width="18" height="8" rx="4" />
+                  <rect x="112" y="0" width="18" height="8" rx="4" />
+                  <rect x="126" y="0" width="18" height="8" rx="4" />
+                  <rect x="140" y="0" width="18" height="8" rx="4" />
+                  <rect x="154" y="0" width="18" height="8" rx="4" />
+                  <rect x="168" y="0" width="18" height="8" rx="4" />
+                  <rect x="182" y="0" width="18" height="8" rx="4" />
+                  <rect x="196" y="0" width="18" height="8" rx="4" />
+                  <rect x="210" y="0" width="18" height="8" rx="4" />
+                  <rect x="224" y="0" width="18" height="8" rx="4" />
+                </g>
+                <!-- Diagonal Chain Bottom-Left to Top-Right -->
+                <g transform="translate(6,49) rotate(-11.5)">
+                  <rect x="0" y="0" width="18" height="8" rx="4" />
+                  <rect x="14" y="0" width="18" height="8" rx="4" />
+                  <rect x="28" y="0" width="18" height="8" rx="4" />
+                  <rect x="42" y="0" width="18" height="8" rx="4" />
+                  <rect x="56" y="0" width="18" height="8" rx="4" />
+                  <rect x="70" y="0" width="18" height="8" rx="4" />
+                  <rect x="84" y="0" width="18" height="8" rx="4" />
+                  <rect x="98" y="0" width="18" height="8" rx="4" />
+                  <rect x="112" y="0" width="18" height="8" rx="4" />
+                  <rect x="126" y="0" width="18" height="8" rx="4" />
+                  <rect x="140" y="0" width="18" height="8" rx="4" />
+                  <rect x="154" y="0" width="18" height="8" rx="4" />
+                  <rect x="168" y="0" width="18" height="8" rx="4" />
+                  <rect x="182" y="0" width="18" height="8" rx="4" />
+                  <rect x="196" y="0" width="18" height="8" rx="4" />
+                  <rect x="210" y="0" width="18" height="8" rx="4" />
+                  <rect x="224" y="0" width="18" height="8" rx="4" />
+                </g>
+              </g>
+              <!-- Center Iron Binding Clasp -->
+              <circle cx="130" cy="30" r="6" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+            </svg>
+          </button>
+        </footer>
+      </div>
+
+      <!-- Hidden container anchor for backward compatibility -->
+      <div id="next-chapter-container" class="hidden" aria-hidden="true"></div>
+
+    </div>
+  </main>
+
+  <!-- Interactive Confirmation & Transition Modals -->
+  <div id="game-modal" class="astrakalp-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-glow"></div>
+      <div class="modal-icon" id="modal-icon">❖</div>
+      <h3 class="modal-title" id="modal-title">TEMPLE PORTAL</h3>
+      <p class="modal-message" id="modal-message">Returning to previous sanctuary...</p>
+      <div class="modal-actions" id="modal-actions">
+        <button type="button" id="modal-confirm-btn" class="btn btn-primary modal-btn">PROCEED</button>
+        <button type="button" id="modal-cancel-btn" class="btn btn-secondary modal-btn">REMAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp5-g3";
+        const gameName = "Celestial Riddle Sphere";
+        const chapNum = 5;
+        const pagePath = "chapter 5 game 3/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+
+</html>

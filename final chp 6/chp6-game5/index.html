@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Temple Escape</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:wght@500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+
+<body>
+  <canvas id="c"></canvas>
+
+  <!-- loading -->
+  <div id="loading">
+    <h1>TEMPLE ESCAPE</h1>
+    <div class="bar"><i id="load-fill"></i></div>
+    <p id="load-msg">Loading…</p>
+  </div>
+
+  <section id="scr-menu" class="screen">
+    <div class="panel menu">
+      <div class="ornament">✦ ❖ ✦</div>
+      <h1>TEMPLE ESCAPE</h1>
+      <p class="sub">Chapter 6 · Final Temple Escape</p>
+      <button id="btn-start" class="big">Enter Temple</button>
+      <button id="btn-help" class="ghost">How to Play</button>
+    </div>
+  </section>
+
+  <section id="scr-help" class="screen">
+    <div class="panel help">
+      <h2>How to play</h2>
+      <div class="cols">
+        <div>
+          <h3>Controls</h3>
+          <table>
+            <tr>
+              <td>A / ←</td>
+              <td>Move left</td>
+            </tr>
+            <tr>
+              <td>D / →</td>
+              <td>Move right</td>
+            </tr>
+            <tr>
+              <td>W / ↑</td>
+              <td>Jump · surface</td>
+            </tr>
+            <tr>
+              <td>S / ↓</td>
+              <td>Slide · dive</td>
+            </tr>
+            <tr>
+              <td>Space</td>
+              <td>Jump · rope grab / release</td>
+            </tr>
+            <tr>
+              <td>Esc</td>
+              <td>Pause</td>
+            </tr>
+          </table>
+          <p>Mobile: swipe in any direction, tap or press <b>ACTION</b> for ropes.</p>
+        </div>
+        <div>
+          <h3>Six magical powers</h3>
+          <ul class="powers">
+            <li><i style="color:#ffd040">⚡</i><b>Speed Boost</b> faster, smash ordinary obstacles</li>
+            <li><i style="color:#60a0ff">⌛</i><b>Time Slow</b> hazards &amp; mechanisms slow down</li>
+            <li><i style="color:#60ff90">⤊</i><b>High Jump</b> clear tall crumbling walls</li>
+            <li><i style="color:#ffa0ff">◈</i><b>Astra Shield</b> absorbs one collision</li>
+            <li><i style="color:#c8f4ff">➹</i><b>Wind Dash</b> forward wind burst</li>
+            <li><i style="color:#b070ff">◎</i><b>Phase Power</b> pass magical crystal barriers</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Tips</h3>
+          <ul>
+            <li>Pits, lava, deep water and the void end the run — jump them.</li>
+            <li>Flooded passages: press <b>S</b> to dive under the arches, watch your oxygen.</li>
+            <li>Rope chamber: release with <b>Space</b> when the needle is in the green arc. Frayed (reddish) ropes
+              snap.</li>
+            <li>Illusion walls shimmer in waves. False floors shimmer too — trust the sparkles.</li>
+            <li>Wind and currents shove you a lane — the warning appears first.</li>
+          </ul>
+        </div>
+      </div>
+      <button id="btn-help-back" class="big">Back</button>
+    </div>
+  </section>
+
+  <section id="scr-intro" class="screen">
+    <div id="caption"></div>
+  </section>
+
+  <section id="scr-over" class="screen">
+    <div class="panel small over">
+      <h2>The temple claims another…</h2>
+      <p id="over-reason"></p>
+      <p id="over-env" class="dim"></p>
+      <button id="btn-retry" class="big">Retry</button><button id="btn-over-menu" class="ghost">Main Menu</button>
+    </div>
+  </section>
+
+  <section id="scr-win" class="screen">
+    <div class="panel small win">
+      <div class="ornament">✦ ❖ ✦</div>
+      <h2>TEMPLE ESCAPED!</h2>
+      <p>Aariv and Lipika burst through the golden gate into the sunlight.</p>
+      <div id="win-stats" class="stats"></div>
+      <button id="btn-win-again" class="big">Run Again</button><button id="btn-win-menu" class="ghost">Main
+        Menu</button>
+    </div>
+  </section>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="tl">
+      <div class="hp"><span>♥</span>
+        <div class="hpbar"><i id="hp-fill"></i></div><b id="hp-num">100</b>
+      </div>
+      <div id="power">
+        <div id="pw-ring"><span id="pw-icon"></span></div>
+        <div><b id="pw-name"></b><small id="pw-time"></small></div>
+      </div>
+    </div>
+    <div class="tc">
+      <div id="dist">0 m</div>
+      <small>of 3000 m</small>
+    </div>
+    <div class="tr"><button id="btn-pause" aria-label="Pause">❚❚</button><small id="fps"></small></div>
+    <div id="oxy"><span>O₂</span>
+      <div><i id="oxy-fill"></i></div>
+    </div>
+    <div id="prompt"><b id="prompt-t"></b><small id="prompt-s"></small></div>
+    <div id="ropehud">
+      <div class="meter">
+        <div id="rope-zone"></div>
+        <div id="rope-needle"></div>
+      </div><small>← → choose rope · SPACE release in the green</small>
+      <div class="hold"><i id="rope-hold"></i></div>
+    </div>
+    <div id="envtitle"></div>
+    <div id="gust"></div>
+    <div id="controls"></div>
+    <div id="toasts"></div>
+  </div>
+<div id="touch">
+  <button id="btn-l">◀</button><button id="btn-u">▲</button><button id="btn-act">ACTION</button><button id="btn-d">▼</button><button id="btn-r">▶</button>
+</div>
+<div id="dmg"></div>
+<div id="white"></div>
+<div id="vignette"></div>
+
+  <script src="build/temple-escape.js?v=2"></script>
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = 'chp6-g5';
+        const gameName = 'Temple Escape';
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter 6');
+        localStorage.setItem('astrakalp_current_chapter_num', '6');
+        localStorage.setItem('astrakalp_current_page', 'chp6-game5/index.html');
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes('chp6-game5/index.html')) {
+          visited.push('chp6-game5/index.html');
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+
+</html>

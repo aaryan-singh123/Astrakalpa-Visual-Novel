@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Astrokalp: Aariv vs Asurs & Kaaldhar 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Outfit:wght@500;700;900&family=Press+Start+2P&display=swap"
+    rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Outfit', sans-serif;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .title-font {
+      font-family: 'Cinzel', serif;
+    }
+
+    body,
+    html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #040308;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #gameWrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 177.78vh;
+      /* 16:9 aspect ratio */
+      max-height: 56.25vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.95);
+      background: #020205;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    /* Dark Fantasy Glassmorphic Cards */
+    .hud-card {
+      background: rgba(10, 15, 30, 0.88);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+    }
+
+    .touch-btn {
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.9), rgba(15, 23, 42, 0.95));
+      color: #fef08a;
+      border: 1.5px solid rgba(250, 204, 21, 0.6);
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .touch-btn:hover,
+    .touch-btn:active {
+      background: #4338ca;
+      transform: translateY(-2px);
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.8);
+      border-color: #fef08a;
+    }
+
+    /* Elemental Astra Power Slot Cards */
+    .astra-power-slot {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 2px solid transparent;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .astra-power-slot.water-slot {
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .astra-power-slot.water-slot.selected {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.8), inset 0 0 12px rgba(14, 165, 233, 0.5);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.4), rgba(15, 23, 42, 0.95));
+      transform: scale(1.04);
+    }
+
+    .astra-power-slot.wind-slot {
+      border-color: rgba(6, 182, 212, 0.4);
+    }
+
+    .astra-power-slot.wind-slot.selected {
+      border-color: #67e8f9 !important;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.8), inset 0 0 12px rgba(8, 145, 178, 0.5);
+      background: linear-gradient(135deg, rgba(8, 145, 178, 0.4), rgba(15, 23, 42, 0.95));
+      transform: scale(1.04);
+    }
+
+    .astra-power-slot .cooldown-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      border-radius: 6px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fef08a;
+      letter-spacing: 1px;
+    }
+
+    /* Modal System */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(3, 4, 10, 0.88);
+      backdrop-filter: blur(12px);
+      padding: 16px;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-card {
+      width: min(840px, 94vw);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(24, 20, 50, 0.98));
+      border: 2px solid rgba(245, 158, 11, 0.7);
+      border-radius: 12px;
+      padding: 24px 28px;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.95), 0 0 35px rgba(245, 158, 11, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      color: #fff;
+    }
+
+    .btn-gold {
+      background: linear-gradient(90deg, #d97706, #f59e0b, #e11d48);
+      color: #ffffff;
+      border: 2px solid #fef08a;
+      padding: 12px 28px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      border-radius: 8px;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.75), 0 4px 15px rgba(0, 0, 0, 0.8);
+      letter-spacing: 1.5px;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      align-self: center;
+    }
+
+    .btn-gold:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 35px #f59e0b, 0 6px 20px rgba(0, 0, 0, 0.9);
+      border-color: #ffffff;
+    }
+
+    .btn-gold:active {
+      transform: scale(0.96);
+    }
+
+    /* Key Tag */
+    .key-badge {
+      background: #1e1b4b;
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list));
+      } catch(e) {}
+      applyHide();
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-modal', '#skipModal', '#skipScreen',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    if (hasAlreadySkipped()) {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    } else {
+      function hookSkipButtons() {
+        const allSkipElements = [
+          '#confirmSkipBtn', '#btn-confirm-skip', '#btnNextSkip',
+          '#skipBtn', '#btn-skip', '#btnSkip', '#skip-game-btn',
+          '#btn-skip-level', '#btn-skip-stage', '#skipQuestBtn',
+          '#btnSkipHud', '#btnSkipPause'
+        ];
+        allSkipElements.forEach(sel => {
+          document.querySelectorAll(sel).forEach(btn => {
+            if (!btn.dataset.singleSkipHooked) {
+              btn.dataset.singleSkipHooked = 'true';
+              btn.addEventListener('click', function() {
+                const modal = document.querySelector('#skipConfirmModal, #skip-modal, #skipScreen');
+                const isDirectAction = (sel.toLowerCase().includes('confirm') || sel.toLowerCase().includes('nextskip') || !modal);
+                if (isDirectAction) {
+                  const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+                  markSkipped(curId);
+                }
+              }, true);
+            }
+          });
+        });
+      }
+
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', hookSkipButtons);
+      } else {
+        hookSkipButtons();
+      }
+      setInterval(hookSkipButtons, 1000);
+    }
+  })();
+  </script>
+</head>
+
+<body>
+  <div id="gameWrapper">
+    <!-- Top Combat HUD -->
+    <div style="
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: flex;
+        width: 100%;
+        align-items: flex-start;
+        padding: 14px 20px;
+        z-index: 10;
+        pointer-events: none;
+      ">
+      <!-- Top-Left: Player 1 (Aariv) Card -->
+      <div style="position: relative; width: 42%; display: flex; flex-direction: column; align-items: flex-start;">
+        <div
+          style="display: flex; justify-content: space-between; width: 100%; align-items: baseline; margin-bottom: 3px;">
+          <span
+            style="color: #38bdf8; font-size: 12px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);">
+            AARIV &bull; DUAL ELEMENTAL WARRIOR
+          </span>
+          <span id="playerHealthVal"
+            style="color: #e0f2fe; font-size: 10px; font-weight: 700; text-shadow: 1px 1px #000;">
+            100 / 100 HP (100%)
+          </span>
+        </div>
+
+        <!-- Health Bar -->
+        <div style="
+            position: relative;
+            width: 100%;
+            height: 24px;
+            background: #1e1b2e;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+            border-radius: 4px;
+            overflow: hidden;
+          ">
+          <div id="playerHealth" style="
+              position: absolute;
+              background: linear-gradient(90deg, #0284c7, #38bdf8, #818cf8);
+              top: 0;
+              left: 0;
+              bottom: 0;
+              width: 100%;
+              transition: width 0.15s ease-out;
+            "></div>
+        </div>
+
+        <!-- Astra Energy Meter & Water Shield Badge -->
+        <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 4px;">
+          <div style="display: flex; align-items: center; gap: 6px; width: 65%;">
+            <span style="font-size: 9px; font-weight: 900; color: #facc15;">ASTRA:</span>
+            <div style="
+                position: relative;
+                width: 100%;
+                height: 8px;
+                background: #0f172a;
+                border: 1px solid rgba(251, 191, 36, 0.6);
+                border-radius: 2px;
+                overflow: hidden;
+              ">
+              <div id="playerAstraBar" style="
+                  height: 100%;
+                  width: 50%;
+                  background: linear-gradient(90deg, #06b6d4, #38bdf8, #facc15);
+                  box-shadow: 0 0 10px #38bdf8;
+                  transition: width 0.15s ease-out;
+                "></div>
+            </div>
+            <span id="playerAstraVal" style="font-size: 9px; font-weight: 700; color: #fde047;">50/100⚡</span>
+          </div>
+
+          <span id="waterShieldBadge" style="
+              display: none;
+              color: #38bdf8;
+              font-size: 8px;
+              font-weight: 900;
+              background: rgba(2, 132, 199, 0.3);
+              border: 1px solid #38bdf8;
+              padding: 2px 6px;
+              border-radius: 3px;
+              text-shadow: 0 0 8px #0284c7;
+            ">
+            🛡️ WATER BARRIER (25 HP)
+          </span>
+        </div>
+
+        <!-- Power Selection Slots (Water & Wind) -->
+        <div style="display: flex; gap: 10px; margin-top: 6px; pointer-events: auto;">
+          <div id="slotWater" class="astra-power-slot water-slot selected"
+            onclick="if(window.gameInstance) window.gameInstance.triggerAstraSlot(0)">
+            <span class="key-badge">1</span>
+            <span style="font-size: 16px;">🌊</span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-size: 9px; font-weight: 900; color: #38bdf8;">WATER ASTRA</span>
+              <span style="font-size: 7px; color: #94a3b8;">Cost: 30⚡ &bull; Shield &amp; Slow</span>
+            </div>
+            <div class="cooldown-overlay"></div>
+          </div>
+
+          <div id="slotWind" class="astra-power-slot wind-slot"
+            onclick="if(window.gameInstance) window.gameInstance.triggerAstraSlot(1)">
+            <span class="key-badge">2</span>
+            <span style="font-size: 16px;">🌪️</span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-size: 9px; font-weight: 900; color: #67e8f9;">WIND ASTRA</span>
+              <span style="font-size: 7px; color: #94a3b8;">Cost: 25⚡ &bull; Pierce &amp; Lift</span>
+            </div>
+            <div class="cooldown-overlay"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Center: Battle Timer & Level Progression -->
+      <div style="display: flex; flex-direction: column; align-items: center; width: 16%; margin: 0 8px;">
+        <div id="levelBadge" class="title-font" style="
+            background: linear-gradient(90deg, #b45309, #d97706);
+            color: #fef08a;
+            font-size: 11px;
+            font-weight: 900;
+            padding: 3px 12px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+            border: 1px solid #fef08a;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.85);
+            white-space: nowrap;
+          ">
+          STAGE 1 / 10
+        </div>
+        <div id="timer" class="pixel-font" style="
+            background-color: #0b0f19;
+            width: 90px;
+            height: 44px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fbbf24;
+            font-size: 20px;
+            font-weight: bold;
+            border: 2px solid #ffffff;
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.9);
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+          ">
+          40
+        </div>
+      </div>
+
+      <!-- Top-Right: Enemy Health & Special Attack Status -->
+      <div style="position: relative; width: 42%; display: flex; flex-direction: column; align-items: flex-end;">
+        <div
+          style="display: flex; justify-content: space-between; width: 100%; align-items: baseline; margin-bottom: 3px;">
+          <span id="enemyHealthVal"
+            style="color: #fca5a5; font-size: 10px; font-weight: 700; text-shadow: 1px 1px #000;">
+            150 / 150 HP (100%)
+          </span>
+          <span id="enemyTitle"
+            style="color: #f87171; font-size: 12px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 0 10px rgba(239, 68, 68, 0.6);">
+            VRITRA (SHADOW ASUR)
+          </span>
+        </div>
+
+        <!-- Enemy Health Bar -->
+        <div style="
+            position: relative;
+            width: 100%;
+            height: 24px;
+            background: #1e1b2e;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            justify-content: flex-end;
+          ">
+          <div id="enemyHealth" style="
+              position: absolute;
+              background: linear-gradient(90deg, #ef4444, #f43f5e, #a855f7);
+              top: 0;
+              right: 0;
+              bottom: 0;
+              width: 100%;
+              transition: width 0.15s ease-out;
+            "></div>
+        </div>
+
+        <!-- Boss Power Badge -->
+        <div style="display: flex; justify-content: flex-end; width: 100%; margin-top: 5px;">
+          <span id="bossPowerBadge" style="
+              color: #fcd34d;
+              font-size: 8.5px;
+              font-weight: 800;
+              letter-spacing: 1px;
+              text-shadow: 1px 1px #000;
+              border: 1px solid rgba(252, 211, 77, 0.4);
+              padding: 2px 8px;
+              border-radius: 4px;
+              background: rgba(15, 23, 42, 0.85);
+            ">
+            POWER: SHADOW ASURA DASH
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boss Superpower / Combat Alert Toast -->
+    <div id="bossToast" style="
+        position: absolute;
+        top: 120px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-20px);
+        background: linear-gradient(90deg, rgba(225, 29, 72, 0.95), rgba(159, 18, 57, 0.95));
+        color: #fef08a;
+        border: 2px solid #fb7185;
+        padding: 8px 24px;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        font-weight: 900;
+        border-radius: 6px;
+        box-shadow: 0 0 25px rgba(225, 29, 72, 0.8);
+        pointer-events: none;
+        opacity: 0;
+        transition: all 0.25s ease;
+        z-index: 30;
+      ">
+      &#9888; BOSS CAST: SHADOW DASH!
+    </div>
+
+    <!-- Dynamic Combo Counter Toast -->
+    <div id="comboToast" style="
+        position: absolute;
+        top: 180px;
+        left: 100px;
+        color: #facc15;
+        font-size: 15px;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px #eab308, 2px 2px 0 #000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s, transform 0.15s;
+        z-index: 30;
+      ">
+      2x COMBO!
+    </div>
+
+    <!-- Three.js Canvas -->
+    <canvas></canvas>
+
+    <!-- Professional Arcade Footer Bar & Astra Controls Dock -->
+    <div id="bottomControlsBar" style="
+        position: absolute;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 20px;
+        z-index: 20;
+        pointer-events: none;
+      ">
+      <!-- Key Bindings Guide -->
+      <div style="pointer-events: none; display: flex; flex-direction: column; gap: 3px;">
+        <span style="font-size: 10px; font-weight: 700; color: rgba(254, 240, 138, 0.95); text-shadow: 1px 1px #000;">
+          [A][D] Move &bull; [W] Jump &bull; [S] Block (80% Def) &bull; [Shift] Dodge Roll &bull; [J] Strike &bull; [K]
+          Kick
+        </span>
+        <span style="font-size: 9.5px; font-weight: 700; color: rgba(56, 189, 248, 0.9); text-shadow: 1px 1px #000;">
+          [1] Water Astra (🌊 Cost: 30⚡) &bull; [2] Wind Astra (🌪️ Cost: 25⚡) &bull; [L/C] Cast Selected Astra &bull;
+          [Q/E] Switch
+        </span>
+      </div>
+
+      <!-- Action Utility Buttons -->
+      <div style="display: flex; gap: 8px; pointer-events: auto;">
+        <!-- <button class="touch-btn" onclick="if(window.gameInstance) window.gameInstance.triggerAstraSlot(0)"
+          style="background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(15, 23, 42, 0.95)); border-color: #38bdf8;">
+          🌊 [1] WATER
+        </button>
+        <button class="touch-btn" onclick="if(window.gameInstance) window.gameInstance.triggerAstraSlot(1)"
+          style="background: linear-gradient(135deg, rgba(8, 145, 178, 0.9), rgba(15, 23, 42, 0.95)); border-color: #67e8f9;">
+          🌪️ [2] WIND
+        </button>--->
+        <!--- <button class="touch-btn" onclick="if(window.gameInstance) window.gameInstance.castSelectedAstra()"
+          style="background: linear-gradient(135deg, #0284c7, #06b6d4); border-color: #38bdf8;">
+          ⚡ CAST [L/C]
+        </button>-->
+        <button id="howToPlayBtn" class="touch-btn" style="border-color: #f59e0b; color: #fef08a;"
+          onclick="if(window.gameInstance) window.gameInstance.toggleHowToPlay(true)">
+          📖 [H] HOW TO PLAY
+        </button>
+        <!---<button id="camModeBadge" class="touch-btn"
+          onclick="if(window.gameInstance) window.gameInstance.switchCameraMode()">
+          [V] CAM: 3D
+        </button>--->
+        <button class="touch-btn" onclick="toggleFullScreen()">
+          [F] FULLSCREEN
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= 1. HOW TO PLAY & CONTROLS MODAL ================= -->
+    <div id="howToPlayModal" class="modal-overlay">
+      <div class="modal-card">
+        <div style="text-align: center; display: flex; flex-direction: column; gap: 4px;">
+          <h1 class="title-font"
+            style="font-size: 20px; color: #fef08a; letter-spacing: 2px; text-shadow: 0 0 20px rgba(245, 158, 11, 0.8);">
+            ⚡ ASTROKALP: AARIV VS ASURS &amp; KAALDHAR ⚡
+          </h1>
+          <p style="font-size: 12px; color: #94a3b8;">
+            Master Aariv's Two Elemental Powers to Conquer the 10 Asur Demon Lords and Slay Kaaldhar!
+          </p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;">
+          <!-- Combat Controls -->
+          <div class="hud-card" style="padding: 12px;">
+            <div
+              style="font-size: 11px; font-weight: 900; color: #facc15; margin-bottom: 8px; border-bottom: 1px solid rgba(251, 191, 36, 0.3); padding-bottom: 4px;">
+              ⚔️ MARTIAL ARTS &amp; MOBILITY
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 10px; color: #cbd5e1;">
+              <div style="display: flex; justify-content: space-between;"><span>Move / Footwork:</span> <span
+                  class="key-badge">A / D or &larr; / &rarr;</span></div>
+              <div style="display: flex; justify-content: space-between;"><span>Air Leap / Jump:</span> <span
+                  class="key-badge">W or &uarr;</span></div>
+              <div style="display: flex; justify-content: space-between;"><span>Guard (80% Dmg Block):</span> <span
+                  class="key-badge">S or &darr;</span></div>
+              <div style="display: flex; justify-content: space-between;"><span>Ninja Dodge Roll:</span> <span
+                  class="key-badge">Shift (+A/D)</span></div>
+              <div style="display: flex; justify-content: space-between;"><span>Katana Strike / 3x Combo:</span> <span
+                  class="key-badge">J / Z / Space</span></div>
+              <div style="display: flex; justify-content: space-between;"><span>Heavy Roundhouse Kick:</span> <span
+                  class="key-badge">K / X</span></div>
+            </div>
+          </div>
+
+          <!-- Aariv's Two Elemental Powers -->
+          <div class="hud-card" style="padding: 12px;">
+            <div
+              style="font-size: 11px; font-weight: 900; color: #38bdf8; margin-bottom: 8px; border-bottom: 1px solid rgba(56, 189, 248, 0.3); padding-bottom: 4px;">
+              🌊 AARIV'S TWO ELEMENTAL POWERS
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; font-size: 10px; color: #cbd5e1;">
+              <div>
+                <div style="color: #38bdf8; font-weight: 900;">🌊 WATER ASTRA (JAL) &bull; <span
+                    class="key-badge">1</span></div>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 2px;">
+                  Cost: 30⚡ | Fires a surging tidal water wave that pushes the enemy back and creates a protective Water
+                  Barrier Shield around Aariv.
+                </div>
+              </div>
+              <div>
+                <div style="color: #67e8f9; font-weight: 900;">🌪️ WIND ASTRA (VAYU) &bull; <span
+                    class="key-badge">2</span></div>
+                <div style="font-size: 9px; color: #94a3b8; margin-top: 2px;">
+                  Cost: 25⚡ | Launches an ultra-fast razor air crescent that lifts the foe in a cyclone vortex and
+                  boosts Aariv's movement.
+                </div>
+              </div>
+              <div style="font-size: 8.5px; color: #fde047;">
+                Press <span class="key-badge">L</span> or <span class="key-badge">C</span> to Cast &bull; <span
+                  class="key-badge">Q</span> or <span class="key-badge">E</span> to Switch!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          style="background: rgba(30, 27, 75, 0.6); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 6px; padding: 10px; font-size: 10px; color: #e2e8f0; text-align: center;">
+          🎯 <strong>THE TOURNAMENT:</strong> Defeat each Asur within the strict <strong>40-second battle clock</strong>
+          (timeout = defeat!). Conquer all 10 Asur Demon Lords to unlock the final boss battle against
+          <strong>KAALDHAR</strong> (Master of Earth, Fire &amp; Sky)!
+        </div>
+
+        <button id="startGameBtn" class="btn-gold" onclick="if(window.gameInstance) window.gameInstance.startGame()">
+          ⚔️ PLAY NOW [ENTER] ⚔️
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= 2. STAGE VICTORY MODAL (AFTER EACH ASUR) ================= -->
+    <div id="victoryModal" class="modal-overlay" style="display: none; opacity: 0; pointer-events: none;">
+      <div class="modal-card" style="max-width: 620px; text-align: center;">
+        <h2 id="victoryTitle" class="title-font"
+          style="font-size: 20px; color: #fef08a; letter-spacing: 1.5px; text-shadow: 0 0 20px #eab308;">
+          ⚔️ VICTORY: STAGE CLEARED! ⚔️
+        </h2>
+        <div style="font-size: 13px; color: #a7f3d0; margin-top: -6px;">
+          Defeated: <strong id="defeatedEnemyName" style="color: #fca5a5;">VRITRA</strong>
+        </div>
+
+        <!-- Performance Stats -->
+        <div class="hud-card"
+          style="padding: 16px; margin: 10px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left;">
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">BATTLE DURATION</div>
+            <div id="statDuration" style="font-size: 16px; font-weight: 900; color: #fbbf24;">1:24</div>
+          </div>
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">DAMAGE DEALT</div>
+            <div id="statDamageDealt" style="font-size: 16px; font-weight: 900; color: #34d399;">240</div>
+          </div>
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">DAMAGE RECEIVED</div>
+            <div id="statDamageTaken" style="font-size: 16px; font-weight: 900; color: #f87171;">45</div>
+          </div>
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">ASTRAS CAST &bull; MAX COMBO</div>
+            <div style="font-size: 16px; font-weight: 900; color: #38bdf8;">
+              <span id="statAstrasUsed">4</span> &bull; <span id="statMaxCombo">6x</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="victoryContinueBtn" class="btn-gold" style="width: 100%;">
+          CONTINUE TO NEXT BATTLE &gt;
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= 3. DEFEAT MODAL ================= -->
+    <div id="defeatModal" class="modal-overlay" style="display: none; opacity: 0; pointer-events: none;">
+      <div class="modal-card" style="max-width: 580px; text-align: center; border-color: #ef4444;">
+        <h2 id="defeatTitle" class="title-font"
+          style="font-size: 22px; color: #f87171; letter-spacing: 2px; text-shadow: 0 0 20px #dc2626;">
+          💀 AARIV HAS DEFEATED 💀
+        </h2>
+        <div id="defeatEnemyName" style="font-size: 12px; color: #cbd5e1; margin-top: -6px;">
+          Defeated by Vritra
+        </div>
+
+        <div class="hud-card"
+          style="padding: 14px; margin: 12px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left;">
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">BATTLE DURATION</div>
+            <div id="defeatDuration" style="font-size: 15px; font-weight: 900; color: #fbbf24;">0:45</div>
+          </div>
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">DAMAGE DEALT</div>
+            <div id="defeatDamageDealt" style="font-size: 15px; font-weight: 900; color: #34d399;">95</div>
+          </div>
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">DAMAGE TAKEN</div>
+            <div id="defeatDamageTaken" style="font-size: 15px; font-weight: 900; color: #f87171;">100</div>
+          </div>
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">TACTICAL TIP</div>
+            <div style="font-size: 9.5px; color: #cbd5e1;">Use Water Astra for defense and time your Dodge Roll [Shift]!
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; justify-content: center;">
+          <button class="btn-gold" onclick="if(window.gameInstance) window.gameInstance.restartCurrentStage()">
+            🔄 RETRY BATTLE
+          </button>
+          <button class="touch-btn" style="padding: 12px 20px; font-size: 12px;"
+            onclick="if(window.gameInstance) window.gameInstance.toggleHowToPlay(true)">
+            📖 VIEW GUIDE
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 4. KAALDHAR INTRODUCTION MODAL ================= -->
+    <div id="kaaldharIntroModal" class="modal-overlay" style="display: none; opacity: 0; pointer-events: none;">
+      <div class="modal-card" style="max-width: 720px; text-align: center; border-color: #f59e0b;">
+        <h1 class="title-font"
+          style="font-size: 22px; color: #fef08a; letter-spacing: 2px; text-shadow: 0 0 25px #f59e0b;">
+          ⚡ THE FINAL TRIAL: KAALDHAR AWAKENS ⚡
+        </h1>
+        <p style="font-size: 12px; color: #fca5a5; margin-top: -4px;">
+          All 10 Asur Demon Lords have fallen. Now you stand before the Primordial Overlord!
+        </p>
+
+        <div class="hud-card"
+          style="padding: 14px; text-align: left; display: flex; flex-direction: column; gap: 10px; margin: 10px 0;">
+          <div style="font-size: 11px; font-weight: 900; color: #fde047;">KAALDHAR'S THREE ELEMENTAL PHASES:</div>
+          <div style="font-size: 10px; color: #cbd5e1; display: flex; gap: 8px; align-items: baseline;">
+            <strong style="color: #d97706; min-width: 140px;">PHASE 1 &bull; DHARTI (EARTH):</strong>
+            <span>Tectonic shockwaves, rising jagged stone pillars, and dense rock armor.</span>
+          </div>
+          <div style="font-size: 10px; color: #cbd5e1; display: flex; gap: 8px; align-items: baseline;">
+            <strong style="color: #ea580c; min-width: 140px;">PHASE 2 &bull; AGNI (FIRE):</strong>
+            <span>Unleashes roaring hellfire meteors and burning ground flame zones.</span>
+          </div>
+          <div style="font-size: 10px; color: #cbd5e1; display: flex; gap: 8px; align-items: baseline;">
+            <strong style="color: #c084fc; min-width: 140px;">PHASE 3 &bull; AAKASH (SKY):</strong>
+            <span>Cascading celestial thunderbolts and extreme aggressive combat frenzy!</span>
+          </div>
+        </div>
+
+        <button class="btn-gold" style="width: 100%; font-size: 14px;"
+          onclick="if(window.gameInstance) window.gameInstance.startKaaldharBattle()">
+          ⚔️ ENTER THE SANCTUM &amp; DEFEAT KAALDHAR ⚔️
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= 5. FINAL VICTORY MODAL ================= -->
+    <div id="finalVictoryModal" class="modal-overlay" style="display: none; opacity: 0; pointer-events: none;">
+      <div class="modal-card" style="max-width: 680px; text-align: center; border-color: #fef08a;">
+        <h1 class="title-font"
+          style="font-size: 24px; color: #fef08a; letter-spacing: 2px; text-shadow: 0 0 30px #f59e0b;">
+          🏆 THE REALM IS LIBERATED! 🏆
+        </h1>
+        <p style="font-size: 13px; color: #a7f3d0;">
+          Aariv has conquered all 10 Asur Demon Lords and vanquished Kaaldhar!
+        </p>
+
+        <div class="hud-card"
+          style="padding: 16px; margin: 14px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left;">
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">FINAL BATTLE TIME</div>
+            <div id="finalDuration" style="font-size: 18px; font-weight: 900; color: #fbbf24;">2:45</div>
+          </div>
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">DAMAGE DEALT</div>
+            <div id="finalDamageDealt" style="font-size: 18px; font-weight: 900; color: #34d399;">680</div>
+          </div>
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">DAMAGE TAKEN</div>
+            <div id="finalDamageTaken" style="font-size: 18px; font-weight: 900; color: #f87171;">85</div>
+          </div>
+          <div>
+            <div style="font-size: 9px; color: #94a3b8;">ASTRAS SUCCESSFUL</div>
+            <div id="finalAstras" style="font-size: 18px; font-weight: 900; color: #38bdf8;">12</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <button class="btn-gold" style="flex: 1;" onclick="window.location.href='next.html'">
+            ➔ CONTINUE TO NEXT SCENE (39)
+          </button>
+          <button class="btn-gold" style="flex: 1; opacity: 0.8;" onclick="location.reload()">
+            ⚔️ PLAY AGAIN ⚔️
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => { })
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen()
+        }
+      }
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'f' || e.key === 'F') {
+        toggleFullScreen()
+      }
+    })
+  </script>
+
+  <!-- Three.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Shadow Fight 3D Game Engine Modules -->
+  <script src="js/three_arena.js"></script>
+  <script src="js/three_fx.js"></script>
+  <script src="js/three_fighter.js"></script>
+  <script src="js/three_projectiles.js"></script>
+  <script src="js/three_game.js"></script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp6-g3";
+        const gameName = "Void Portal Challenge";
+        const chapNum = 6;
+        const pagePath = "Chp6-game 3/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+
+</html>

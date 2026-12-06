@@ -1,0 +1,1640 @@
+/* ==========================================================================
+   ASTRAKALP - THE UNVEILED CELESTIAL PAHELI
+   Nordic Frosted Rune Stone Sanctuary & Celestial Archive UI
+   ========================================================================== */
+
+:root {
+  /* Core Stone & Winter Twilight Palette */
+  --bg-abyssal-navy: #07131f;
+  --bg-stone-top: #1d2633;
+  --bg-stone-mid: #141b25;
+  --bg-stone-deep: #0b1018;
+  --bg-input-well: rgba(9, 15, 24, 0.9);
+
+  /* Icy Cyan & Frost Illumination */
+  --cyan-primary: #38bdf8;
+  --cyan-bright: #7dd3fc;
+  --cyan-ice: #bae6fd;
+  --cyan-glow: rgba(56, 189, 248, 0.45);
+  --frost-rim: rgba(186, 230, 253, 0.65);
+
+  /* Antique & Celestial Gold */
+  --gold-primary: #ffd700;
+  --gold-warm: #f59e0b;
+  --gold-antique: #d4a348;
+  --gold-cream: #fef08a;
+
+  /* Error Crimson */
+  --crimson-error: #ef4444;
+  --crimson-panel: rgba(50, 10, 16, 0.78);
+
+  /* Typography Colors */
+  --text-pure: #f8fafc;
+  --text-luminescent: #e0f2fe;
+  --text-silver: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-dim: #738396;
+
+  /* Fonts */
+  --font-decorative: 'Cinzel Decorative', Georgia, serif;
+  --font-heading: 'Cinzel', Georgia, serif;
+  --font-interface: 'Rajdhani', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Transitions */
+  --trans-smooth: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  --trans-magical: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Reset & Base Viewport Lock
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background-color: var(--bg-abyssal-navy);
+  color: var(--text-luminescent);
+  font-family: var(--font-interface);
+  overflow: hidden !important;
+  position: fixed;
+  inset: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Ambient Stardust & Victory Burst Canvases
+   -------------------------------------------------------------------------- */
+.ambient-canvas,
+.celebration-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.ambient-canvas {
+  z-index: 4;
+  opacity: 0.78;
+}
+
+.celebration-canvas {
+  z-index: 50;
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Snowy Nordic Forest Environment
+   -------------------------------------------------------------------------- */
+.temple-environment {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.cosmic-temple-bg {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  will-change: transform;
+}
+
+.forest-scene-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cinematic-portal-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 48%,
+      rgba(6, 15, 26, 0.12) 42%,
+      rgba(4, 10, 18, 0.45) 78%,
+      rgba(2, 6, 12, 0.85) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   Top Floating HUD: Shield Crest (Left) & Atmosphere Switch (Right)
+   -------------------------------------------------------------------------- */
+.astrakalp-top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 10px 18px 0;
+  pointer-events: none;
+}
+
+.brand-badge,
+.audio-controls {
+  pointer-events: auto;
+}
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-logo-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8));
+}
+
+.crest-shield-svg {
+  width: 38px;
+  height: 44px;
+  display: block;
+}
+
+.brand-text-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.game-title {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f3e2b3;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 12px rgba(245, 198, 95, 0.25);
+  line-height: 1.05;
+}
+
+.chapter-tag {
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #d6bd84;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  line-height: 1.1;
+}
+
+/* Atmosphere Switch & Level Meter (Top Right) */
+.audio-controls {
+  display: flex;
+  align-items: center;
+}
+
+.atmosphere-control {
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 2px 4px;
+  font-family: var(--font-heading);
+  transition: var(--trans-smooth);
+}
+
+.atmosphere-top-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.btn-text {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #e2e8f0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.atmosphere-pill {
+  position: relative;
+  width: 38px;
+  height: 17px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0d1724 0%, #1b2a3c 100%);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8), 0 0 8px rgba(56, 189, 248, 0.22);
+  transition: var(--trans-smooth);
+}
+
+.atmosphere-thumb {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e0f2fe 0%, #38bdf8 65%, #0284c7 100%);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  transition: var(--trans-smooth);
+}
+
+/* Muted state synced directly via #sound-icon-off visibility */
+.atmosphere-control:has(#sound-icon-off:not(.hidden)) .atmosphere-pill {
+  border-color: rgba(148, 163, 184, 0.35);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.atmosphere-control:has(#sound-icon-off:not(.hidden)) .atmosphere-thumb {
+  right: auto;
+  left: 2px;
+  background: #64748b;
+  box-shadow: none;
+}
+
+.atmosphere-meter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #cbd5e1;
+}
+
+.sound-icon,
+.sound-waves-icon {
+  display: block;
+  width: 13px;
+  height: 13px;
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.meter-track {
+  position: relative;
+  width: 92px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(51, 65, 85, 0.85);
+}
+
+.meter-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 78%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(125, 211, 252, 0.45), #7dd3fc);
+  box-shadow: 0 0 6px rgba(125, 211, 252, 0.65);
+  transition: var(--trans-smooth);
+}
+
+.meter-knob {
+  position: absolute;
+  left: 76%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #e0f2fe;
+  box-shadow: 0 0 6px #38bdf8;
+  transition: var(--trans-smooth);
+}
+
+.atmosphere-control:has(#sound-icon-off:not(.hidden)) .meter-fill {
+  width: 0%;
+}
+
+.atmosphere-control:has(#sound-icon-off:not(.hidden)) .meter-knob {
+  left: 0%;
+  background: #64748b;
+  box-shadow: none;
+}
+
+.atmosphere-control:hover .btn-text {
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Main Quest Container (Centered in Viewport, Zero Scroll)
+   -------------------------------------------------------------------------- */
+.page-container {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  padding: clamp(26px, 4vh, 42px) clamp(12px, 3vw, 40px) clamp(12px, 2vh, 22px);
+  overflow: hidden;
+  animation: pageFadeIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Carved Stone Portal Frame (.sanctum-frame)
+   -------------------------------------------------------------------------- */
+.sanctum-frame {
+  position: relative;
+  width: 100%;
+  max-width: min(960px, 94vw);
+  max-height: calc(100dvh - 54px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #1b232e 0%, #121821 48%, #0e131b 100%);
+  border: 2px solid #435264;
+  border-radius: 10px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.88),
+    0 0 42px rgba(56, 189, 248, 0.18),
+    inset 0 1px 0 rgba(186, 230, 253, 0.38),
+    inset 0 0 28px rgba(0, 0, 0, 0.75);
+  transition: var(--trans-magical);
+  overflow: visible;
+}
+
+.granite-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.42;
+  mix-blend-mode: overlay;
+}
+
+/* Subtle Granite Surface Texture Layer */
+.sanctum-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(148, 163, 184, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 80% 30%, rgba(103, 232, 249, 0.07) 0%, transparent 42%),
+    repeating-linear-gradient(90deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 4px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Frost / Blue Flame Wisps Behind Top Left & Top Right Corners */
+.corner-frost-aura {
+  position: absolute;
+  top: -32px;
+  width: 110px;
+  height: 95px;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 65%, rgba(56, 189, 248, 0.58) 0%, rgba(14, 165, 233, 0.25) 45%, transparent 75%);
+  filter: blur(8px);
+  animation: frostWispPulse 4.5s ease-in-out infinite alternate;
+}
+
+.aura-tl {
+  left: -18px;
+}
+
+.aura-tr {
+  right: -18px;
+  animation-delay: -2.2s;
+}
+
+@keyframes frostWispPulse {
+  0% {
+    opacity: 0.65;
+    transform: scaleY(0.95);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scaleY(1.08);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Top Carved Lintel, Corner Shields & Yggdrasil Medallion
+   -------------------------------------------------------------------------- */
+.portal-lintel {
+  position: relative;
+  z-index: 6;
+  height: clamp(42px, 5.6vh, 52px);
+  background: linear-gradient(180deg, #354252 0%, #202936 52%, #151c26 100%);
+  border-bottom: 2px solid #0b0f16;
+  border-top: 1.5px solid rgba(203, 213, 225, 0.42);
+  border-radius: 8px 8px 0 0;
+  box-shadow:
+    inset 0 2px 4px rgba(226, 232, 240, 0.22),
+    0 5px 14px rgba(0, 0, 0, 0.72);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 clamp(44px, 5.5vw, 66px);
+  gap: 8px;
+}
+
+.corner-shield {
+  position: absolute;
+  top: -12px;
+  width: clamp(46px, 5.6vw, 64px);
+  height: auto;
+  z-index: 12;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.85));
+  pointer-events: none;
+}
+
+.shield-left {
+  left: -10px;
+  transform: rotate(-16deg);
+}
+
+.shield-right {
+  right: -10px;
+  transform: rotate(16deg) scaleX(-1);
+}
+
+.lintel-wing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lintel-rune-strip {
+  width: clamp(100px, 16vw, 175px);
+  height: clamp(22px, 3vh, 28px);
+  flex-shrink: 1;
+}
+
+.lintel-boss-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lintel-boss {
+  width: clamp(24px, 3vw, 34px);
+  height: clamp(24px, 3vw, 34px);
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+}
+
+.lintel-knot {
+  width: clamp(46px, 7vw, 84px);
+  height: clamp(16px, 2.2vh, 22px);
+  flex-shrink: 1;
+}
+
+.sanctum-crest {
+  position: relative;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -16px;
+}
+
+.crest-sigil {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 12px rgba(125, 211, 252, 0.25));
+}
+
+.sigil-icon {
+  width: clamp(64px, 8.2vh, 84px);
+  height: clamp(64px, 8.2vh, 84px);
+}
+
+.lintel-icicles {
+  position: absolute;
+  left: 44px;
+  right: 44px;
+  bottom: -16px;
+  width: calc(100% - 88px);
+  height: 16px;
+  pointer-events: none;
+  z-index: 7;
+  opacity: 0.88;
+}
+
+/* --------------------------------------------------------------------------
+   Portal Body: Left/Right Carved Rune Pillars + Central Tablet Surface
+   -------------------------------------------------------------------------- */
+.portal-body {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: clamp(34px, 4.4vw, 52px) 1fr clamp(34px, 4.4vw, 52px);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.stone-pillar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #1b2430 0%, #283342 45%, #161d27 100%);
+  padding: 6px 2px 4px;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.78);
+}
+
+.pillar-left {
+  border-right: 2px solid #0b0f16;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.65), inset -1px 0 0 rgba(148, 163, 184, 0.2);
+}
+
+.pillar-right {
+  border-left: 2px solid #0b0f16;
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.65), inset 1px 0 0 rgba(148, 163, 184, 0.2);
+}
+
+.pillar-knot-cap {
+  width: 100%;
+  height: clamp(46px, 8vh, 72px);
+  flex-shrink: 0;
+}
+
+.pillar-cap-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pillar-rune-channel {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 3px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pillar-runes-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 310px;
+}
+
+.pillar-foot-medallion {
+  width: clamp(26px, 3.2vw, 38px);
+  height: clamp(26px, 3.2vw, 38px);
+  flex-shrink: 0;
+  margin-bottom: 2px;
+}
+
+.foot-tree-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pillar-ice-drift {
+  position: absolute;
+  bottom: -6px;
+  left: -8px;
+  right: -8px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.45) 0%, rgba(56, 189, 248, 0.16) 55%, transparent 78%);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+/* Central Inner Carved Slate Tablet */
+.tablet-inner-surface {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: clamp(8px, 1.5vh, 16px) clamp(10px, 1.8vw, 24px) clamp(8px, 1.2vh, 14px);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(28, 52, 78, 0.34) 0%, rgba(16, 23, 33, 0.92) 60%, #0d121a 100%);
+  box-shadow:
+    inset 0 10px 26px rgba(0, 0, 0, 0.72),
+    inset 0 -8px 20px rgba(0, 0, 0, 0.65);
+  min-height: 0;
+  gap: clamp(4px, 1vh, 10px);
+}
+
+/* --------------------------------------------------------------------------
+   2. Page Heading Inside Tablet
+   -------------------------------------------------------------------------- */
+.section-header {
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.heading-kicker {
+  font-family: var(--font-heading);
+  font-size: clamp(0.6rem, 0.9vw, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.main-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.22rem, 2.5vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.08;
+  margin-bottom: 3px;
+  color: #e2e8f0;
+  background: linear-gradient(180deg, #ffffff 0%, #dbeafe 48%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 14px rgba(125, 211, 252, 0.2));
+}
+
+.subtitle {
+  font-family: var(--font-interface);
+  font-size: clamp(0.56rem, 0.8vw, 0.72rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  max-width: 680px;
+  margin: 0 auto;
+  line-height: 1.25;
+  opacity: 0.88;
+}
+
+/* --------------------------------------------------------------------------
+   3. Riddle Section & Celestial Carving Hexagon Tiles
+   -------------------------------------------------------------------------- */
+.riddle-section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2px, 0.6vh, 6px) 0;
+  flex-shrink: 0;
+}
+
+.astrolabe-backdrop {
+  position: absolute;
+  inset: -14px -20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.astrolabe-svg {
+  width: min(100%, 580px);
+  height: 100%;
+  opacity: 0.95;
+}
+
+.inscription-tablet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  text-align: center;
+}
+
+.tablet-carvings {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(0.65rem, 0.95vw, 0.82rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #e2e8f0;
+  margin-bottom: clamp(6px, 1.2vh, 12px);
+  text-shadow: 0 0 10px rgba(125, 211, 252, 0.45);
+}
+
+.rune-glyph {
+  color: #bae6fd;
+  font-weight: 700;
+}
+
+.riddle-content-box {
+  position: relative;
+}
+
+.riddle-cipher-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 0.9vh, 9px);
+}
+
+.cipher-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 5px;
+}
+
+/* Word Container (keeps script.js compatibility without drawing rectangle border) */
+.cipher-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  padding: 1px 2px;
+  border: none !important;
+  border-radius: 6px;
+  background: transparent;
+  transition: var(--trans-smooth);
+}
+
+/* Individual Pointy-Top Hexagonal Stone Rune Tile */
+.cipher-tile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(17px, 2.02vw, 25.5px);
+  height: clamp(21px, 2.46vw, 31px);
+  font-family: var(--font-heading);
+  font-size: clamp(0.64rem, 0.92vw, 0.88rem);
+  font-weight: 700;
+  color: #f0f9ff;
+  text-shadow: 0 0 8px rgba(125, 211, 252, 0.78);
+  cursor: default;
+  z-index: 1;
+  transition: var(--trans-smooth);
+}
+
+/* Glowing Icy-Cyan Outer Hexagon Rim */
+.cipher-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 0%, 100% 22%, 100% 78%, 50% 100%, 0% 78%, 0% 22%);
+  background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 50%, #7dd3fc 100%);
+  z-index: -2;
+  transition: var(--trans-smooth);
+}
+
+/* Dark Recessed Stone Hexagon Face */
+.cipher-tile::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  clip-path: polygon(50% 0%, 100% 22%, 100% 78%, 50% 100%, 0% 78%, 0% 22%);
+  background: linear-gradient(180deg, #1b2838 0%, #0d1521 55%, #162231 100%);
+  z-index: -1;
+  transition: var(--trans-smooth);
+}
+
+.cipher-word:hover .cipher-tile {
+  transform: translateY(-2px);
+  color: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.75));
+}
+
+.cipher-word:hover .cipher-tile::before {
+  background: linear-gradient(180deg, #ffffff 0%, #7dd3fc 50%, #38bdf8 100%);
+}
+
+.cipher-dot {
+  color: #7dd3fc;
+  font-size: clamp(0.68rem, 0.95vw, 0.9rem);
+  line-height: 1;
+  margin: 0 1px;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  user-select: none;
+}
+
+.cipher-punct {
+  font-family: var(--font-heading);
+  font-size: clamp(0.85rem, 1.1vw, 1.05rem);
+  font-weight: 700;
+  color: #bae6fd;
+  align-self: flex-end;
+  line-height: 0.9;
+  margin-left: 1px;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+}
+
+/* Automatic Golden Illumination on Solved State */
+.sanctum-frame:has(#status-announcement.success) .cipher-tile {
+  color: #fef9c3;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.85);
+}
+
+.sanctum-frame:has(#status-announcement.success) .cipher-tile::before {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 55%, #ffd700 100%);
+}
+
+.sanctum-frame:has(#status-announcement.success) .cipher-tile::after {
+  background: linear-gradient(180deg, #2d210b 0%, #171107 60%, #241b0a 100%);
+}
+
+.sanctum-frame:has(#status-announcement.success) .cipher-dot,
+.sanctum-frame:has(#status-announcement.success) .cipher-punct {
+  color: #fde047;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.85);
+}
+
+/* --------------------------------------------------------------------------
+   4. Answer Input Area (Frosted Ice-Rimmed Dark Slate Well)
+   -------------------------------------------------------------------------- */
+.answer-section {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.answer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+.answer-title {
+  font-family: var(--font-heading);
+  font-size: clamp(0.75rem, 1vw, 0.94rem);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: #f1f5f9;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.clear-action-btn {
+  background: none;
+  border: none;
+  color: #cbd5e1;
+  font-family: var(--font-interface);
+  font-size: clamp(0.64rem, 0.82vw, 0.76rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 2px 4px;
+  cursor: pointer;
+  transition: var(--trans-smooth);
+}
+
+.clear-action-btn:hover {
+  color: #7dd3fc;
+  text-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+}
+
+.input-glow-wrapper {
+  position: relative;
+  background: var(--bg-input-well);
+  border: 1.5px solid rgba(165, 243, 252, 0.58);
+  border-top: 2px solid #e0f2fe;
+  border-radius: 5px;
+  transition: var(--trans-smooth);
+  box-shadow:
+    0 -2px 14px rgba(125, 211, 252, 0.28),
+    0 4px 18px rgba(0, 0, 0, 0.75),
+    inset 0 6px 18px rgba(0, 0, 0, 0.88),
+    inset 0 0 16px rgba(56, 189, 248, 0.14);
+  overflow: hidden;
+}
+
+.input-focus-border {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow: inset 0 1px 6px rgba(224, 242, 254, 0.35);
+}
+
+.input-frost-fringe {
+  position: absolute;
+  top: 0;
+  width: 56px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.56;
+}
+
+.frost-top-left {
+  left: 0;
+}
+
+.frost-top-right {
+  right: 0;
+}
+
+.answer-textarea {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: clamp(8px, 1.3vh, 13px) 14px;
+  font-family: var(--font-heading);
+  font-size: clamp(0.76rem, 0.95vw, 0.9rem);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  color: #f8fafc;
+  resize: none;
+  height: clamp(50px, 8.2vh, 80px);
+  min-height: clamp(50px, 8.2vh, 80px);
+  max-height: clamp(50px, 8.2vh, 80px);
+}
+
+.answer-textarea::placeholder {
+  color: rgba(148, 163, 184, 0.56);
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(0.68rem, 0.85vw, 0.8rem);
+  letter-spacing: 0.07em;
+}
+
+.input-glow-wrapper:focus-within {
+  border-color: #7dd3fc;
+  border-top-color: #ffffff;
+  box-shadow:
+    0 0 22px rgba(56, 189, 248, 0.45),
+    inset 0 6px 18px rgba(0, 0, 0, 0.85),
+    inset 0 0 18px rgba(56, 189, 248, 0.22);
+}
+
+.textarea-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: rgba(224, 242, 254, 0.65);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.textarea-corner.tl {
+  top: 2px;
+  left: 2px;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+}
+
+.textarea-corner.tr {
+  top: 2px;
+  right: 2px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+.textarea-corner.bl {
+  bottom: 2px;
+  left: 2px;
+  border-bottom: 1.5px solid;
+  border-left: 1.5px solid;
+}
+
+.textarea-corner.br {
+  bottom: 2px;
+  right: 2px;
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+.input-hint-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  font-family: var(--font-interface);
+  font-size: clamp(0.64rem, 0.82vw, 0.74rem);
+  font-weight: 500;
+  color: #cbd5e1;
+  opacity: 0.86;
+}
+
+.char-count {
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+/* --------------------------------------------------------------------------
+   Feedback Notification Banner
+   -------------------------------------------------------------------------- */
+.feedback-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  animation: bannerSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes bannerSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.feedback-banner.success {
+  background: linear-gradient(90deg, rgba(36, 30, 10, 0.92) 0%, rgba(12, 38, 44, 0.94) 100%);
+  border: 1px solid var(--gold-primary);
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.32), inset 0 0 10px rgba(255, 215, 0, 0.15);
+}
+
+.feedback-banner.success .feedback-icon {
+  color: var(--gold-primary);
+  font-size: 1rem;
+  filter: drop-shadow(0 0 6px var(--gold-primary));
+}
+
+.feedback-banner.success .feedback-title {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold-primary);
+}
+
+.feedback-banner.success .feedback-subtext {
+  font-size: 0.7rem;
+  color: #fef9c3;
+}
+
+.feedback-banner.error {
+  background: var(--crimson-panel);
+  border: 1px solid var(--crimson-error);
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.35), inset 0 0 10px rgba(239, 68, 68, 0.14);
+  animation: shakeSubtle 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes shakeSubtle {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-5px);
+  }
+
+  40% {
+    transform: translateX(5px);
+  }
+
+  60% {
+    transform: translateX(-3px);
+  }
+
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+.feedback-banner.error .feedback-icon {
+  color: var(--crimson-error);
+  font-size: 1rem;
+}
+
+.feedback-banner.error .feedback-title {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fca5a5;
+}
+
+.feedback-banner.error .feedback-subtext {
+  font-size: 0.7rem;
+  color: #fee2e2;
+}
+
+/* --------------------------------------------------------------------------
+   5. Bottom Stone Pedestal & Three Sculpted Action Buttons
+   -------------------------------------------------------------------------- */
+.portal-pedestal {
+  position: relative;
+  z-index: 6;
+  background: linear-gradient(180deg, #27313f 0%, #171e28 52%, #0d1219 100%);
+  border-top: 2px solid #3c4a5c;
+  border-radius: 0 0 8px 8px;
+  padding: clamp(8px, 1.3vh, 14px) clamp(14px, 3vw, 38px) clamp(10px, 1.5vh, 16px);
+  box-shadow:
+    inset 0 2px 3px rgba(203, 213, 225, 0.2),
+    0 12px 24px rgba(0, 0, 0, 0.82);
+}
+
+.pedestal-frost {
+  position: absolute;
+  bottom: -6px;
+  width: 110px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(186, 230, 253, 0.45) 0%, rgba(56, 189, 248, 0.14) 55%, transparent 78%);
+  filter: blur(5px);
+  pointer-events: none;
+}
+
+.pedestal-frost.left {
+  left: -12px;
+}
+
+.pedestal-frost.right {
+  right: -12px;
+}
+
+.action-footer {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr 1fr;
+  gap: clamp(10px, 2vw, 24px);
+  align-items: center;
+}
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  outline: none;
+  isolation: isolate;
+  transition: var(--trans-smooth);
+  user-select: none;
+}
+
+.btn-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+/* Left Button: Back to Game (Weathered Chamfered Stone Plaque with 360° Rim) */
+.btn-secondary {
+  height: clamp(36px, 5vh, 44px);
+  padding: 6px 14px;
+  font-size: clamp(0.64rem, 0.85vw, 0.78rem);
+  letter-spacing: 0.08em;
+  color: #cbbfa9;
+  background: linear-gradient(180deg, #8b7b65 0%, #52483b 100%);
+  border: none;
+  clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0 50%);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.78));
+}
+
+.btn-secondary::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+  background: linear-gradient(180deg, #272d35 0%, #151920 100%);
+  z-index: -1;
+  transition: var(--trans-smooth);
+}
+
+.btn-secondary:hover {
+  color: #ffffff;
+  background: linear-gradient(180deg, #e5b34c 0%, #8c6222 100%);
+  transform: translateY(-1px);
+  filter: drop-shadow(0 0 8px rgba(212, 163, 72, 0.4));
+}
+
+.btn-secondary:hover::before {
+  background: linear-gradient(180deg, #323a46 0%, #1b212b 100%);
+}
+
+.btn-arrow {
+  font-size: 0.95rem;
+  transition: transform 0.25s ease;
+}
+
+.btn-secondary:hover .btn-arrow {
+  transform: translateX(-3px);
+}
+
+/* Center Button: Hero Gold-Framed Cyan Runic Submit Plaque */
+.submit-runic-cradle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.submit-sparkles-svg {
+  position: absolute;
+  inset: -16px -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 32px);
+  pointer-events: none;
+  z-index: 4;
+  animation: sparkleTwinkle 3s ease-in-out infinite alternate;
+}
+
+@keyframes sparkleTwinkle {
+  0% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.submit-arcane-flare {
+  position: absolute;
+  inset: -14px -18px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(56, 189, 248, 0.45) 0%, rgba(251, 191, 36, 0.24) 42%, transparent 72%);
+  filter: blur(8px);
+  pointer-events: none;
+  z-index: 0;
+  animation: heroFlarePulse 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes heroFlarePulse {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.97);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.side-rune-arc {
+  width: clamp(22px, 2.4vw, 30px);
+  height: clamp(40px, 5.2vh, 50px);
+  flex-shrink: 0;
+  z-index: 2;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+}
+
+.arc-left {
+  margin-right: -8px;
+}
+
+.arc-right {
+  margin-left: -8px;
+}
+
+.btn-primary {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  height: clamp(40px, 5.4vh, 48px);
+  padding: 6px 20px;
+  font-size: clamp(0.72rem, 1vw, 0.92rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(125, 211, 252, 0.55);
+  background: linear-gradient(180deg, #fef08a 0%, #d4a138 28%, #9a6b16 68%, #f3c65f 100%);
+  border: none;
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+}
+
+/* Inner Glowing Oceanic Cyan Fill Inside the Gold Bezel */
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%);
+  background: radial-gradient(ellipse at 50% 50%, #1e7c96 0%, #0d4b63 52%, #082d3f 100%);
+  box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.65);
+  z-index: -2;
+  transition: var(--trans-smooth);
+}
+
+.btn-primary .btn-glow-aura {
+  position: absolute;
+  inset: 3px;
+  clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%);
+  background: radial-gradient(circle at center, rgba(186, 230, 253, 0.38) 0%, transparent 68%);
+  opacity: 0.7;
+  z-index: -1;
+  pointer-events: none;
+  transition: var(--trans-smooth);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 14px rgba(251, 191, 36, 0.55));
+}
+
+.btn-primary:hover::before {
+  background: radial-gradient(ellipse at 50% 50%, #269bb8 0%, #10607e 52%, #0b3c52 100%);
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.sparkle-symbol {
+  display: inline-flex;
+  align-items: center;
+  filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.85));
+}
+
+/* Right Button: Continue Your Destiny (Chained Iron Stone Slab when Locked) */
+.btn-next-chapter {
+  position: relative;
+  height: clamp(36px, 5vh, 44px);
+  padding: 6px 14px;
+  font-size: clamp(0.62rem, 0.82vw, 0.76rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-radius: 4px;
+  overflow: visible;
+  transition: var(--trans-smooth);
+}
+
+.destiny-chains-overlay {
+  position: absolute;
+  inset: -4px -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 8px);
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.92));
+  transition: var(--trans-magical);
+}
+
+.btn-next-chapter:disabled,
+.btn-next-chapter.locked {
+  opacity: 0.94 !important;
+  pointer-events: none !important;
+  cursor: not-allowed !important;
+  color: #8b95a3 !important;
+  background: linear-gradient(180deg, #212730 0%, #13181f 100%) !important;
+  border: 1.5px solid #485463 !important;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8), 0 4px 10px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Hide lock emoji & arrow while iron chains visually seal the locked button */
+.btn-next-chapter.locked .destiny-lock-badge,
+.btn-next-chapter.locked .destiny-arrow {
+  display: none;
+}
+
+.btn-next-chapter:not(:disabled):not(.locked) {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  background: linear-gradient(135deg, #92400e 0%, #d97706 38%, #ffd700 72%, #fef08a 100%) !important;
+  color: #1a0f00 !important;
+  border: 1.5px solid #fef9c3 !important;
+  box-shadow:
+    0 0 28px rgba(255, 215, 0, 0.75),
+    0 0 10px rgba(245, 158, 11, 0.55),
+    inset 0 1px 4px rgba(255, 255, 255, 0.75) !important;
+  animation: destinyPulse 2.2s infinite alternate !important;
+}
+
+.btn-next-chapter:not(:disabled):not(.locked) .destiny-chains-overlay {
+  opacity: 0;
+  transform: scale(1.12);
+}
+
+@keyframes destinyPulse {
+  0% {
+    box-shadow: 0 0 22px rgba(255, 215, 0, 0.65), inset 0 1px 4px rgba(255, 255, 255, 0.65);
+  }
+
+  100% {
+    box-shadow: 0 0 38px rgba(255, 215, 0, 0.95), inset 0 1px 8px rgba(255, 255, 255, 0.9);
+  }
+}
+
+.btn-next-chapter:not(:disabled):not(.locked):hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+/* --------------------------------------------------------------------------
+   Modal Dialogs
+   -------------------------------------------------------------------------- */
+.astrakalp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(3, 8, 15, 0.85);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.astrakalp-modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: linear-gradient(180deg, #1b2430 0%, #0e141d 100%);
+  border: 1.5px solid #67e8f9;
+  border-radius: 10px;
+  padding: 32px 28px 26px;
+  text-align: center;
+  box-shadow: 0 0 42px rgba(56, 189, 248, 0.35), 0 20px 50px rgba(0, 0, 0, 0.85);
+}
+
+.modal-icon {
+  font-size: 2rem;
+  color: var(--cyan-bright);
+  margin-bottom: 10px;
+  filter: drop-shadow(0 0 8px var(--cyan-primary));
+}
+
+.modal-title {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.modal-message {
+  font-family: var(--font-interface);
+  font-size: 1rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+  margin-bottom: 22px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+}
+
+.modal-btn {
+  height: auto;
+  padding: 10px 22px;
+  font-size: 0.82rem;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .lintel-boss-group {
+    display: none;
+  }
+
+  .portal-lintel {
+    padding: 0 44px;
+  }
+
+  .action-footer {
+    grid-template-columns: 1fr 1.25fr 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 680px) {
+  .astrakalp-top-bar {
+    padding: 6px 10px 0;
+  }
+
+  .crest-shield-svg {
+    width: 30px;
+    height: 35px;
+  }
+
+  .game-title {
+    font-size: 0.85rem;
+  }
+
+  .chapter-tag,
+  .atmosphere-meter-row {
+    display: none;
+  }
+
+  .page-container {
+    padding: 40px 6px 6px;
+  }
+
+  .sanctum-frame {
+    max-height: calc(100dvh - 48px);
+  }
+
+  .portal-lintel {
+    height: 36px;
+    padding: 0 28px;
+  }
+
+  .corner-shield {
+    width: 36px;
+    top: -8px;
+  }
+
+  .sigil-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+  .portal-body {
+    grid-template-columns: 22px 1fr 22px;
+  }
+
+  .tablet-inner-surface {
+    padding: 8px 10px;
+  }
+
+  .cipher-tile {
+    width: 17px;
+    height: 21px;
+    font-size: 0.6rem;
+  }
+
+  .side-rune-arc {
+    display: none;
+  }
+
+  .action-footer {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .btn-secondary,
+  .btn-primary,
+  .btn-next-chapter {
+    height: 34px;
+    font-size: 0.66rem;
+  }
+}

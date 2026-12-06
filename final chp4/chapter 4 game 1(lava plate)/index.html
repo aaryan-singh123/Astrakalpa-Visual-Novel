@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE LOST ASTRAS — Glass Bridge Challenge</title>
+  <link rel="stylesheet" href="styles.css?v=20261027_8">
+  <script src="three.min.js"></script>
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list));
+        if (gameId && localStorage.getItem('astrakalp_current_game_id') === gameId) {
+          localStorage.removeItem('astrakalp_current_game');
+          localStorage.removeItem('astrakalp_current_game_id');
+        }
+      } catch(e) {}
+      applyHide();
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-modal', '#skipModal', '#skipScreen',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    if (hasAlreadySkipped()) {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    } else {
+      function hookSkipButtons() {
+        const allSkipElements = [
+          '#confirmSkipBtn', '#btn-confirm-skip', '#btnNextSkip',
+          '#skipBtn', '#btn-skip', '#btnSkip', '#skip-game-btn',
+          '#btn-skip-level', '#btn-skip-stage', '#skipQuestBtn',
+          '#btnSkipHud', '#btnSkipPause'
+        ];
+        allSkipElements.forEach(sel => {
+          document.querySelectorAll(sel).forEach(btn => {
+            if (!btn.dataset.singleSkipHooked) {
+              btn.dataset.singleSkipHooked = 'true';
+              btn.addEventListener('click', function() {
+                const modal = document.querySelector('#skipConfirmModal, #skip-modal, #skipScreen');
+                const isDirectAction = (sel.toLowerCase().includes('confirm') || sel.toLowerCase().includes('nextskip') || !modal);
+                if (isDirectAction) {
+                  const curId = localStorage.getItem('astrakalp_current_game_id') || 'chp4-g1';
+                  setTimeout(function() { markSkipped(curId); }, 0);
+                }
+              }, true);
+            }
+          });
+        });
+      }
+
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || 'chp4-g1';
+          markSkipped(curId);
+        }
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', hookSkipButtons);
+      } else {
+        hookSkipButtons();
+      }
+      setInterval(hookSkipButtons, 1000);
+    }
+  })();
+  </script>
+</head>
+<body>
+  <div id="game-root">
+    <div id="bg-hallway"></div>
+    <canvas id="c"></canvas>
+
+    <!-- Ornate Screen Frame & Filigree (Reference Matched) -->
+    <div id="screen-frame">
+      <div class="sf-corner sf-tl"></div>
+      <div class="sf-corner sf-tr"></div>
+      <div class="sf-corner sf-bl"></div>
+      <div class="sf-corner sf-br"></div>
+    </div>
+
+    <!-- Center Top: Realistic Row Tracker (25 Rows) -->
+    <div id="row-ctr">
+      <div class="row-plate">
+        <span class="row-star">✦</span>
+        <span class="row-text">ROW <span id="row-num" class="row-val">1</span> / 25</span>
+        <span class="row-star">✦</span>
+      </div>
+      <div id="row-progress-wrap">
+        <div id="row-progress-fill"></div>
+        <div id="row-progress-text">0 / 25 Cleared</div>
+      </div>
+    </div>
+
+    <!-- Top-Right Actions -->
+    <div id="actions">
+      <button class="abtn abtn-diary" id="btn-diary" title="Memory Diary (D)" aria-label="Diary">
+        <span class="diary-icon">📜</span>
+        <span class="diary-label">DIARY</span>
+      </button>
+      <button class="abtn" id="btn-rules" title="How to play (?)" aria-label="Rules"></button>
+    </div>
+
+    <!-- Bottom Realistic 4-Tile Selector Bar (Reference Matched) -->
+    <div id="tile-console-wrap">
+      <div id="tile-bar">
+        <div class="tile-bar-header">SELECT NEXT TILE TO JUMP</div>
+        <div class="tile-buttons">
+          <button class="tbtn tbtn-1" data-t="0" aria-label="Tile 1"></button>
+          <button class="tbtn tbtn-2" data-t="1" aria-label="Tile 2"></button>
+          <button class="tbtn tbtn-3" data-t="2" aria-label="Tile 3"></button>
+          <button class="tbtn tbtn-4" data-t="3" aria-label="Tile 4"></button>
+        </div>
+      </div>
+      <div id="tile-dancer-badge">
+        <span class="badge-line"></span>
+        <span class="badge-text">THE TILE DANCER</span>
+        <span class="badge-line"></span>
+      </div>
+    </div>
+
+    <!-- 15-Minute Skip Challenge Button (Bottom-Right) -->
+    <div id="skip-container" class="hidden">
+      <button id="btn-skip" class="skip-btn" title="Skip Challenge (Unlocks after 15 min)">
+        <span class="skip-pulse"></span>
+        <span class="skip-icon">⚡</span>
+        <div class="skip-text">
+          <span class="skip-title">SKIP CHALLENGE</span>
+          <span class="skip-sub" id="skip-timer-lbl">Available after 15m</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- In-Game Realistic Result Card (Reference Matched) -->
+    <div id="feedback-card">
+      <div id="fb-icon">✓</div>
+      <div id="fb-content">
+        <div id="fb-title">Correct Jump!</div>
+        <div id="fb-sub">Keep going...</div>
+      </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div class="overlay" id="ov-rules">
+      <div class="modal rules-modal">
+        <button class="m-close" id="btn-close-rules">✕</button>
+        <img src="assets/instruction_box.png" alt="How to play" class="rules-img">
+      </div>
+    </div>
+
+    <!-- Glass Bridge Memory Diary Modal -->
+    <div class="overlay" id="ov-diary">
+      <div class="modal diary-modal">
+        <button class="m-close" id="btn-close-diary">✕</button>
+        <div class="diary-header">
+          <div class="diary-title-icon">✦ 📜 ✦</div>
+          <h2 class="m-title diary-title">GLASS BRIDGE DIARY</h2>
+          <p class="diary-subtitle">Record safe tile numbers for each bridge row to remember your path across the chasm.</p>
+        </div>
+
+        <div class="diary-body">
+          <!-- Section 1: Tile Numbers Writing Box -->
+          <div class="diary-tiles-panel">
+            <div class="diary-panel-heading">
+              <span>TILE NUMBERS MEMORY</span>
+              <span class="diary-badge-sub">Auto-Saves to Journal</span>
+            </div>
+            <textarea id="diary-tiles-text" 
+                      class="diary-textarea diary-tiles-box" 
+                      placeholder="Write your tile numbers here... Example: 2, 5, 8, 11, 14"></textarea>
+          </div>
+
+          <!-- Section 2: Personal Notes / Observations -->
+          <div class="diary-notes-panel">
+            <div class="diary-panel-heading">
+              <span>EXPLORER'S JOURNAL & OBSERVATIONS</span>
+            </div>
+            <textarea id="diary-notes-text" 
+                      class="diary-textarea diary-notes-box" 
+                      placeholder="Record personal notes, trap patterns, or bridge observations here..."></textarea>
+          </div>
+        </div>
+
+        <!-- Diary Footer Controls -->
+        <div class="diary-footer">
+          <div class="diary-footer-left">
+            <button class="m-btn btn-sec" id="btn-diary-clear">🗑 Clear All</button>
+          </div>
+          <div class="diary-footer-right">
+            <span id="diary-status-msg" class="diary-status"></span>
+            <button class="m-btn btn-primary" id="btn-diary-save">💾 SAVE DIARY</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Modal (Same pattern on every restart!) -->
+    <div class="overlay" id="ov-dead">
+      <div class="modal dead-modal">
+        <div class="m-icon icon-dead">✕</div>
+        <h2 class="m-title dead-title">WRONG TILE!</h2>
+        <p class="m-desc">You fell into the molten lava chasm.<br><strong class="gold-text">The bridge pattern never changes!</strong> Remember the safe tiles to make your way across.</p>
+        <div class="m-actions">
+          <button class="m-btn btn-primary" id="btn-retry">🔄 TRY AGAIN (R)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Modal -->
+    <div class="overlay" id="ov-win">
+      <div class="modal win-modal">
+        <div class="m-icon icon-win">★</div>
+        <h2 class="m-title win-title">CHALLENGE COMPLETE</h2>
+        <p class="m-desc">You mastered the Glass Bridge and reached the Sanctum!<br>The Temple Astra is now within your grasp.</p>
+        <div class="m-actions">
+          <button class="m-btn btn-primary" id="btn-continue">CONTINUE JOURNEY (NEXT)</button>
+          <button class="m-btn btn-sec" id="btn-win-replay">PLAY AGAIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp4-g1";
+        const gameName = "Lava Plate Puzzle Challenge";
+        const chapNum = 4;
+        const pagePath = "chapter 4 game 1(lava plate)/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+  <script src="game.js?v=20261027_9"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="astrakalp-next-telemetry">
+  (function() {
+    try {
+      var gid = "chp1-g1";
+      var skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+      if (!skipped.includes(gid)) {
+        var done = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+        if (!done.includes(gid)) { done.push(gid); localStorage.setItem('astrakalp_games_completed', JSON.stringify(done)); }
+      }
+      var played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+      if (!played.includes(gid)) { played.push(gid); localStorage.setItem('astrakalp_games_played', JSON.stringify(played)); }
+      if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+        localStorage.removeItem('astrakalp_current_game');
+        localStorage.removeItem('astrakalp_current_game_id');
+      }
+      localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+    } catch (e) {}
+  })();
+</script>
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="0; url=../chp1-56.html">
+  <title>The Lost Astras — Continuing Chapter 1...</title>
+  <script>
+    window.location.href = "../chp1-56.html";
+  </script>
+</head>
+<body style="background:#0a0e17;color:#f0e6d2;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;font-family:sans-serif;">
+  <p>Continuing Chapter 1...</p>
+</body>
+</html>

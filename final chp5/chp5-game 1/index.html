@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>ASTROKALP: CHAPTER 5 — KAALDHAR'S ILLUSION MAZE</title>
+  <meta name="description"
+    content="A cinematic 3D fantasy puzzle adventure where Aariv must navigate 4 interconnected dimensional mazes using magical mirror portals to locate Kaaldhar's Illusion Core.">
+  <link rel="stylesheet" href="css/style.css?v=3.0">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list)); if (gameId && localStorage.getItem('astrakalp_current_game_id') === gameId) { localStorage.removeItem('astrakalp_current_game'); localStorage.removeItem('astrakalp_current_game_id'); }
+      } catch(e) {}
+      setTimeout(applyHide, 0);
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#btn-hud-skip', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-confirm-modal', '#skip-game-modal', '#skip-modal', '#skipModal',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn', '.skip-level-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    function enforceGlobalSkipLock() {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    }
+
+    if (hasAlreadySkipped()) {
+      enforceGlobalSkipLock();
+    } else {
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || '';
+          markSkipped(curId);
+        }
+      });
+      window.addEventListener('storage', function(e) {
+        if ((e.key === STORAGE_KEY_FLAG || e.key === STORAGE_KEY_LIST) && hasAlreadySkipped()) {
+          enforceGlobalSkipLock();
+        }
+      });
+    }
+  })();
+  </script>
+</head>
+
+<body>
+  <!-- 3D Canvas Container -->
+  <div id="canvas-container">
+    <canvas id="webgl-canvas"></canvas>
+  </div>
+
+  <!-- Atmospheric Vignette, Portal Warp & Vision Filters -->
+  <div class="vignette-overlay"></div>
+  <div id="portal-warp-overlay"></div>
+  <div id="truth-vision-overlay"></div>
+
+  <!-- Reticle Crosshair -->
+  <div id="crosshair"></div>
+
+  <!-- Primary HUD & UI Layer -->
+  <div id="ui-layer">
+    <!-- Top HUD Navigation & Action Bar -->
+    <div class="top-hud">
+      <!-- Title & Franchise Badge (Removed as requested) -->
+      <div class="game-badge" style="display: none !important;">
+        <div class="universe">Astrokalp</div>
+        <div class="chapter">Chapter 5</div>
+        <div class="subname">Kaaldhar's Illusion Maze</div>
+      </div>
+
+      <!-- Realm Progression Tracker (A ➔ B ➔ C ➔ D) -->
+      <div class="realm-tracker-bar">
+        <div id="realm-pill-a" class="realm-pill active" title="Maze A">Maze A</div>
+        <div class="realm-arrow">➔</div>
+        <div id="realm-pill-b" class="realm-pill" title="Maze B">Maze B</div>
+        <div class="realm-arrow">➔</div>
+        <div id="realm-pill-c" class="realm-pill" title="Maze C">Maze C</div>
+        <div class="realm-arrow">➔</div>
+        <div id="realm-pill-d" class="realm-pill" title="Maze D">Maze D</div>
+      </div>
+
+      <!-- Quick Action HUD Buttons (Removed as requested: Hint, Codex, Sound, Settings) -->
+      <div class="top-actions" style="display: none !important;">
+        <button id="hud-btn-rules" class="hud-btn" title="Codex & Rules">📜 Codex</button>
+        <button id="hud-btn-sound" class="hud-btn" title="Toggle Sound">🔊 Sound</button>
+        <button id="hud-btn-pause" class="hud-btn" title="Pause Game (Esc)">⏸️</button>
+      </div>
+    </div>
+
+    <!-- Objective Card (Removed as requested: Deactivate the true illusion box) -->
+    <div class="objective-card" style="display: none !important;">
+      <div class="objective-tag">CURRENT DIRECTIVE</div>
+      <div class="objective-text">EXPLORE MAZE A: OBSIDIAN REALM</div>
+      <div class="objective-subtext">Maze A has no physical exits! Find the true mirror portal to warp across
+        dimensions.</div>
+    </div>
+
+    <!-- Truth Vision Countdown Bar -->
+    <div id="truth-timer-bar-container">
+      <div class="truth-timer-label">ASTRAL TRUTH VISION</div>
+      <div class="truth-timer-bar">
+        <div id="truth-timer-fill"></div>
+      </div>
+    </div>
+
+    <!-- Mini-Map HUD (Removed as requested from all mazes) -->
+    <div id="minimap-container" class="interactive-ui" style="display: none !important;">
+      <div id="minimap-title">MAZE A MAP</div>
+      <canvas id="minimap-canvas" width="164" height="164"></canvas>
+    </div>
+
+    <!-- Contextual Interaction Prompt -->
+    <div id="interaction-prompt">
+      <span class="key-badge">E</span>
+      <span id="prompt-text" class="prompt-text">INTERACT</span>
+    </div>
+
+    <!-- Dialogue Box (Typewriter) -->
+    <div id="dialogue-overlay">
+      <div class="dialogue-header">
+        <div class="speaker-name">Aariv</div>
+        <div class="dialogue-hint">Click or press Space to continue</div>
+      </div>
+      <div class="dialogue-content"></div>
+      <div class="dialogue-actions">
+        <button class="dialogue-btn">Continue ❯</button>
+      </div>
+    </div>
+
+    <!-- Toast Notifications Stack -->
+    <div id="toast-container"></div>
+
+    <!-- Chapter Skip Button (Fixed Top-Right) -->
+    <div id="skip-btn-container" class="skip-btn-container">
+      <button id="skip-game-btn" class="skip-game-btn" disabled title="Skip Chapter (Available after countdown)">
+        <span class="skip-btn-left">
+          <span class="skip-icon">⏭️</span>
+          <span class="skip-title">SKIP CHAPTER</span>
+        </span>
+        <span class="skip-timer-badge">
+          <span class="skip-timer-label">Available in:</span>
+          <span id="skip-timer-clock" class="skip-timer-clock">25:00</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Desktop Controls Reminder -->
+    <div class="controls-reminder">
+      <span><b>WASD</b> Move</span>
+      <span><b>Shift</b> Sprint</span>
+      <span><b>Space</b> Jump</span>
+      <span><b>E</b> Mirror Portal</span>
+      <span><b>V</b> Truth Vision</span>
+      <span><b>Click</b> Look</span>
+      <span><b>Esc</b> Pause</span>
+    </div>
+
+    <!-- Mobile Virtual Controls -->
+    <div id="mobile-controls">
+      <div class="mobile-dpad">
+        <div></div>
+        <button id="m-btn-up" class="mobile-btn">▲</button>
+        <div></div>
+        <button id="m-btn-left" class="mobile-btn">◀</button>
+        <div></div>
+        <button id="m-btn-right" class="mobile-btn">▶</button>
+        <div></div>
+        <button id="m-btn-down" class="mobile-btn">▼</button>
+        <div></div>
+      </div>
+      <div class="mobile-actions">
+        <div></div>
+        <button id="m-btn-action" class="mobile-btn" style="border-color:var(--magical-cyan);">E</button>
+        <div></div>
+        <div></div>
+        <button id="m-btn-jump" class="mobile-btn">⤒</button>
+        <div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- How to Play / Tutorial Modal Screen -->
+  <div id="modal-how-to-play" class="modal-overlay how-to-play-overlay">
+    <div class="modal-card how-to-play-card">
+      <div class="modal-header">
+        <div class="htp-title-group">
+          <span class="htp-kicker">CHRONICLES OF AARIV &bull; CHAPTER 5</span>
+          <h2 class="modal-title">HOW TO PLAY &bull; KAALDHAR'S ILLUSION MAZE</h2>
+        </div>
+        <button class="close-btn modal-close" title="Close Tutorial">&times;</button>
+      </div>
+
+      <div class="modal-body htp-body">
+        <!-- Story / Objective Banner -->
+        <div class="htp-banner">
+          <div class="htp-banner-icon">🔮</div>
+          <div class="htp-banner-text">
+            <strong>PRIMARY MISSION:</strong> Aariv is trapped inside Kaaldhar's 4-dimensional non-Euclidean labyrinth.
+            <strong>Maze A has no physical exits!</strong> To break free and complete Chapter 5, navigate through the
+            dimensional mirror network across
+            <span class="htp-highlight">Maze A ➔ Maze B ➔ Maze C ➔ Maze D</span>, locate Kaaldhar's <strong>Illusion
+              Core</strong>, and shatter his dimensional anchor!
+          </div>
+        </div>
+
+        <!-- Section 1: Movement Controls -->
+        <div class="htp-section">
+          <div class="htp-section-title">
+            <span class="htp-badge">1</span> MOVEMENT & CAMERA CONTROLS
+          </div>
+          <div class="htp-controls-grid">
+            <div class="htp-control-card">
+              <div class="key-combo">
+                <span class="kbd-key">W</span>
+                <span class="kbd-key">A</span>
+                <span class="kbd-key">S</span>
+                <span class="kbd-key">D</span>
+              </div>
+              <div class="key-desc">
+                <strong>Move Character</strong>
+                <span>Navigate Aariv along arterial corridors</span>
+              </div>
+            </div>
+
+            <div class="htp-control-card">
+              <div class="key-combo">
+                <span class="kbd-key wide">Shift</span>
+              </div>
+              <div class="key-desc">
+                <strong>Sprint</strong>
+                <span>Run at 1.65&times; speed across avenues</span>
+              </div>
+            </div>
+
+            <div class="htp-control-card">
+              <div class="key-combo">
+                <span class="kbd-key wide">Space</span>
+              </div>
+              <div class="key-desc">
+                <strong>Jump</strong>
+                <span>Leap over chasms & broken catwalks</span>
+              </div>
+            </div>
+
+            <div class="htp-control-card">
+              <div class="key-combo">
+                <span class="kbd-key wide">Mouse / Click</span>
+              </div>
+              <div class="key-desc">
+                <strong>Camera Control</strong>
+                <span>Click to lock cursor & look around in 3rd person</span>
+              </div>
+            </div>
+
+            <div class="htp-control-card">
+              <div class="key-combo">
+                <span class="kbd-key">E</span>
+              </div>
+              <div class="key-desc">
+                <strong>Interact / Step Through</strong>
+                <span>Use Mirror Portals, Gear Relays, & Cores</span>
+              </div>
+            </div>
+
+            <div class="htp-control-card">
+              <div class="key-combo">
+                <span class="kbd-key">V</span>
+              </div>
+              <div class="key-desc">
+                <strong>Astral Truth Vision</strong>
+                <span>Reveal true path, beacons, & celestial beams</span>
+              </div>
+            </div>
+
+            <div class="htp-control-card">
+              <div class="key-combo">
+                <span class="kbd-key">Esc</span>
+              </div>
+              <div class="key-desc">
+                <strong>Pause Game</strong>
+                <span>Open pause menu or resume</span>
+              </div>
+            </div>
+
+            <div class="htp-control-card">
+              <div class="key-combo">
+                <span class="kbd-key">R</span>
+              </div>
+              <div class="key-desc">
+                <strong>Restart Realm</strong>
+                <span>Quick-reset position to current maze entrance</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Maze Progression & Dimensional Mechanics -->
+        <div class="htp-section">
+          <div class="htp-section-title">
+            <span class="htp-badge">2</span> LEVEL PROGRESSION (MAZE A ➔ B ➔ C ➔ D)
+          </div>
+          <div class="htp-progression-flow">
+            <div class="htp-step-card">
+              <div class="step-header">
+                <span class="step-num">MAZE A</span>
+                <span class="step-realm">Obsidian Ruined Labyrinth</span>
+              </div>
+              <p>No physical exits exist. Walk straight North along the grand central avenue to <strong>Mirror
+                  A3</strong>. Press <strong>[E]</strong> to warp into Maze B.</p>
+            </div>
+            <div class="htp-flow-arrow">➔</div>
+
+            <div class="htp-step-card">
+              <div class="step-header">
+                <span class="step-num">MAZE B</span>
+                <span class="step-realm">Violet Nebula Labyrinth</span>
+              </div>
+              <p>Beware trick mirrors that knock you back to Maze A. Follow the central avenue North to <strong>Mirror
+                  B3</strong> and press <strong>[E]</strong> to reach Maze C.</p>
+            </div>
+            <div class="htp-flow-arrow">➔</div>
+
+            <div class="htp-step-card">
+              <div class="step-header">
+                <span class="step-num">MAZE C</span>
+                <span class="step-realm">Mechanical Shifting Catwalks</span>
+              </div>
+              <p>Suspended high above a deep chasm. Press <strong>[E]</strong> to activate the 3 Gear Relays (SW, SE,
+                NE), extending catwalk bridges to South <strong>Mirror C4</strong> into Maze D.</p>
+            </div>
+            <div class="htp-flow-arrow">➔</div>
+
+            <div class="htp-step-card final-step">
+              <div class="step-header">
+                <span class="step-num">MAZE D</span>
+                <span class="step-realm">Grand Golden Sanctum</span>
+              </div>
+              <p>Inspect the Truth Observation Mirror (East) or press <strong>[V]</strong> to identify the genuine
+                <strong>Core 3</strong>. Press <strong>[E]</strong> to shatter Kaaldhar's illusion anchor and complete
+                Chapter 5!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Identifying True Harmonic Portals vs Trick Loops -->
+        <div class="htp-section">
+          <div class="htp-section-title">
+            <span class="htp-badge">3</span> IDENTIFYING THE CORRECT PATH
+          </div>
+          <div class="htp-intel-grid">
+            <div class="htp-intel-box true-box">
+              <div class="intel-header">
+                <span class="intel-dot true"></span>
+                <strong>SAHI (TRUE) HARMONIC MIRRORS</strong>
+              </div>
+              <ul>
+                <li>Resonate with stable harmonic energy pulsing on a steady <strong>10-second harmonic cycle</strong>.
+                </li>
+                <li>True portals warp Aariv forward into the next dimensional maze.</li>
+                <li>Pressing <strong>[V] (Astral Truth Vision)</strong> highlights true pathways with glowing beacons.
+                </li>
+              </ul>
+            </div>
+
+            <div class="htp-intel-box trick-box">
+              <div class="intel-header">
+                <span class="intel-dot trick"></span>
+                <strong>GALAT (TRICK) ILLUSION MIRRORS</strong>
+              </div>
+              <ul>
+                <li>Flicker with unstable chaotic pulses every <strong>5 seconds</strong>.</li>
+                <li>Stepping through loops you back to the start or drops you into an earlier maze!</li>
+                <li>Check the Mini-Map (top-right) and deduction telemetry to avoid loop traps.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer htp-footer">
+        <button id="htp-dismiss-btn" class="fantasy-btn secondary modal-close">Codex Understood</button>
+        <button id="htp-start-game-btn" class="fantasy-btn primary-start">START GAME ❯</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules & Tutorial Modal -->
+  <div id="modal-rules" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Labyrinth Codex & Mirror Rules</h2>
+        <button class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-style: italic; color: var(--magical-cyan);">
+          "Yeh raasta asli hai ya Kaaldhar ka dhokha?"
+        </p>
+
+        <div class="rule-item">
+          <div class="rule-key">The 4 Mazes</div>
+          <div class="rule-desc">You start in <b>Maze A (Obsidian Realm)</b>, which has <b>no physical exits</b>! To
+            reach the Illusion Core, you must travel through dimensional mirrors across Maze A ➔ Maze B ➔ Maze C ➔ Maze
+            D.</div>
+        </div>
+
+        <div class="rule-item">
+          <div class="rule-key">Mirror Portals</div>
+          <div class="rule-desc">Each maze contains 5 magical mirrors. Approach any mirror and press <b>[E]</b> to step
+            through. Some mirrors are trick loops, while True Harmonic Mirrors warp you forward!</div>
+        </div>
+
+        <div class="rule-item">
+          <div class="rule-key">True vs Trick Glow</div>
+          <div class="rule-desc"><b>Galat (Trick) Mirrors</b> pulse with an unstable burst of glow every <b>5
+              Seconds</b>. <b>Sahi (True) Mirrors</b> resonate with celestial harmony every <b>10 Seconds</b>! Count the
+            pulses to deduce the true portal path!</div>
+        </div>
+
+        <div class="rule-item">
+          <div class="rule-key">WASD / Mouse</div>
+          <div class="rule-desc">Navigate Aariv. Hold <b>Shift</b> to sprint. Click to look around.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="fantasy-btn modal-close">Understood</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Pause Menu -->
+  <div id="modal-pause" class="modal-overlay">
+    <div class="modal-card" style="text-align: center; max-width: 440px;">
+      <div class="modal-header" style="justify-content: center;">
+        <h2 class="modal-title">Game Paused</h2>
+      </div>
+      <div class="modal-body" style="gap: 1rem; align-items: stretch;">
+        <button id="pause-resume-btn" class="fantasy-btn">Resume Journey</button>
+        <button id="pause-restart-btn" class="fantasy-btn secondary">Restart Realm</button>
+        <button id="pause-menu-btn" class="fantasy-btn secondary">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN MENU SCREEN ================= -->
+  <div id="main-menu-overlay">
+    <div class="menu-title-block">
+      <div class="menu-franchise">Astrokalp</div>
+      <h1 class="menu-main-title">Kaaldhar's Illusion Maze</h1>
+      <div class="menu-subtitle">Chapter 5 — The 4-Dimensional Mirror Realm</div>
+    </div>
+
+    <nav class="menu-nav">
+      <button id="menu-new-game" class="menu-btn">New Game</button>
+      <button id="menu-continue" class="menu-btn" disabled>Continue</button>
+      <button id="menu-how-to-play" class="menu-btn">How to Play</button>
+    </nav>
+
+    <div class="menu-footer">
+      Powered by Three.js & Web Audio API &bull; ASTROKALP UNIVERSE
+    </div>
+  </div>
+
+  <!-- ================= FINAL VICTORY OVERLAY ================= -->
+  <div id="victory-overlay">
+    <div class="victory-banner">ILLUSION BROKEN</div>
+    <h1 class="victory-title">The Hidden Path is Revealed</h1>
+    <div class="victory-subtitle">CHAPTER 5 COMPLETE</div>
+
+    <p class="victory-quote">
+      "Kaaldhar's illusion anchor shatters into starlight. The dimensional mirror loop collapses, revealing the genuine
+      mountain pass leading into the heart of the realm."
+    </p>
+
+    <div class="victory-continues">YOUR JOURNEY CONTINUES...</div>
+
+    <button class="fantasy-btn" onclick="window.location.href='complete.html';">Proceed to Completion</button>
+  </div>
+
+  <!-- Scripts: Local Three.js with CDN fallback -->
+  <script src="libs/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+  <script src="libs/Reflector.js?v=2.7"></script>
+
+  <!-- Game Modules with cache-busters -->
+  <script src="js/textures.js?v=2.8"></script>
+  <script src="js/audio.js?v=2.8"></script>
+  <script src="js/save-system.js?v=2.8"></script>
+  <script src="js/player.js?v=2.8"></script>
+  <script src="js/camera.js?v=2.8"></script>
+  <script src="js/interactions.js?v=2.8"></script>
+  <script src="js/stages.js?v=2.8"></script>
+  <script src="js/ui.js?v=3.0"></script>
+  <script src="js/game.js?v=3.0"></script>
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp5-g1";
+        const gameName = "Cosmic Memory Matrix";
+        const chapNum = 5;
+        const pagePath = "chp5-game 1/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+</body>
+
+</html>

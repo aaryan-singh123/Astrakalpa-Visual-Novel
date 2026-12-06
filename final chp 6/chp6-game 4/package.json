@@ -1,0 +1,11 @@
+{
+  "name": "astrokalp-awaken-the-five-astras-root",
+  "version": "1.0.0",
+  "description": "ASTROKALP — Awaken the Five Astras: Cinematic 3D Adventure & 27-Piece Jigsaw Puzzle",
+  "type": "module",
+  "scripts": {
+    "start": "npx -y serve astrokalp",
+    "dev": "npx -y serve astrokalp"
+  },
+  "license": "MIT"
+}

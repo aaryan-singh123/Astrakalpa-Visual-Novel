@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ASTROKALP: Astra Pair Match — Celestial Sanctum</title>
+  
+  <!-- Google Fonts: Cinzel (Headings), Cormorant Garamond (Decorative/Riddles), Inter (Counters/Controls) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+  <!-- 🛡️ ASTRAKALPA GLOBAL SINGLE-SKIP GUARD -->
+  <script id="astrakalp-single-skip-guard">
+  (function() {
+    const STORAGE_KEY_FLAG = 'astrakalp_has_skipped';
+    const STORAGE_KEY_LIST = 'astrakalp_games_skipped';
+
+    function hasAlreadySkipped() {
+      try {
+        if (localStorage.getItem(STORAGE_KEY_FLAG) === 'true') return true;
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (Array.isArray(list) && list.length > 0) return true;
+      } catch(e) {}
+      return false;
+    }
+
+    function markSkipped(gameId) {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLAG, 'true');
+        let list = JSON.parse(localStorage.getItem(STORAGE_KEY_LIST) || '[]');
+        if (gameId && !list.includes(gameId)) {
+          list.push(gameId);
+        } else if (!gameId && list.length === 0) {
+          list.push('game-skipped');
+        }
+        localStorage.setItem(STORAGE_KEY_LIST, JSON.stringify(list));
+        if (gameId && localStorage.getItem('astrakalp_current_game_id') === gameId) {
+          localStorage.removeItem('astrakalp_current_game');
+          localStorage.removeItem('astrakalp_current_game_id');
+        }
+      } catch(e) {}
+      applyHide();
+    }
+
+    window.markGameSkipped = markSkipped;
+    window.hasAlreadySkipped = hasAlreadySkipped;
+
+    const SKIP_SELECTORS = [
+      '#btn-skip', '#btnSkip', '#skipBtn', '#skip-game-btn', '#btn-skip-level',
+      '#btn-skip-stage', '#skipQuestBtn', '#btnSkipHud', '#btnSkipPause',
+      '#skip-btn-container', '#skip-container', '#skip-stage-container',
+      '#skipConfirmModal', '#skip-modal', '#skipModal', '#skipScreen',
+      '.skip-btn', '.btn-skip', '.btn-skip-stage', '.skip-game-btn',
+      '.skip-btn-container', '.skip-container', '.skip-stage-container',
+      '[data-action="skip"]'
+    ];
+
+    function applyHide() {
+      if (!document.getElementById('astrakalp-single-skip-css')) {
+        const style = document.createElement('style');
+        style.id = 'astrakalp-single-skip-css';
+        style.textContent = `
+          ${SKIP_SELECTORS.join(', ')} {
+            display: none !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+            max-height: 0 !important;
+            max-width: 0 !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+          }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+      }
+      SKIP_SELECTORS.forEach(sel => {
+        try {
+          document.querySelectorAll(sel).forEach(el => {
+            el.style.setProperty('display', 'none', 'important');
+            el.style.setProperty('visibility', 'hidden', 'important');
+            el.style.setProperty('pointer-events', 'none', 'important');
+            el.setAttribute('aria-hidden', 'true');
+            if ('disabled' in el) el.disabled = true;
+          });
+        } catch(e) {}
+      });
+    }
+
+    if (hasAlreadySkipped()) {
+      applyHide();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyHide);
+      }
+      try {
+        const obs = new MutationObserver(applyHide);
+        obs.observe(document.documentElement, { childList: true, subtree: true });
+      } catch(e) {}
+      let ticks = 0;
+      const tId = setInterval(() => {
+        applyHide();
+        if (++ticks > 25) clearInterval(tId);
+      }, 400);
+    } else {
+      function hookSkipButtons() {
+        const allSkipElements = [
+          '#confirmSkipBtn', '#btn-confirm-skip', '#btnNextSkip',
+          '#skipBtn', '#btn-skip', '#btnSkip', '#skip-game-btn',
+          '#btn-skip-level', '#btn-skip-stage', '#skipQuestBtn',
+          '#btnSkipHud', '#btnSkipPause'
+        ];
+        allSkipElements.forEach(sel => {
+          document.querySelectorAll(sel).forEach(btn => {
+            if (!btn.dataset.singleSkipHooked) {
+              btn.dataset.singleSkipHooked = 'true';
+              btn.addEventListener('click', function() {
+                const modal = document.querySelector('#skipConfirmModal, #skip-modal, #skipScreen');
+                const isDirectAction = (sel.toLowerCase().includes('confirm') || sel.toLowerCase().includes('nextskip') || !modal);
+                if (isDirectAction) {
+                  const curId = localStorage.getItem('astrakalp_current_game_id') || 'chp5-g2';
+                  setTimeout(function() { markSkipped(curId); }, 0);
+                }
+              }, true);
+            }
+          });
+        });
+      }
+
+      window.addEventListener('astrokalp_stage_clear', function(e) {
+        if (e && e.detail && e.detail.skipped) {
+          const curId = localStorage.getItem('astrakalp_current_game_id') || 'chp5-g2';
+          markSkipped(curId);
+        }
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', hookSkipButtons);
+      } else {
+        hookSkipButtons();
+      }
+      setInterval(hookSkipButtons, 1000);
+    }
+  })();
+  </script>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ==============================================================
+         ANCIENT CELESTIAL BACKGROUND (Cosmic Nebula, Celestial Gateway, Stars & Stardust)
+         ============================================================== -->
+    <div class="ancient-bg" aria-hidden="true">
+      <!-- 1. Ambient Starlight & Nebula Depth Overlay -->
+      <div class="celestial-nebula-pulse"></div>
+
+      <!-- 2. Rotating Celestial Star Astrolabe / Dimensional Gateway -->
+      <div class="ancient-mandala">
+        <svg viewBox="0 0 400 400" class="mandala-svg">
+          <circle cx="200" cy="200" r="192" stroke="rgba(121, 223, 255, 0.25)" stroke-width="1.2" fill="none" stroke-dasharray="6,5"/>
+          <circle cx="200" cy="200" r="172" stroke="rgba(200, 217, 234, 0.35)" stroke-width="1.8" fill="none"/>
+          <circle cx="200" cy="200" r="142" stroke="rgba(66, 207, 255, 0.4)" stroke-width="1.2" fill="none" stroke-dasharray="14,6"/>
+          <circle cx="200" cy="200" r="102" stroke="rgba(121, 223, 255, 0.35)" stroke-width="1.8" fill="none"/>
+          <circle cx="200" cy="200" r="62" stroke="rgba(66, 207, 255, 0.45)" stroke-width="1.4" fill="none"/>
+          <circle cx="200" cy="200" r="26" fill="rgba(16, 36, 61, 0.6)" stroke="rgba(121, 223, 255, 0.8)" stroke-width="2"/>
+          
+          <!-- Cardinal & Ordinal Cosmic Rays -->
+          <g stroke="rgba(121, 223, 255, 0.32)" stroke-width="1.2">
+            <line x1="200" y1="8" x2="200" y2="392"/>
+            <line x1="8" y1="200" x2="392" y2="200"/>
+            <line x1="64" y1="64" x2="336" y2="336"/>
+            <line x1="64" y1="336" x2="336" y2="64"/>
+            <line x1="104" y1="32" x2="296" y2="368"/>
+            <line x1="32" y1="104" x2="368" y2="296"/>
+            <line x1="296" y1="32" x2="104" y2="368"/>
+            <line x1="368" y1="104" x2="32" y2="296"/>
+          </g>
+
+          <!-- 8-Pointed Celestial Star Relic Glyphs -->
+          <g fill="none" stroke="rgba(121, 223, 255, 0.28)" stroke-width="1.2">
+            <polygon points="200,48 214,152 352,200 214,248 200,352 186,248 48,200 186,152" fill="rgba(66, 207, 255, 0.04)" stroke="rgba(121, 223, 255, 0.45)"/>
+            <polygon points="200,90 208,165 310,200 208,235 200,310 192,235 90,200 192,165" fill="rgba(121, 223, 255, 0.06)" stroke="rgba(200, 217, 234, 0.5)"/>
+          </g>
+          
+          <!-- Glowing Cardinal Nodes -->
+          <circle cx="200" cy="48" r="3" fill="#F2FAFF" filter="drop-shadow(0 0 4px #42CFFF)"/>
+          <circle cx="352" cy="200" r="3" fill="#F2FAFF" filter="drop-shadow(0 0 4px #42CFFF)"/>
+          <circle cx="200" cy="352" r="3" fill="#F2FAFF" filter="drop-shadow(0 0 4px #42CFFF)"/>
+          <circle cx="48" cy="200" r="3" fill="#F2FAFF" filter="drop-shadow(0 0 4px #42CFFF)"/>
+          <circle cx="200" cy="200" r="4" fill="#F2FAFF" filter="drop-shadow(0 0 6px #79DFFF)"/>
+        </svg>
+      </div>
+
+      <!-- 3. Celestial Mist / Cosmic Ether Layers -->
+      <div class="ancient-fog-layer fog-1"></div>
+      <div class="ancient-fog-layer fog-2"></div>
+
+      <!-- 4. Ancient Celestial Temple Silhouette (Distance Depth) -->
+      <div class="ancient-temple-silhouette">
+        <svg viewBox="0 0 1200 260" preserveAspectRatio="none" class="temple-svg">
+          <path d="M0 260 L0 180 L80 130 L160 170 L260 90 L360 160 L480 80 L580 150 L700 70 L820 140 L940 85 L1060 150 L1150 110 L1200 140 L1200 260 Z" fill="rgba(7, 20, 38, 0.6)"/>
+          <path d="M0 260 L0 220 L60 220 L75 190 L90 220 L150 220 L160 160 L180 110 L190 80 L200 110 L220 160 L230 220 L310 220 L320 180 L350 180 L360 220 L440 220 L460 140 L480 60 L500 140 L520 220 L620 220 L630 190 L670 190 L680 220 L760 220 L780 130 L800 50 L820 130 L840 220 L920 220 L940 170 L980 170 L1000 220 L1070 220 L1090 120 L1110 70 L1130 120 L1150 220 L1200 220 L1200 260 Z" fill="rgba(5, 11, 23, 0.85)"/>
+          <circle cx="190" cy="78" r="3.5" fill="#79DFFF" class="temple-light"/>
+          <circle cx="480" cy="58" r="4" fill="#42CFFF" class="temple-light"/>
+          <circle cx="800" cy="48" r="4.5" fill="#F2FAFF" class="temple-light"/>
+          <circle cx="1110" cy="68" r="3.5" fill="#79DFFF" class="temple-light"/>
+        </svg>
+      </div>
+
+      <!-- 5. Drifting Celestial Stardust & Rising Cyan Motes Container -->
+      <div class="ancient-particles" id="ancientParticles"></div>
+    </div>
+
+    <!-- ==============================================================
+         SCREEN 1: RULES / HOW TO PLAY SCREEN (Shown first)
+         ============================================================== -->
+    <section id="screenRules" class="screen screen-rules active" aria-label="Rules and Story">
+      <div class="rules-card">
+        <header class="story-header">
+          <div class="mythic-crest">
+            <span class="crest-rune">✧</span>
+          </div>
+          <h1 class="main-title">ASTROKALP</h1>
+          <p class="title-sub">Astra Pair Match • Celestial Sanctum</p>
+          <div class="astra-divider">
+            <span class="dot dharti" title="Dharti Astra"></span>
+            <span class="dot jal" title="Jal Astra"></span>
+            <span class="dot vayu" title="Vayu Astra"></span>
+            <span class="dot agni" title="Agni Astra"></span>
+            <span class="dot aakash" title="Aakash Astra"></span>
+          </div>
+        </header>
+
+        <!-- Story Intro -->
+        <div class="story-intro-box">
+          <p class="story-line">
+            Dharti Astra is stolen by Kaaldhar, and Aariv must restore balance by reuniting the paired celestial symbols.
+          </p>
+          <p class="story-line sub">
+            Awaken the divine energy of the Pancha Mahabhuta and unseal the hidden riddle before time runs out.
+          </p>
+        </div>
+
+        <!-- How to Play -->
+        <div class="how-to-play-box">
+          <h2 class="section-title">📜 How to Play</h2>
+          <ul class="rules-list">
+            <li>
+              <span class="rule-icon">✧</span>
+              <span class="rule-text"><strong>1.</strong> The board contains 144 celestial relic tiles arranged in a 12×12 grid. Each symbol has exactly one matching pair.</span>
+            </li>
+            <li>
+              <span class="rule-icon">👆</span>
+              <span class="rule-text"><strong>2.</strong> Click one tile, then click another tile. Both tiles will flip over.</span>
+            </li>
+            <li>
+              <span class="rule-icon">✨</span>
+              <span class="rule-text"><strong>3.</strong> If the symbols match, both tiles will disappear from the board.</span>
+            </li>
+            <li>
+              <span class="rule-icon">🔄</span>
+              <span class="rule-text"><strong>4.</strong> If the symbols do not match, both tiles will flip back over. Remember their positions.</span>
+            </li>
+            <li>
+              <span class="rule-icon">🎯</span>
+              <span class="rule-text"><strong>5.</strong> Find all 72 matching pairs to complete the game.</span>
+            </li>
+            <li>
+              <span class="rule-icon">⏳</span>
+              <span class="rule-text"><strong>6.</strong> Complete the entire game within 25 minutes. Otherwise, the game will restart.</span>
+            </li>
+            <li>
+              <span class="rule-icon">⏭️</span>
+              <span class="rule-text"><strong>7.</strong> The Skip button will unlock after 30 minutes.</span>
+            </li>
+            <li>
+              <span class="rule-icon">✨</span>
+              <span class="rule-text"><strong>8.</strong> Complete all 72 pairs to unseal the Celestial Sanctum and unlock the final trial.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Start Game Button -->
+        <div class="rules-actions">
+          <button id="startGameBtn" class="btn btn-primary start-btn" type="button">
+            <span class="btn-glow"></span>
+            <span class="btn-text">⚔️ Enter Sanctum</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==============================================================
+         SCREEN 2: GAME SCREEN
+         ============================================================== -->
+    <section id="screenGame" class="screen screen-game" aria-label="Game Board">
+      <!-- Top Stats Bar: MOVES | MATCHED PAIRS | TIME REMAINING | SKIP | RESTART -->
+      <header class="game-top-bar" aria-label="Game Stats and Controls">
+        <div class="stat-pill stat-moves">
+          <span class="stat-label">MOVES</span>
+          <span class="stat-val" id="movesDisplay">0</span>
+        </div>
+
+        <div class="stat-pill stat-pairs">
+          <span class="stat-label">MATCHED PAIRS</span>
+          <span class="stat-val" id="pairsDisplay">0/72</span>
+        </div>
+
+        <div class="stat-pill stat-timer" title="Level Timer (25 min limit)">
+          <span class="stat-label">⏳ TIME REMAINING</span>
+          <span class="stat-val" id="levelTimerDisplay">25:00</span>
+        </div>
+
+        <button id="skipBtn" class="btn btn-skip" type="button" disabled title="Unlocks after 30 minutes">
+          <span id="skipBtnText">Skip (unlocks in 30:00)</span>
+        </button>
+
+        <button id="restartBoardBtn" class="btn btn-restart" type="button" title="Reshuffle & Restart Board">
+          <span class="btn-icon">🔄</span> Restart
+        </button>
+      </header>
+
+      <!-- Match Caption Banner (appears briefly on pair match) -->
+      <div id="matchCaption" class="match-caption" aria-live="polite">
+        <span class="caption-rune">✧</span>
+        <span id="captionText" class="caption-text">Dharti Astra</span>
+      </div>
+
+      <!-- Main Play Area (Container with Riddle Layer + 12x12 Board) -->
+      <div class="board-arena" id="boardArena">
+        <!-- Sanctum Seal Layer (Behind Tiles) -->
+        <div class="riddle-layer blurred" id="riddleLayer" aria-hidden="true">
+          <div class="riddle-inner">
+            <div class="riddle-emblem">✧ Celestial Sanctum Seal ✧</div>
+            <p class="riddle-body" id="riddleTextDisplay">Reunite all 72 Astra pairs to unseal the Sanctuary.</p>
+          </div>
+        </div>
+
+        <!-- 12x12 CSS Grid Board -->
+        <main class="board-grid" id="boardGrid" role="grid" aria-label="12 by 12 Astra Grid">
+          <!-- 144 tiles injected dynamically by script.js -->
+        </main>
+      </div>
+
+      <!-- Level Timeout Alert Toast / Modal -->
+      <div id="timeoutAlert" class="modal-overlay hidden" role="alertdialog">
+        <div class="modal-dialog alert-dialog">
+          <div class="dialog-icon">⏳</div>
+          <h2 class="dialog-title">Time Expired!</h2>
+          <p class="dialog-desc">25 minutes have elapsed. The Sanctum is recharging and the board is restarting...</p>
+        </div>
+      </div>
+
+      <!-- Skip Confirmation Modal -->
+      <div id="skipConfirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+          <div class="dialog-icon">⏭️</div>
+          <h2 class="dialog-title">Skip Game?</h2>
+          <p class="dialog-desc">Are you sure you want to skip this trial and proceed to the next challenge?</p>
+          <div class="dialog-actions">
+            <button id="confirmSkipBtn" class="btn btn-primary" type="button">Yes, Skip</button>
+            <button id="cancelSkipBtn" class="btn btn-secondary" type="button">Resume Game</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ==============================================================
+         SCREEN 3: WINNER / SKIP POPUP SCREEN (Shown on completion or skip)
+         ============================================================== -->
+    <section id="screenEnd" class="screen screen-end" role="dialog" aria-modal="true" aria-label="Game Results">
+      <div class="end-card">
+        <div class="end-badge" id="endBadgeIcon">🏆</div>
+        <h1 class="end-title" id="endTitle">YOU WIN!</h1>
+        <p class="end-sub" id="endSubtitle">Aariv has reunited all 72 celestial relic pairs and unlocked the Celestial Sanctum.</p>
+
+        <!-- Final Performance Stats -->
+        <div class="end-stats-row">
+          <div class="end-stat-box">
+            <span class="end-stat-label">Final Moves</span>
+            <span class="end-stat-val" id="endMoves">0</span>
+          </div>
+          <div class="end-stat-box">
+            <span class="end-stat-label">Total Time</span>
+            <span class="end-stat-val" id="endTime">00:00</span>
+          </div>
+          <div class="end-stat-box">
+            <span class="end-stat-label">Pairs Matched</span>
+            <span class="end-stat-val" id="endPairs">72/72</span>
+          </div>
+        </div>
+
+        <!-- Status Message Section -->
+        <div class="end-riddle-container">
+          <div class="end-riddle-header">
+            <span class="end-rune">📜</span>
+            <span id="endMessageHeader">Sanctum Unsealed</span>
+          </div>
+          <p class="end-riddle-completion-msg" id="endRiddleCompletionMsg">All 72 pairs have been reunited! Proceed to the Guardian's final inscription.</p>
+        </div>
+
+        <!-- Actions -->
+        <div class="end-actions">
+          <button id="playAgainBtn" class="btn btn-secondary" type="button">
+            <span class="btn-text">🔄 Play Again</span>
+          </button>
+          <a id="nextChapterBtn" href="../../chapter 5 game 3/index.html" class="btn btn-next-chapter">
+            <span class="btn-text">NEXT: FINAL INSCRIPTION ➔</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Astrakalpa Game Telemetry Tracker -->
+  <script id="astrakalp-game-telemetry">
+    (function() {
+      try {
+        const gameId = "chp5-g2";
+        const gameName = "Astral Pair Matching";
+        const chapNum = 5;
+        const pagePath = "chp5-game 2 pair game/index.html";
+
+        localStorage.setItem('astrakalp_current_game', gameName);
+        localStorage.setItem('astrakalp_current_game_id', gameId);
+        localStorage.setItem('astrakalp_current_chapter', 'Chapter ' + chapNum);
+        localStorage.setItem('astrakalp_current_chapter_num', String(chapNum));
+        localStorage.setItem('astrakalp_current_page', pagePath);
+        localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+
+        const played = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+        if (!played.includes(gameId)) {
+          played.push(gameId);
+          localStorage.setItem('astrakalp_games_played', JSON.stringify(played));
+        }
+
+        const visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+        if (!visited.includes(pagePath)) {
+          visited.push(pagePath);
+          localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+        }
+
+        window.markGameCompleted = function(id) {
+          const gid = id || gameId;
+          const skipped = JSON.parse(localStorage.getItem('astrakalp_games_skipped') || '[]');
+          if (skipped.includes(gid)) return;
+          const p = JSON.parse(localStorage.getItem('astrakalp_games_played') || '[]');
+          if (!p.includes(gid)) {
+            p.push(gid);
+            localStorage.setItem('astrakalp_games_played', JSON.stringify(p));
+          }
+          const c = JSON.parse(localStorage.getItem('astrakalp_games_completed') || '[]');
+          if (!c.includes(gid)) {
+            c.push(gid);
+            localStorage.setItem('astrakalp_games_completed', JSON.stringify(c));
+          }
+          if (localStorage.getItem('astrakalp_current_game_id') === gid) {
+            localStorage.removeItem('astrakalp_current_game');
+            localStorage.removeItem('astrakalp_current_game_id');
+          }
+          localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+        };
+      } catch (err) {}
+    })();
+  </script>
+  <script src="js/script.js"></script>
+</body>
+</html>

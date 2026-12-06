@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Fantasy Story - Water Energy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================
+           FONTS & RESET
+        ========================================= */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Crimson Text', 'Noto Serif Devanagari', serif;
+            color: #e0d0b0;
+        }
+
+        /* =========================================
+           BACKGROUND & OVERLAYS
+        ========================================= */
+        #bg-layer {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 1s ease-in-out, transform 10s linear;
+            z-index: 1;
+        }
+
+        #bg-layer.fade-out {
+            opacity: 0;
+        }
+
+        #overlay-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background:
+                linear-gradient(to top, rgba(0, 5, 15, 0.95) 0%, rgba(0, 5, 15, 0.4) 30%, rgba(0, 0, 0, 0) 60%),
+                radial-gradient(circle at center, transparent 40%, rgba(0, 2, 10, 0.8) 100%);
+        }
+
+        #ui-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 6vh;
+            pointer-events: none;
+        }
+
+        .interactive {
+            pointer-events: auto;
+        }
+
+        /* =====================================================================
+           PREMIUM WATER ENERGY THEME (Variables & Shared Styles)
+        ===================================================================== */
+        :root {
+            --deep-ocean: rgba(4, 23, 36, 0.7);
+            --abyss-blue: rgba(8, 44, 70, 0.85);
+            --ocean-teal: #087E91;
+            --clear-aqua: #42D9E8;
+            --water-high: #B9F8FF;
+            --soft-ref: rgba(232, 255, 255, 0.8);
+            --glass-border: rgba(66, 217, 232, 0.3);
+            --glass-highlight: rgba(185, 248, 255, 0.5);
+        }
+
+        /* Reusable Liquid Glass Panel Style */
+        .liquid-glass {
+            background: linear-gradient(135deg, var(--abyss-blue), var(--deep-ocean));
+            backdrop-filter: blur(16px) saturate(120%);
+            -webkit-backdrop-filter: blur(16px) saturate(120%);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 
+                inset 0 0 20px rgba(8, 126, 145, 0.3),
+                inset 0 1px 1px var(--glass-highlight),
+                0 10px 30px rgba(0, 0, 0, 0.8),
+                0 0 15px rgba(8, 126, 145, 0.4);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Text positioning over canvas */
+        .content-layer {
+            position: relative;
+            z-index: 5;
+        }
+
+        /* The canvas overlay for the dynamic water effect */
+        .water-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            mix-blend-mode: screen; 
+            opacity: 0.8; 
+            border-radius: inherit;
+        }
+
+        /* =========================================
+           TOP-RIGHT CONTROLS
+        ========================================= */
+        #top-left-controls {
+            position: absolute;
+            top: max(25px, env(safe-area-inset-top));
+            left: max(25px, env(safe-area-inset-left));
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 50;
+        }
+
+        #top-right-controls {
+            position: absolute;
+            top: max(25px, env(safe-area-inset-top));
+            right: max(25px, env(safe-area-inset-right));
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 50;
+        }
+
+        #settings-btn, #home-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        #settings-btn::before, #home-btn::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            animation: waterPulse 3s infinite cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        @keyframes waterPulse {
+            0% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 0 0 rgba(66, 217, 232, 0.4); }
+            70% { transform: scale(1.3); opacity: 0; box-shadow: 0 0 0 15px rgba(66, 217, 232, 0); }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        #settings-btn:hover, #home-btn:hover {
+            transform: scale(1.05);
+            border-color: var(--clear-aqua);
+            box-shadow: 
+                inset 0 0 20px rgba(66, 217, 232, 0.5),
+                0 10px 30px rgba(0, 0, 0, 0.8),
+                0 0 25px rgba(8, 126, 145, 0.6);
+        }
+
+        #settings-btn svg, #home-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--water-high);
+            transition: fill 0.3s, transform 0.3s;
+            z-index: 2;
+            filter: drop-shadow(0 0 4px rgba(185, 248, 255, 0.5));
+        }
+
+        #settings-btn:hover svg, #home-btn:hover svg {
+            fill: #ffffff;
+            transform: rotate(45deg);
+        }
+
+        /* =========================================
+           SETTINGS DROPDOWN & DIARY
+        ========================================= */
+        #settings-dropdown {
+            position: absolute;
+            top: calc(max(25px, env(safe-area-inset-top)) + 65px);
+            right: max(25px, env(safe-area-inset-right));
+            padding: 12px;
+            min-width: 240px;
+            z-index: 60;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+
+        #settings-dropdown.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .settings-menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            background: rgba(8, 126, 145, 0.1);
+            border: 1px solid rgba(66, 217, 232, 0.15);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            color: var(--water-high);
+            position: relative;
+            z-index: 5;
+        }
+
+        .settings-menu-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .settings-menu-item:hover {
+            background: rgba(66, 217, 232, 0.2);
+            border-color: rgba(66, 217, 232, 0.5);
+            transform: translateX(4px);
+            box-shadow: 0 0 15px rgba(8, 126, 145, 0.4);
+            color: #fff;
+        }
+
+        .settings-menu-item .value {
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .lang-partition-wrapper {
+            display: flex;
+            width: 100%;
+            border: 1px solid rgba(66, 217, 232, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            background: rgba(4, 23, 36, 0.5);
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .lang-option {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            letter-spacing: 1px;
+            color: rgba(185, 248, 255, 0.7);
+            border-right: 1px solid rgba(66, 217, 232, 0.2);
+            background: transparent;
+            text-transform: uppercase;
+        }
+
+        .lang-option:last-child {
+            border-right: none;
+        }
+
+        .lang-option:hover {
+            background: rgba(8, 126, 145, 0.3);
+            color: #fff;
+        }
+
+        .lang-option.selected {
+            background: linear-gradient(to top, rgba(66, 217, 232, 0.3), rgba(8, 126, 145, 0.1));
+            color: var(--water-high);
+            font-weight: 700;
+            box-shadow: inset 0 -2px 0 var(--clear-aqua);
+            text-shadow: 0 0 8px rgba(66, 217, 232, 0.8);
+        }
+
+        /* Adventure Diary */
+        #diary-box {
+            position: fixed;
+            top: calc(max(25px, env(safe-area-inset-top)) + 65px);
+            right: max(25px, env(safe-area-inset-right));
+            width: 380px;
+            height: 400px;
+            padding: 18px;
+            z-index: 80;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.98);
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #diary-box.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .diary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(66, 217, 232, 0.3);
+            position: relative;
+            z-index: 5;
+        }
+
+        .diary-header h3 {
+            font-family: 'Cinzel', serif;
+            color: var(--water-high);
+            font-size: 16px;
+            letter-spacing: 2px;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(66, 217, 232, 0.6);
+        }
+
+        #diary-close-btn {
+            background: none;
+            border: none;
+            color: rgba(185, 248, 255, 0.7);
+            font-size: 24px;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.2s, transform 0.2s, text-shadow 0.2s;
+            padding: 0 4px;
+            border-radius: 50%;
+        }
+
+        #diary-close-btn:hover {
+            color: #fff;
+            transform: scale(1.1);
+            text-shadow: 0 0 10px var(--clear-aqua);
+        }
+
+        #diary-input {
+            flex: 1;
+            width: 100%;
+            padding: 12px;
+            background: rgba(2, 10, 20, 0.6);
+            border: 1px solid rgba(66, 217, 232, 0.2);
+            border-radius: 10px;
+            color: var(--soft-ref);
+            font-family: 'Crimson Text', serif;
+            font-size: 16px;
+            line-height: 1.6;
+            outline: none;
+            resize: none;
+            transition: all 0.3s ease;
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            cursor: text;
+            caret-color: var(--clear-aqua);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-y: auto;
+            position: relative;
+            z-index: 5;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(66, 217, 232, 0.5) transparent;
+        }
+
+        #diary-input:focus {
+            border-color: var(--clear-aqua);
+            box-shadow: 
+                inset 0 2px 10px rgba(0, 0, 0, 0.5),
+                0 0 15px rgba(8, 126, 145, 0.4);
+            background: rgba(2, 10, 20, 0.8);
+        }
+
+        #diary-input::-webkit-scrollbar { width: 6px; }
+        #diary-input::-webkit-scrollbar-thumb { background: rgba(66, 217, 232, 0.5); border-radius: 6px; }
+        #diary-input::-webkit-scrollbar-track { background: transparent; }
+
+        #diary-input::placeholder {
+            color: rgba(185, 248, 255, 0.4);
+            font-style: italic;
+        }
+
+        .diary-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .diary-meta {
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            color: rgba(185, 248, 255, 0.7);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #char-counter {
+            color: var(--clear-aqua);
+            font-weight: 700;
+        }
+
+        #diary-save-status {
+            color: #42D9E8;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        #diary-save-status.show {
+            opacity: 1;
+        }
+
+        .diary-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .diary-btn {
+            padding: 8px 16px;
+            background: rgba(8, 126, 145, 0.2);
+            border: 1px solid rgba(66, 217, 232, 0.3);
+            border-radius: 8px;
+            color: var(--water-high);
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .diary-btn:hover {
+            background: rgba(66, 217, 232, 0.25);
+            border-color: var(--clear-aqua);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(8, 126, 145, 0.5);
+        }
+
+        .diary-btn.primary {
+            background: linear-gradient(to top, rgba(8, 126, 145, 0.6), rgba(8, 126, 145, 0.2));
+            border-color: var(--clear-aqua);
+            color: #fff;
+            box-shadow: 0 0 10px rgba(8, 126, 145, 0.4);
+        }
+
+        .diary-btn.primary:hover {
+            background: linear-gradient(to top, rgba(66, 217, 232, 0.5), rgba(8, 126, 145, 0.4));
+            box-shadow: 0 0 18px rgba(66, 217, 232, 0.6);
+        }
+
+        .diary-btn.danger:hover {
+            background: rgba(220, 20, 60, 0.4);
+            border-color: #ff6b6b;
+            color: #ffe6e6;
+            box-shadow: 0 0 12px rgba(220, 20, 60, 0.5);
+        }
+
+        /* =========================================
+           DIALOGUE CONTAINER & NAVIGATION
+        ========================================= */
+        #dialogue-container {
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            width: 90%;
+            max-width: 1200px;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            width: 64px;
+            min-height: 104px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .nav-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--water-high);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        .nav-btn:hover {
+            border-color: var(--clear-aqua);
+            box-shadow: 
+                inset 0 0 25px rgba(66, 217, 232, 0.4),
+                0 10px 30px rgba(0, 0, 0, 0.8),
+                0 0 20px rgba(8, 126, 145, 0.6);
+        }
+
+        .nav-btn:hover svg {
+            fill: #fff;
+            transform: scale(1.15);
+            filter: drop-shadow(0 0 8px var(--clear-aqua));
+        }
+
+        .nav-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* =========================================
+           DIALOGUE BOX
+        ========================================= */
+        #dialogue-box {
+            flex: 1;
+            min-height: 104px;
+            max-height: 42vh;
+            overflow-y: auto;
+            padding: 20px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #character-name {
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--water-high);
+            margin-bottom: 8px;
+            text-shadow: 0 0 12px rgba(66, 217, 232, 0.8), 0 0 4px rgba(185, 248, 255, 0.6);
+            letter-spacing: 2px;
+            display: block;
+        }
+
+        #dialogue-text {
+            font-size: 20px;
+            line-height: 1.5;
+            color: var(--soft-ref);
+            text-shadow: 0 0 12px rgba(8, 126, 145, 0.5), 1px 1px 4px rgba(0, 0, 0, 0.9);
+            letter-spacing: 0.5px;
+            min-height: 30px;
+            text-wrap: pretty;
+        }
+
+        /* Focus states for accessibility */
+        .nav-btn:focus-visible,
+        #settings-btn:focus-visible, #home-btn:focus-visible,
+        .lang-option:focus-visible,
+        .settings-menu-item:focus-visible,
+        .diary-btn:focus-visible,
+        #diary-close-btn:focus-visible {
+            outline: 2px solid var(--clear-aqua);
+            outline-offset: 3px;
+            box-shadow: 0 0 0 4px rgba(66, 217, 232, 0.3), 0 0 22px rgba(66, 217, 232, 0.6);
+        }
+
+        /* =========================================
+           RESPONSIVE DESIGN
+        ========================================= */
+        @media (max-width: 768px) {
+            #ui-layer { padding-bottom: max(3vh, 16px); }
+
+            #dialogue-container {
+                flex-direction: column;
+                gap: 15px;
+                width: 95%;
+            }
+
+            .nav-btn {
+                width: 100%;
+                height: 50px;
+                min-height: 50px;
+            }
+
+            .nav-btn svg { transform: rotate(90deg); }
+            #prev-btn svg { transform: rotate(90deg); }
+            #next-btn svg { transform: rotate(-90deg); }
+            
+            .nav-btn:hover svg { transform: rotate(90deg) scale(1.15); }
+            #next-btn:hover svg { transform: rotate(-90deg) scale(1.15); }
+
+            #dialogue-box {
+                min-height: 84px;
+                padding: 16px 20px;
+            }
+
+            #dialogue-text { font-size: 16px; }
+
+            #top-left-controls {
+                top: max(14px, env(safe-area-inset-top));
+                left: max(14px, env(safe-area-inset-left));
+                gap: 8px;
+            }
+
+        #top-right-controls {
+                top: max(14px, env(safe-area-inset-top));
+                right: max(14px, env(safe-area-inset-right));
+                gap: 8px;
+            }
+
+            #settings-btn, #home-btn { width: 44px; height: 44px; }
+
+            #settings-dropdown, #diary-box {
+                top: calc(max(14px, env(safe-area-inset-top)) + 58px);
+                right: max(14px, env(safe-area-inset-right));
+            }
+
+            #settings-dropdown { min-width: 220px; }
+
+            #diary-box {
+                left: auto;
+                width: calc(100vw - 28px);
+                height: 360px;
+            }
+
+            #diary-input { font-size: 14px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    
+        /* Top-Left Home Button Enhancements */
+        #home-btn {
+            text-decoration: none;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        #home-btn:hover {
+            transform: scale(1.08) !important;
+        }
+
+        #home-btn:hover svg {
+            transform: scale(1.12) !important;
+        }
+
+        #home-btn:active {
+            transform: scale(0.95) !important;
+        }
+</style>
+    <link rel="preload" as="image" href="assets/chp2-65.jpeg">
+    <link rel="preload" as="image" href="assets/chp2-67.jpeg">
+    </head>
+
+<body>
+
+    <!-- Background Image Layer -->
+    <div id="bg-layer" style="background-image: url('assets/chp2-65.jpeg');"></div>
+
+    <!-- Cinematic Overlays -->
+    <div id="overlay-layer"></div>
+
+    <!-- UI Layer -->
+    <div id="ui-layer">
+
+        <!-- Top-right controls: Settings icon only -->
+        <div id="top-left-controls" class="interactive">
+            <a href="../Homepage/index.html" id="home-btn" class="liquid-glass" role="button" aria-label="Home" title="Home">
+            <canvas class="water-canvas" data-canvas="home"></canvas>
+            <div class="content-layer">
+                <svg viewBox="0 0 24 24">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                </svg>
+            </div>
+            </a>
+        </div>
+        <div id="top-right-controls" class="interactive">
+            <div id="settings-btn" class="liquid-glass" onclick="toggleSettings(event)" title="Settings" role="button" tabindex="0"
+                aria-label="Open Settings" aria-expanded="false" aria-haspopup="true">
+                <canvas class="water-canvas" data-canvas="settings"></canvas>
+                <div class="content-layer">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings dropdown -->
+        <div id="settings-dropdown" class="interactive liquid-glass" role="menu">
+            <canvas class="water-canvas" data-canvas="dropdown"></canvas>
+            
+            <div class="lang-partition-wrapper content-layer" role="group" aria-label="Language Options">
+                <div class="lang-option" data-lang="en" role="menuitemradio" tabindex="0" aria-checked="true"
+                    onclick="changeLanguage('en')" onkeydown="handleLangOptionKey(event, 'en')">
+                    <span>English</span>
+                </div>
+                <div class="lang-option" data-lang="hi" role="menuitemradio" tabindex="0" aria-checked="false"
+                    onclick="changeLanguage('hi')" onkeydown="handleLangOptionKey(event, 'hi')">
+                    <span>हिन्दी</span>
+                </div>
+            </div>
+
+            <div class="settings-menu-item content-layer" role="menuitem" tabindex="0" onclick="toggleDiary(event)"
+                onkeydown="handleDiaryItemKey(event)">
+                <span>Adventure Diary</span>
+                <span class="value">📖</span>
+            </div>
+        </div>
+
+        <!-- Dialogue Container -->
+        <div id="dialogue-container" class="interactive">
+            <!-- PREVIOUS BUTTON LOGIC UPDATED -->
+            <button class="nav-btn liquid-glass" id="prev-btn" onclick="if(PREV_SCENE_PATH) window.location.href = PREV_SCENE_PATH" aria-label="Previous Scene">
+                <canvas class="water-canvas" data-canvas="prev"></canvas>
+                <div class="content-layer">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M15.41,16.58L10.83,12l4.58-4.59L14,6l-6,6l6,6L15.41,16.58z" />
+                    </svg>
+                </div>
+            </button>
+
+            <div id="dialogue-box" class="liquid-glass">
+                <canvas class="water-canvas" data-canvas="dialogue"></canvas>
+                <div id="character-name" class="content-layer">Lipika</div>
+                <div id="dialogue-text" class="content-layer"></div>
+            </div>
+
+            <!-- NEXT BUTTON LOGIC UPDATED -->
+            <button class="nav-btn liquid-glass" id="next-btn" onclick="goToNextScene()" style="opacity: 0.3; cursor: not-allowed; pointer-events: none;" disabled aria-disabled="true" aria-label="Next Scene">
+                <canvas class="water-canvas" data-canvas="next"></canvas>
+                <div class="content-layer">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6l6,6l-6,6L8.59,16.58z" />
+                    </svg>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Adventure Diary -->
+    <div id="diary-box" class="interactive liquid-glass" role="dialog" aria-labelledby="diary-title">
+        <canvas class="water-canvas" data-canvas="diary"></canvas>
+        <div class="diary-header content-layer">
+            <h3 id="diary-title">Adventure Diary</h3>
+            <button id="diary-close-btn" onclick="closeDiaryBox(event)" title="Close Diary">&times;</button>
+        </div>
+        <textarea id="diary-input" class="content-layer"
+            placeholder="Write your important points, discoveries, and ideas here..."></textarea>
+        <div class="diary-footer content-layer">
+            <div class="diary-meta">
+                <span id="char-counter">0 characters</span>
+                <span id="diary-save-status">Notes saved.</span>
+            </div>
+            <div class="diary-actions">
+                <button class="diary-btn primary" onclick="saveDiaryNow(true)">Save</button>
+                <button class="diary-btn danger" onclick="clearDiary()">Clear</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        // ==========================================
+        // 🛠️ YAHAN PAR APNE SCENES KE PATH SET KAREIN
+        // ==========================================
+        const PREV_SCENE_PATH = "chp2-68-3.html"; // Yahan apni pichli (previous) file ka naam daalein
+        const NEXT_SCENE_PATH = "chp2-68-5.html";   // Yahan apni agli (next) file ka naam daalein
+        // ==========================================
+
+        // SCENE DATA
+        const sceneData = [
+            {
+                        "id": 68,
+                        "bg": "assets/chp2-65.jpeg",
+                        "character": "Lipika",
+                        "en": "Remember what the Guardian told you. Never let anger dictate your decisions.",
+                        "hi": "याद रखना, जल रक्षक ने तुमसे क्या कहा था—अपने क्रोध को अपने फैसलों पर हावी मत होने देना।"
+            }
+];
+
+        // STATE (URL BASED PARSING REMOVED - DEFAULTS TO 0)
+        let currentSceneIndex = 0;
+        
+        let currentLang = 'en';
+        let typingTimeout = null;
+        let isTyping = false;
+        let bgFadeTimeout = null;
+
+        const DIARY_KEY = 'adventureDiaryNotes';
+        const LANG_KEY = 'preferredLanguage';
+        let diarySaveDebounce = null;
+        let diaryStatusTimeout = null;
+
+        // DOM refs
+        const bgLayer = document.getElementById('bg-layer');
+        const dialogueTextEl = document.getElementById('dialogue-text');
+        const characterNameEl = document.getElementById('character-name');
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsDropdown = document.getElementById('settings-dropdown');
+        const langOptions = document.querySelectorAll('.lang-option');
+
+        const diaryBox = document.getElementById('diary-box');
+        const diaryInput = document.getElementById('diary-input');
+        const charCounter = document.getElementById('char-counter');
+        const diarySaveStatus = document.getElementById('diary-save-status');
+
+        function getCurrentScene() {
+            return sceneData[currentSceneIndex];
+        }
+
+        // IMAGE PRELOADING
+        const preloadedImages = new Map();
+
+        function preloadImage(url) {
+            if (preloadedImages.has(url)) return preloadedImages.get(url);
+            const img = new Image();
+            img.decoding = 'async';
+            const p = new Promise(resolve => {
+                img.onload = () => resolve(true);
+                img.onerror = () => {
+                    // Fallback to acid folder if assets folder path fails
+                    if (url.startsWith('assets/')) {
+                        const fallbackUrl = url.replace('assets/', 'acid/');
+                        const fallbackImg = new Image();
+                        fallbackImg.onload = () => {
+                            getCurrentScene().bg = fallbackUrl;
+                            resolve(true);
+                        };
+                        fallbackImg.onerror = () => resolve(false);
+                        fallbackImg.src = fallbackUrl;
+                    } else {
+                        resolve(false);
+                    }
+                };
+                img.src = url;
+            });
+            preloadedImages.set(url, p);
+            return p;
+        }
+
+        // RENDER
+        function renderScene() {
+            const data = getCurrentScene();
+
+            if (bgFadeTimeout) {
+                clearTimeout(bgFadeTimeout);
+                bgFadeTimeout = null;
+            }
+
+            const cssSafeBg = encodeURI(data.bg);
+                bgLayer.style.backgroundImage = 'url("' + cssSafeBg + '")';
+                bgLayer.classList.remove('fade-out');
+                preloadImage(data.bg);
+
+            if (characterNameEl) {
+                if (data.character && data.character.trim().length > 0) {
+                    characterNameEl.textContent = data.character;
+                    characterNameEl.style.display = 'block';
+                } else {
+                    characterNameEl.textContent = '';
+                    characterNameEl.style.display = 'none';
+                }
+            }
+
+            startTyping(data[currentLang]);
+        }
+
+        // FAST TYPING SPEED
+        const TYPING_SPEED = 30; // 30ms
+
+        function updateNextBtnState() {
+            const nextBtn = document.getElementById('next-btn');
+            if (!nextBtn) return;
+            if (!NEXT_SCENE_PATH || isTyping) {
+                nextBtn.style.opacity = '0.3';
+                nextBtn.style.cursor = 'not-allowed';
+                nextBtn.style.pointerEvents = 'none';
+                nextBtn.disabled = true;
+                nextBtn.setAttribute('aria-disabled', 'true');
+            } else {
+                nextBtn.style.opacity = '1';
+                nextBtn.style.cursor = 'pointer';
+                nextBtn.style.pointerEvents = 'auto';
+                nextBtn.disabled = false;
+                nextBtn.setAttribute('aria-disabled', 'false');
+            }
+        }
+
+        function goToNextScene() {
+            if (isTyping) return; // Dialogues complete hone se pehle next scene par nahi ja sakte
+            if (NEXT_SCENE_PATH) {
+                window.location.href = NEXT_SCENE_PATH;
+            }
+        }
+
+        function startTyping(text) {
+            if (typingTimeout) {
+                clearTimeout(typingTimeout);
+                typingTimeout = null;
+            }
+            isTyping = false;
+            dialogueTextEl.textContent = '';
+            updateNextBtnState();
+
+            if (!text || text.trim().length === 0) {
+                isTyping = false;
+                updateNextBtnState();
+                return;
+            }
+
+            let charIndex = 0;
+            const totalChars = text.length;
+            isTyping = true;
+            updateNextBtnState();
+
+            function typeNextChar() {
+                if (charIndex < totalChars) {
+                    charIndex++;
+                    dialogueTextEl.textContent = text.slice(0, charIndex);
+                    typingTimeout = setTimeout(typeNextChar, TYPING_SPEED);
+                } else {
+                    isTyping = false;
+                    typingTimeout = null;
+                    updateNextBtnState();
+                }
+            }
+
+            typeNextChar();
+        }
+
+        // Click dialogue box to quickly finish typing
+        const dialogueBox = document.getElementById('dialogue-box');
+        if (dialogueBox) {
+            dialogueBox.addEventListener('click', () => {
+                if (isTyping && typingTimeout) {
+                    clearTimeout(typingTimeout);
+                    typingTimeout = null;
+                    const data = getCurrentScene();
+                    dialogueTextEl.textContent = data[currentLang] || '';
+                    isTyping = false;
+                    updateNextBtnState();
+                }
+            });
+        }
+
+        // KEYBOARD NAVIGATION UPDATED
+        function isEditableElement(el) {
+            if (!el || el.nodeType !== 1) return false;
+            const tag = el.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+            if (el.isContentEditable) return true;
+            return false;
+        }
+
+        function handleKeyboardNavigation(event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+            const active = document.activeElement;
+            if (isEditableElement(active) || isEditableElement(event.target)) return;
+
+            if (diaryBox && diaryBox.classList.contains('active') &&
+                (active === diaryInput || diaryBox.contains(active))) {
+                return;
+            }
+
+            event.preventDefault();
+
+            if (event.key === 'ArrowRight') {
+                if (isTyping) return; // Typing complete hone tak block
+                goToNextScene();
+            } else {
+                if (PREV_SCENE_PATH) window.location.href = PREV_SCENE_PATH;
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyboardNavigation, true);
+
+        // LANGUAGE
+        function changeLanguage(lang) {
+            if (lang !== 'en' && lang !== 'hi') lang = 'en';
+            currentLang = lang;
+
+            try { localStorage.setItem(LANG_KEY, lang); } catch (e) { }
+
+            langOptions.forEach(opt => {
+                const isSel = opt.dataset.lang === lang;
+                opt.classList.toggle('selected', isSel);
+                opt.setAttribute('aria-checked', isSel ? 'true' : 'false');
+            });
+
+            const data = getCurrentScene();
+            startTyping(data[currentLang]);
+        }
+
+        function handleLangOptionKey(e, lang) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                changeLanguage(lang);
+            }
+        }
+
+        // SETTINGS
+        function toggleSettings(e) {
+            if (e) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+            const isActive = settingsDropdown.classList.toggle('active');
+            settingsBtn.setAttribute('aria-expanded', isActive ? 'true' : 'false');
+        }
+
+        function closeSettings() {
+            settingsDropdown.classList.remove('active');
+            settingsBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        // DIARY
+        function toggleDiary(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            closeSettings();
+            if (diaryBox.classList.contains('active')) {
+                closeDiaryBox();
+            } else {
+                openDiaryBox();
+            }
+        }
+
+        function handleDiaryItemKey(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleDiary(e);
+            }
+        }
+
+        function openDiaryBox() {
+            try {
+                const saved = localStorage.getItem(DIARY_KEY) || '';
+                if (saved) diaryInput.value = saved;
+            } catch (err) { }
+
+            updateCharCounter();
+            diaryBox.classList.add('active');
+            setTimeout(() => {
+                diaryInput.focus({ preventScroll: true });
+            }, 60);
+        }
+
+        function closeDiaryBox(e) {
+            if (e) { e.stopPropagation(); e.preventDefault(); }
+            if (diarySaveDebounce) {
+                clearTimeout(diarySaveDebounce);
+                diarySaveDebounce = null;
+                saveDiaryNow();
+            }
+            diaryBox.classList.remove('active');
+        }
+
+        function updateCharCounter() {
+            const len = diaryInput.value.length;
+            charCounter.textContent = len + (len === 1 ? ' character' : ' characters');
+        }
+
+        function showDiaryStatus(msg, color) {
+            diarySaveStatus.textContent = msg;
+            diarySaveStatus.style.color = color || '#42D9E8';
+            diarySaveStatus.classList.add('show');
+            if (diaryStatusTimeout) clearTimeout(diaryStatusTimeout);
+            diaryStatusTimeout = setTimeout(() => {
+                diarySaveStatus.classList.remove('show');
+            }, 1800);
+        }
+
+        function saveDiaryNow(showFeedback = false) {
+            try {
+                localStorage.setItem(DIARY_KEY, diaryInput.value);
+                if (showFeedback) showDiaryStatus('Notes saved.', '#42D9E8');
+            } catch (err) {
+                if (showFeedback) showDiaryStatus('Save failed.', '#ff6b6b');
+            }
+        }
+
+        function clearDiary() {
+            if (!diaryInput.value.trim()) {
+                showDiaryStatus('Nothing to clear.', '#ffb347');
+                return;
+            }
+            const confirmed = window.confirm('Clear all diary notes? This cannot be undone.');
+            if (!confirmed) return;
+
+            diaryInput.value = '';
+            updateCharCounter();
+            try {
+                localStorage.removeItem(DIARY_KEY);
+            } catch (err) { }
+            
+            if (diarySaveDebounce) {
+                clearTimeout(diarySaveDebounce);
+                diarySaveDebounce = null;
+            }
+            showDiaryStatus('Notes cleared.', '#ffb347');
+            diaryInput.focus({ preventScroll: true });
+        }
+
+        diaryInput.addEventListener('input', () => {
+            updateCharCounter();
+            showDiaryStatus('Saving...', '#ffb347');
+            if (diarySaveDebounce) clearTimeout(diarySaveDebounce);
+            diarySaveDebounce = setTimeout(() => {
+                diarySaveDebounce = null;
+                saveDiaryNow(true);
+            }, 400);
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (diarySaveDebounce) {
+                clearTimeout(diarySaveDebounce);
+                diarySaveDebounce = null;
+            }
+            try {
+                localStorage.setItem(DIARY_KEY, diaryInput.value);
+            } catch (err) { }
+        });
+
+        diaryBox.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        // OUTSIDE CLICK
+        document.addEventListener('click', (e) => {
+            if (diaryBox.contains(e.target)) return;
+
+            if (settingsDropdown.classList.contains('active')) {
+                if (!settingsDropdown.contains(e.target) && !settingsBtn.contains(e.target)) {
+                    closeSettings();
+                }
+            }
+
+            if (diaryBox.classList.contains('active')) {
+                if (!settingsBtn.contains(e.target) && !settingsDropdown.contains(e.target)) {
+                    closeDiaryBox();
+                }
+            }
+        });
+
+        settingsBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleSettings(e);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (settingsDropdown.classList.contains('active')) {
+                    closeSettings();
+                } else if (diaryBox.classList.contains('active')) {
+                    closeDiaryBox();
+                }
+            }
+        });
+
+        // INITIALIZATION
+        let initialized = false;
+        function initApp() {
+            if (initialized) return;
+            initialized = true;
+
+            let savedLang = 'en';
+            try {
+                const stored = localStorage.getItem(LANG_KEY);
+                if (stored === 'en' || stored === 'hi') savedLang = stored;
+            } catch (e) { }
+            currentLang = savedLang;
+            langOptions.forEach(opt => {
+                const isSel = opt.dataset.lang === savedLang;
+                opt.classList.toggle('selected', isSel);
+                opt.setAttribute('aria-checked', isSel ? 'true' : 'false');
+            });
+
+            try {
+                const savedDiary = localStorage.getItem(DIARY_KEY);
+                if (savedDiary) diaryInput.value = savedDiary;
+                updateCharCounter();
+            } catch (e) { }
+
+            sceneData.forEach(scene => preloadImage(scene.bg));
+
+            renderScene();
+        }
+        
+        document.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('load', initApp); // Fallback
+    </script>
+    
+    <!-- DYNAMIC LIQUID WATER / CAUSTICS ANIMATION -->
+    <script>
+        (function() {
+            const canvases = document.querySelectorAll('.water-canvas');
+            if (!canvases.length) return;
+            
+            const ctxMap = new Map();
+            let animFrameId = null;
+            let startTime = performance.now();
+            
+            // Reduced particle count for performance and elegance
+            const bubbleMap = new Map();
+            
+            function initCanvas(canvas) {
+                const ctx = canvas.getContext('2d', { alpha: true });
+                if (!ctx) return null;
+                ctxMap.set(canvas, ctx);
+                return ctx;
+            }
+            
+            function generateBubbles(W, H) {
+                const bubbles = [];
+                // Smaller boxes get fewer bubbles
+                const area = W * H;
+                const numBubbles = Math.max(2, Math.min(10, Math.floor(area / 4000))); 
+                for (let i = 0; i < numBubbles; i++) {
+                    bubbles.push({
+                        x: Math.random() * W,
+                        y: Math.random() * H,
+                        radius: Math.random() * 2 + 0.5,
+                        speedY: Math.random() * 0.3 + 0.1,
+                        waveAmp: Math.random() * 5 + 2,
+                        waveFreq: Math.random() * 0.03 + 0.01,
+                        phase: Math.random() * Math.PI * 2,
+                        opacity: Math.random() * 0.4 + 0.1
+                    });
+                }
+                return bubbles;
+            }
+            
+            function resizeCanvas(canvas) {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                
+                const ctx = ctxMap.get(canvas);
+                if (ctx) {
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+                
+                bubbleMap.set(canvas, generateBubbles(rect.width, rect.height));
+                return rect;
+            }
+            
+            function drawLiquidEffect(canvas, rect, time) {
+                const ctx = ctxMap.get(canvas);
+                if (!ctx || !rect.width || !rect.height) return;
+                
+                const W = rect.width;
+                const H = rect.height;
+                ctx.clearRect(0, 0, W, H);
+                
+                let bubbles = bubbleMap.get(canvas);
+                if (!bubbles) {
+                    bubbles = generateBubbles(W, H);
+                    bubbleMap.set(canvas, bubbles);
+                }
+                
+                // Additive blending for luminous water effects
+                ctx.globalCompositeOperation = 'screen';
+                
+                // 1. Draw flowing liquid caustics / currents
+                drawCurrents(ctx, W, H, time);
+                
+                // 2. Draw subtle rising particles
+                drawBubbles(ctx, W, H, time, bubbles);
+                
+                // 3. Draw edge highlights
+                drawEdgeReflections(ctx, W, H, time);
+                
+                ctx.globalCompositeOperation = 'source-over';
+            }
+            
+            function drawCurrents(ctx, W, H, time) {
+                // Large, soft overlapping sine waves acting as volumetric water light
+                const layers = 3;
+                for (let i = 0; i < layers; i++) {
+                    const seed = i * 23.5;
+                    const speed = 0.0005 + i * 0.0002;
+                    const t = time * speed;
+                    
+                    ctx.beginPath();
+                    for (let x = 0; x <= W; x += 10) {
+                        // Complex flowing wave calculation mapping across the entire height
+                        const yOffset = Math.sin(x * 0.005 + t + seed) * (H * 0.4) + 
+                                        Math.cos(x * 0.003 - t * 1.2 + seed) * (H * 0.2);
+                        const y = (H * 0.5) + yOffset;
+                        
+                        if (x === 0) ctx.moveTo(x, H);
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.lineTo(W, H);
+                    ctx.lineTo(0, H);
+                    ctx.closePath();
+                    
+                    // Elegant deep water gradients
+                    const grad = ctx.createLinearGradient(0, 0, 0, H);
+                    if (i === 0) {
+                        grad.addColorStop(0, 'rgba(8, 126, 145, 0.0)');
+                        grad.addColorStop(1, 'rgba(8, 126, 145, 0.15)');
+                    } else if (i === 1) {
+                        grad.addColorStop(0, 'rgba(66, 217, 232, 0.0)');
+                        grad.addColorStop(1, 'rgba(66, 217, 232, 0.1)');
+                    } else {
+                        grad.addColorStop(0, 'rgba(185, 248, 255, 0.0)');
+                        grad.addColorStop(1, 'rgba(185, 248, 255, 0.05)');
+                    }
+                    
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                }
+            }
+
+            function drawEdgeReflections(ctx, W, H, time) {
+                // Simulate water caustics traveling along the borders
+                const t = time * 0.001;
+                const highlightPos = (Math.sin(t) * 0.5 + 0.5) * W;
+                const highlightPosY = (Math.cos(t * 0.8) * 0.5 + 0.5) * H;
+                
+                // Top/Bottom caustics
+                const gradX = ctx.createRadialGradient(highlightPos, 0, 0, highlightPos, 0, W * 0.6);
+                gradX.addColorStop(0, 'rgba(185, 248, 255, 0.25)');
+                gradX.addColorStop(1, 'rgba(185, 248, 255, 0)');
+                
+                ctx.fillStyle = gradX;
+                ctx.fillRect(0, 0, W, 10);
+                
+                // Side caustics
+                const gradY = ctx.createRadialGradient(W, highlightPosY, 0, W, highlightPosY, H * 0.6);
+                gradY.addColorStop(0, 'rgba(66, 217, 232, 0.15)');
+                gradY.addColorStop(1, 'rgba(66, 217, 232, 0)');
+                
+                ctx.fillStyle = gradY;
+                ctx.fillRect(W - 10, 0, 10, H);
+            }
+            
+            function drawBubbles(ctx, W, H, time, bubbles) {
+                bubbles.forEach(bubble => {
+                    const t = time * 0.001;
+                    const currentY = (bubble.y - t * bubble.speedY * 30) % H;
+                    const y = currentY < -10 ? currentY + H + 10 : currentY;
+                    
+                    const xOffset = Math.sin(t * bubble.waveFreq + bubble.phase) * bubble.waveAmp;
+                    const x = bubble.x + xOffset;
+                    
+                    ctx.beginPath();
+                    ctx.arc(x, y, bubble.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(185, 248, 255, ${bubble.opacity})`;
+                    ctx.fill();
+                });
+            }
+            
+            function animate() {
+                const time = performance.now() - startTime;
+                
+                canvases.forEach(canvas => {
+                    // Only animate if element is visible (e.g. settings dropdown or diary might be hidden)
+                    const style = window.getComputedStyle(canvas.parentElement);
+                    if (style.opacity > 0 && style.visibility !== 'hidden') {
+                        if (!ctxMap.has(canvas)) initCanvas(canvas);
+                        let rect = canvas._rect;
+                        if (!rect) {
+                            rect = resizeCanvas(canvas);
+                            canvas._rect = rect;
+                        }
+                        drawLiquidEffect(canvas, rect, time);
+                    }
+                });
+                
+                animFrameId = requestAnimationFrame(animate);
+            }
+            
+            function setup() {
+                canvases.forEach(canvas => {
+                    initCanvas(canvas);
+                    canvas._rect = resizeCanvas(canvas);
+                });
+                if (!animFrameId) {
+                    startTime = performance.now();
+                    animate();
+                }
+            }
+            
+            document.addEventListener('DOMContentLoaded', setup);
+            window.addEventListener('load', setup);
+            
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    canvases.forEach(canvas => {
+                        canvas._rect = resizeCanvas(canvas);
+                    });
+                }, 150);
+            });
+            
+        })();
+    </script>
+
+    <!-- 🚀 Instant Preloader for Upcoming Scenes -->
+    <script>
+        (function preloadUpcomingScenes() {
+            const upcomingImages = ["assets/chp2-67.jpeg","assets/chp2-66.jpeg"];
+            function startPreload() {
+                upcomingImages.forEach(src => {
+                    if (!src) return;
+                    const img = new Image();
+                    img.decoding = 'async';
+                    img.src = encodeURI(src);
+                });
+            }
+            if (document.readyState === 'complete') {
+                startPreload();
+            } else {
+                window.addEventListener('load', startPreload);
+            }
+        })();
+    </script>
+
+    <!-- 📡 Real-time Telemetry Tracking -->
+    <script id="astrakalp-scene-tracker">
+        (function() {
+            try {
+                localStorage.setItem('astrakalp_current_chapter', 'Chapter 2');
+                localStorage.setItem('astrakalp_current_chapter_num', '2');
+                localStorage.setItem('astrakalp_current_page', 'chp2-68-4.html');
+                localStorage.setItem('astrakalp_last_active_time', new Date().toLocaleString());
+                let visited = JSON.parse(localStorage.getItem('astrakalp_visited_scenes') || '[]');
+                if (!visited.includes('chp2-68-4.html')) {
+                    visited.push('chp2-68-4.html');
+                    localStorage.setItem('astrakalp_visited_scenes', JSON.stringify(visited));
+                }
+            } catch(e) {}
+        })();
+    </script>
+</body>
+
+</html>
